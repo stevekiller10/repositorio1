@@ -143,6 +143,9 @@ Servicio `https://auditas-of-court.onrender.com`, 25 bots lanzados desde el equi
 | Difusión de cobertura (p95) | 164 ms | < 1 s |
 | Excel | Correcto, 4 hojas, 25 jugadores | — |
 
-Pendiente de medir: partida completa de 20 minutos, cuánto tarda en despertar tras la inactividad (Render avisa de
-demoras de 50 s o más) y la prueba con celulares reales por datos móviles. Las latencias incluyen el viaje por internet
+**Inactividad:** tras 20 minutos sin ninguna petición el servicio se había apagado (el primer acceso mostró 9 s de
+uptime, es decir, un arranque nuevo) y tardó **14 s** en responder; el segundo acceso, 0,6 s. Al apagarse se pierde
+el estado en memoria, así que abre la página antes de la sesión.
+
+Pendiente de medir: partida completa de 20 minutos y la prueba con celulares reales por datos móviles. Las latencias incluyen el viaje por internet
 desde Ecuador hasta la región del servicio.
