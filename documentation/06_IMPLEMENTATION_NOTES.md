@@ -20,7 +20,7 @@ Complementa a los documentos 01 a 05. Si algo contradice a esos documentos, este
 
 ## 2. Verificación realizada
 
-- `npm test`: 110 pruebas pasan (la configuración del facilitador incluida: validación, bloqueo tras iniciar, efecto en niveles e incidentes y respaldo; nivel, sorteo, puntos, cobertura, incidentes, reconocimientos, cargador, sala completa con reloj simulado, pausa, respaldo y restauración, cobertura de los 27 controles, las 4 plantillas nuevas, selección de la IP de la red local y ciclo completo por sockets con exportación a Excel).
+- `npm test`: 114 pruebas pasan (la configuración del facilitador incluida: validación, bloqueo tras iniciar, efecto en niveles e incidentes y respaldo; nivel, sorteo, puntos, cobertura, incidentes, reconocimientos, cargador, sala completa con reloj simulado, pausa, respaldo y restauración, cobertura de los 27 controles, las 4 plantillas nuevas, selección de la IP de la red local y ciclo completo por sockets con exportación a Excel).
 - `npm run bots -- --n 25 --fast`: 25 de 25 bots llegan al informe, 0 desconexiones, apertura de tarea p95 = 7 ms, difusión de cobertura p95 = 3 ms, Excel válido con 25 jugadores.
 - `npm run bots -- --n 25` (partida de 1200 s, bots rápidos): la cobertura llega al 100 % a los ~4 min; 25 de 25, 309 tareas, 0 desconexiones, apertura de tarea p95 = 12 ms, difusión de cobertura p95 = 5 ms.
 - `npm run bots -- --n 25 --seconds 360 --think 3000-6000 --rest 15000-30000` (partida de 6 min con incidentes y fin por tiempo): 25 de 25, 230 tareas, 0 desconexiones, la sala termina a los 361 s, difusión de cobertura p95 = 10 ms, Excel válido.
