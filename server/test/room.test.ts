@@ -1,0 +1,343 @@
+import path from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { TaskInstancePublic } from '@auditas/shared';
+import { loadContent } from '../src/content/loader';
+import type { Content } from '../src/content/loader';
+import { Room, defaultRoomConfig } from '../src/room/Room';
+
+const contentDir = path.resolve(__dirname, '..', '..', 'content');
+let content: Content;
+
+beforeAll(() => {
+  content = loadContent(contentDir).content!;
+});
+
+function makeRoom(overrides: Parameters<typeof defaultRoomConfig>[0] = {}) {
+  let t = 1_000_000;
+  const room = new Room(content, defaultRoomConfig({ now: () => t, ...overrides }));
+  return {
+    room,
+    advance: (ms: number) => {
+      t += ms;
+    },
+    clock: () => t,
+  };
+}
+
+function joinPlayers(room: Room, n: number): string[] {
+  return Array.from({ length: n }, (_, i) => {
+    const res = room.join(`Jugador ${i + 1}`);
+    if (!res.ok) throw new Error(res.error.message);
+    return res.data.id;
+  });
+}
+
+/** Responde bien: recupera la respuesta del contenido. */
+function answerAll(_room: Room, inst: TaskInstancePublic, correct = true) {
+  const task = content.taskById.get(inst.taskId)!;
+  return inst.evidences.map((e) => {
+    const full = task.evidences.find((x) => x.id === e.id)!;
+    return { evidenceId: e.id, given: correct ? full.answer : null };
+  });
+}
+
+function startMatch(room: Room) {
+  expect(room.facilitatorAction('tutorial').ok).toBe(true);
+  expect(room.facilitatorAction('start').ok).toBe(true);
+}
+
+describe('Room: fases y nombres', () => {
+  it('recorta el nombre y agrega " (2)" a los repetidos', () => {
+    const { room } = makeRoom();
+    const a = room.join('  Ana   Pérez ');
+    const b = room.join('ana pérez');
+    expect(a.ok && a.data.name).toBe('Ana Pérez');
+    expect(b.ok && b.data.name).toBe('ana pérez (2)');
+    expect(room.join('   ').ok).toBe(false);
+    const long = room.join('x'.repeat(100));
+    expect(long.ok && long.data.name.length).toBe(40);
+  });
+
+  it('rechaza más jugadores que el máximo', () => {
+    const { room } = makeRoom({ maxPlayers: 2 });
+    joinPlayers(room, 2);
+    const res = room.join('Extra');
+    expect(!res.ok && res.error.code).toBe('ROOM_FULL');
+  });
+
+  it('el flujo respeta el orden de fases', () => {
+    const { room } = makeRoom();
+    joinPlayers(room, 1);
+    expect(room.facilitatorAction('pause').ok).toBe(false);
+    expect(room.facilitatorAction('tutorial').ok).toBe(true);
+    expect(room.facilitatorAction('tutorial').ok).toBe(false);
+    expect(room.facilitatorAction('start').ok).toBe(true);
+    expect(room.session.state).toBe('PLAYING');
+    expect(room.facilitatorAction('pause').ok).toBe(true);
+    expect(room.facilitatorAction('resume').ok).toBe(true);
+    expect(room.facilitatorAction('end').ok).toBe(true);
+    expect(room.session.state).toBe('ENDED');
+  });
+});
+
+describe('Room: práctica', () => {
+  it('da 0 puntos, no suma cobertura y deja al jugador listo', () => {
+    const { room } = makeRoom();
+    const [id] = joinPlayers(room, 1);
+    room.facilitatorAction('tutorial');
+    const req = room.practiceRequest(id!);
+    expect(req.ok).toBe(true);
+    if (!req.ok) return;
+    expect(req.data.evidences).toHaveLength(2);
+    expect(req.data.durationMs).toBe(30_000);
+    const res = room.practiceSubmit(id!, {
+      instanceId: req.data.instanceId,
+      answers: answerAll(room, req.data),
+    });
+    expect(res.ok && res.data.points).toBe(0);
+    const p = room.getPlayer(id!)!;
+    expect(p.stage).toBe('ready');
+    expect(p.tasksCompleted).toBe(0);
+    expect(room.session.completed).toEqual({ gestion: 0, instalaciones: 0, tecnologia: 0 });
+    expect(room.practiceRequest(id!).ok).toBe(false);
+  });
+});
+
+describe('Room: tareas', () => {
+  it('la instancia no revela respuestas ni motivos', () => {
+    const { room } = makeRoom();
+    const [id] = joinPlayers(room, 1);
+    startMatch(room);
+    room.enterDepartment(id!, 'tecnologia');
+    const req = room.taskRequest(id!, 'tec-a82-privilegios');
+    expect(req.ok).toBe(true);
+    if (!req.ok) return;
+    const json = JSON.stringify(req.data);
+    expect(json).not.toMatch(/"answer"|"why"|validated/);
+    expect(req.data.level).toBe(1);
+    expect(req.data.evidences).toHaveLength(3);
+    expect(req.data.durationMs).toBe(54_000);
+  });
+
+  it('exige estar en el departamento de la tarea', () => {
+    const { room } = makeRoom();
+    const [id] = joinPlayers(room, 1);
+    startMatch(room);
+    room.enterDepartment(id!, 'gestion');
+    const res = room.taskRequest(id!, 'tec-a82-privilegios');
+    expect(res.ok).toBe(false);
+  });
+
+  it('califica, suma puntos y cobertura; un segundo envío se rechaza', () => {
+    const { room, advance } = makeRoom();
+    const [id] = joinPlayers(room, 1);
+    startMatch(room);
+    room.enterDepartment(id!, 'tecnologia');
+    const req = room.taskRequest(id!, 'tec-a82-privilegios');
+    if (!req.ok) throw new Error('sin instancia');
+    advance(20_000);
+    const answers = answerAll(room, req.data);
+    const res = room.taskSubmit(id!, { instanceId: req.data.instanceId, answers });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.data.correctCount).toBe(3);
+    expect(res.data.points).toBe(Math.round(100 * 1 * 1 * (1 + (0.5 * 34) / 54)));
+    expect(room.session.completed.tecnologia).toBe(1);
+    expect(room.coverage().total).toBeGreaterThan(0);
+    expect(room.getPlayer(id!)!.tasksCompleted).toBe(1);
+
+    const again = room.taskSubmit(id!, { instanceId: req.data.instanceId, answers });
+    expect(!again.ok && again.error.code).toBe('ALREADY_SUBMITTED');
+  });
+
+  it('otro jugador no puede enviar la instancia ajena', () => {
+    const { room } = makeRoom();
+    const [a, b] = joinPlayers(room, 2);
+    startMatch(room);
+    room.enterDepartment(a!, 'tecnologia');
+    const req = room.taskRequest(a!, 'tec-a82-privilegios');
+    if (!req.ok) throw new Error('sin instancia');
+    const res = room.taskSubmit(b!, { instanceId: req.data.instanceId, answers: [] });
+    expect(!res.ok && res.error.code).toBe('INSTANCE_NOT_YOURS');
+  });
+
+  it('una tarea fallida igualmente suma cobertura y el nivel sube a las 4 tareas', () => {
+    const { room, advance } = makeRoom();
+    const [id] = joinPlayers(room, 1);
+    startMatch(room);
+    room.enterDepartment(id!, 'tecnologia');
+    for (let i = 0; i < 4; i++) {
+      const req = room.taskRequest(id!, 'tec-a82-privilegios');
+      if (!req.ok) throw new Error('sin instancia');
+      advance(5_000);
+      const res = room.taskSubmit(id!, {
+        instanceId: req.data.instanceId,
+        answers: answerAll(room, req.data, false),
+      });
+      expect(res.ok && res.data.points).toBe(0);
+    }
+    expect(room.session.completed.tecnologia).toBe(4);
+    expect(room.getPlayer(id!)!.level).toBe(2);
+    const next = room.taskRequest(id!, 'tec-a82-privilegios');
+    expect(next.ok && next.data.evidences).toHaveLength(4);
+  });
+
+  it('una tarea enviada muy tarde anula las respuestas', () => {
+    const { room, advance } = makeRoom();
+    const [id] = joinPlayers(room, 1);
+    startMatch(room);
+    room.enterDepartment(id!, 'tecnologia');
+    const req = room.taskRequest(id!, 'tec-a82-privilegios');
+    if (!req.ok) throw new Error('sin instancia');
+    advance(54_000 + 5_000);
+    const res = room.taskSubmit(id!, {
+      instanceId: req.data.instanceId,
+      answers: answerAll(room, req.data),
+    });
+    expect(res.ok && res.data.correctCount).toBe(0);
+    expect(res.ok && res.data.timedOut).toBe(true);
+  });
+
+  it('no se puede pedir tareas en pausa', () => {
+    const { room } = makeRoom();
+    const [id] = joinPlayers(room, 1);
+    startMatch(room);
+    room.enterDepartment(id!, 'tecnologia');
+    room.facilitatorAction('pause');
+    const res = room.taskRequest(id!, 'tec-a82-privilegios');
+    expect(!res.ok && res.error.code).toBe('GAME_PAUSED');
+  });
+
+  it('la pausa congela el reloj de la partida y de la tarea', () => {
+    const { room, advance } = makeRoom();
+    const [id] = joinPlayers(room, 1);
+    startMatch(room);
+    room.enterDepartment(id!, 'tecnologia');
+    const req = room.taskRequest(id!, 'tec-a82-privilegios');
+    if (!req.ok) throw new Error('sin instancia');
+    advance(10_000);
+    room.facilitatorAction('pause');
+    const remainingAtPause = room.matchRemainingMs();
+    advance(5 * 60_000);
+    expect(room.matchRemainingMs()).toBe(remainingAtPause);
+    room.facilitatorAction('resume');
+    expect(room.matchRemainingMs()).toBe(remainingAtPause);
+    const res = room.taskSubmit(id!, {
+      instanceId: req.data.instanceId,
+      answers: answerAll(room, req.data),
+    });
+    expect(res.ok && res.data.timedOut).toBe(false);
+    expect(res.ok && res.data.timeUsedMs).toBe(10_000);
+  });
+});
+
+describe('Room: fin de partida', () => {
+  it('termina por tiempo', () => {
+    const { room, advance } = makeRoom();
+    joinPlayers(room, 1);
+    startMatch(room);
+    advance(20 * 60_000 + 1);
+    room.tick();
+    expect(room.session.state).toBe('ENDED');
+    expect(room.session.endReason).toBe('time');
+    expect(room.report?.status).toBe('partial');
+  });
+
+  it('termina al llegar la cobertura al 100 %', () => {
+    const { room, advance } = makeRoom();
+    const [id] = joinPlayers(room, 1); // T = 10: 4 tec, 4 ges (round 3.5 = 4), 2 inst
+    startMatch(room);
+    expect(room.session.targets).toEqual({ tecnologia: 4, gestion: 4, instalaciones: 2 });
+    const plan: [string, string][] = [
+      ['tecnologia', 'tec-a82-privilegios'],
+      ['gestion', 'ges-a51-politica'],
+      ['instalaciones', 'ins-a72-entrada'],
+    ];
+    for (const [dept, task] of plan) {
+      room.enterDepartment(id!, dept as 'gestion');
+      const n = room.session.targets[dept as 'gestion'];
+      for (let i = 0; i < n; i++) {
+        const req = room.taskRequest(id!, task);
+        if (!req.ok) throw new Error(`no se pudo pedir la tarea: ${req.error.code}`);
+        advance(3_000);
+        room.taskSubmit(id!, {
+          instanceId: req.data.instanceId,
+          answers: answerAll(room, req.data),
+        });
+      }
+    }
+    expect(room.session.state).toBe('ENDED');
+    expect(room.session.endReason).toBe('complete');
+    expect(room.report?.status).toBe('complete');
+    expect(room.report?.podium[0]?.playerId).toBe(id);
+  });
+});
+
+describe('Room: incidentes', () => {
+  function goToIncident(room: Room, advance: (ms: number) => void) {
+    advance(360_000);
+    room.tick();
+    expect(room.publicState().incident).not.toBeNull();
+  }
+
+  it('se activan a los 6:00 y los jugadores aportan hasta resolverlo', () => {
+    const { room, advance } = makeRoom();
+    const ids = joinPlayers(room, 4);
+    startMatch(room);
+    for (const id of ids) room.enterDepartment(id, 'tecnologia');
+    goToIncident(room, advance);
+    expect(room.publicState().incident?.needed).toBe(3);
+
+    const events: string[] = [];
+    room.on('incident:end', (p) => events.push(p.success ? 'ok' : 'fail'));
+    const before = room.session.bonusTasks;
+    for (const id of ids.slice(0, 3)) {
+      const req = room.taskRequest(id, 'tec-a526-incidente');
+      if (!req.ok) throw new Error(req.error.code);
+      advance(10_000);
+      const res = room.taskSubmit(id, {
+        instanceId: req.data.instanceId,
+        answers: answerAll(room, req.data),
+      });
+      expect(res.ok && res.data.incident?.joined).toBe(true);
+    }
+    expect(events).toEqual(['ok']);
+    expect(room.session.bonusTasks).toBe(before + Math.round(0.03 * room.session.targetTotal));
+    // +150 a quienes participaron, además de los puntos de la tarea
+    expect(room.getPlayer(ids[0]!)!.points).toBeGreaterThanOrEqual(150);
+    expect(room.getPlayer(ids[3]!)!.points).toBe(0);
+    // Las tareas de incidente no cuentan para el nivel ni para la meta de Tecnología
+    expect(room.getPlayer(ids[0]!)!.tasksCompleted).toBe(0);
+    expect(room.session.completed.tecnologia).toBe(0);
+    expect(room.publicState().incident).toBeNull();
+  });
+
+  it('un jugador solo puede aportar una vez por evento', () => {
+    const { room, advance } = makeRoom();
+    const [a] = joinPlayers(room, 3);
+    startMatch(room);
+    room.enterDepartment(a!, 'tecnologia');
+    goToIncident(room, advance);
+    const req = room.taskRequest(a!, 'tec-a526-incidente');
+    if (!req.ok) throw new Error(req.error.code);
+    room.taskSubmit(a!, { instanceId: req.data.instanceId, answers: answerAll(room, req.data) });
+    const again = room.taskRequest(a!, 'tec-a526-incidente');
+    expect(!again.ok && again.error.code).toBe('INCIDENT_ALREADY_JOINED');
+  });
+
+  it('fracasa sin penalización cuando vence la ventana', () => {
+    const { room, advance } = makeRoom();
+    const [a] = joinPlayers(room, 3);
+    startMatch(room);
+    room.enterDepartment(a!, 'tecnologia');
+    goToIncident(room, advance);
+    const before = room.session.bonusTasks;
+    advance(91_000);
+    room.tick();
+    expect(room.publicState().incident).toBeNull();
+    expect(room.session.bonusTasks).toBe(before);
+    const late = room.taskRequest(a!, 'tec-a526-incidente');
+    expect(!late.ok && late.error.code).toBe('INCIDENT_NOT_ACTIVE');
+    expect(room.session.incidents[0]!.success).toBe(false);
+  });
+});

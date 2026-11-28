@@ -1,0 +1,81 @@
+{
+  "id": "ins-a714-equipos",
+  "department": "instalaciones",
+  "controlIds": [
+    "A.7.14"
+  ],
+  "title": "Equipos que se desechan",
+  "npcLine": "Ramiro: «Hoy sacaron un equipo viejo de la oficina. ¿Se borró antes de salir?»",
+  "evidences": [
+    {
+      "id": "A714-01",
+      "text": "Se donaron diez portátiles viejos a un colegio sin borrar los discos.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Los equipos deben borrarse de forma segura antes de salir.",
+      "validated": true
+    },
+    {
+      "id": "A714-02",
+      "text": "Antes de desechar un servidor, su disco se destruye físicamente y se guarda el certificado de destrucción.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "Destrucción segura con constancia.",
+      "validated": true
+    },
+    {
+      "id": "A714-03",
+      "text": "Los computadores viejos se dejan en la basura común con los discos dentro.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Un equipo con su disco en la basura lo puede recuperar cualquiera.",
+      "validated": true
+    },
+    {
+      "id": "A714-04",
+      "text": "Antes de reasignar un portátil a otra persona, TI hace un borrado seguro y reinstala el sistema.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "La reutilización también exige un borrado seguro.",
+      "validated": true
+    },
+    {
+      "id": "A714-05",
+      "text": "Antes de vender equipos usados, se eliminan los archivos y se vacía la papelera.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "Borrar archivos y vaciar la papelera no impide recuperarlos.",
+      "validated": true
+    },
+    {
+      "id": "A714-06",
+      "text": "La empresa compró sillas ergonómicas nuevas para la oficina.",
+      "answer": "no_aplica",
+      "difficulty": 2,
+      "why": "El mobiliario no guarda información.",
+      "validated": true
+    },
+    {
+      "id": "A714-07",
+      "text": "Los portátiles se borran de forma segura, pero las impresoras multifunción, que guardan copias de lo escaneado, se devuelven al arrendador sin revisar.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "Todo equipo con almacenamiento debe borrarse, también las impresoras.",
+      "validated": true
+    },
+    {
+      "id": "A714-08",
+      "text": "Un proveedor certificado retira los equipos, entrega un certificado de borrado por número de serie y TI lo compara con el inventario.",
+      "answer": "conformidad",
+      "difficulty": 3,
+      "why": "Borrado verificado y trazable con el inventario.",
+      "validated": true
+    }
+  ],
+  "template": "classify",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ]
+}

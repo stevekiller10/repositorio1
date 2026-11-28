@@ -1,0 +1,81 @@
+{
+  "id": "ins-a72-entrada",
+  "department": "instalaciones",
+  "controlIds": [
+    "A.7.2"
+  ],
+  "title": "Entrada a áreas seguras",
+  "npcLine": "Ramiro: «Por la puerta principal entra mucha gente. ¿Sabemos quién?»",
+  "evidences": [
+    {
+      "id": "A72-01",
+      "text": "Para entrar a la sala de servidores se necesita una tarjeta personal y cada acceso queda registrado.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "Hay control de entrada y registro individual.",
+      "validated": true
+    },
+    {
+      "id": "A72-02",
+      "text": "La puerta de la sala de servidores se deja abierta con una silla para que entre aire.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Un área segura con la puerta abierta no tiene control de entrada.",
+      "validated": true
+    },
+    {
+      "id": "A72-03",
+      "text": "Los visitantes entran a la oficina sin registrarse en recepción.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Se debe registrar a las visitas para controlar quién entra.",
+      "validated": true
+    },
+    {
+      "id": "A72-04",
+      "text": "Las visitas firman en recepción, reciben una credencial temporal y siempre van acompañadas por un empleado.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "Registro, identificación y acompañamiento de los visitantes.",
+      "validated": true
+    },
+    {
+      "id": "A72-05",
+      "text": "Hay lector de tarjetas, pero un empleado presta la suya a un técnico externo para que entre solo.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "Prestar credenciales anula el control de entrada individual.",
+      "validated": true
+    },
+    {
+      "id": "A72-06",
+      "text": "La contraseña del wifi de invitados se cambia cada mes.",
+      "answer": "no_aplica",
+      "difficulty": 2,
+      "why": "Es un control de red, no de entrada física.",
+      "validated": true
+    },
+    {
+      "id": "A72-07",
+      "text": "Los accesos con tarjeta se registran, pero cuando alguien deja la empresa su tarjeta sigue funcionando durante meses.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "El control de entrada falla si las tarjetas no se desactivan a tiempo.",
+      "validated": true
+    },
+    {
+      "id": "A72-08",
+      "text": "Para la sala de servidores se necesita tarjeta y PIN, y cada trimestre se revisa la lista de personas autorizadas.",
+      "answer": "conformidad",
+      "difficulty": 3,
+      "why": "Doble factor de entrada y revisión periódica de autorizados.",
+      "validated": true
+    }
+  ],
+  "template": "classify",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ]
+}

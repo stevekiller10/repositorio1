@@ -1,0 +1,250 @@
+{
+  "id": "ges-ordenar-pasos",
+  "department": "gestion",
+  "controlIds": [
+    "A.5.9",
+    "A.5.12",
+    "A.5.19",
+    "A.5.34",
+    "A.5.36",
+    "A.6.1",
+    "A.6.5"
+  ],
+  "template": "sequence",
+  "title": "Ordenar procesos",
+  "npcLine": "Marta: «Los procesos funcionan si se hacen en el orden correcto. Ponlos en fila.»",
+  "evidences": [
+    {
+      "id": "SQ-01",
+      "text": "Salida de un empleado: ordena los pasos.",
+      "answer": "p1>p2>p3>p4",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "Recursos Humanos avisa a TI de la fecha de salida"
+        },
+        {
+          "id": "p2",
+          "label": "El empleado devuelve su portátil, la tarjeta y otros activos"
+        },
+        {
+          "id": "p3",
+          "label": "TI desactiva todas sus cuentas y accesos"
+        },
+        {
+          "id": "p4",
+          "label": "Se firma el acta de salida y se recuerda la confidencialidad"
+        }
+      ],
+      "controlId": "A.6.5",
+      "difficulty": 1,
+      "why": "Recuperar los activos (A.5.11) y retirar los accesos (A.5.18) son parte de la salida; A.6.5 exige además comunicar las responsabilidades que siguen vigentes.",
+      "validated": true
+    },
+    {
+      "id": "SQ-02",
+      "text": "Contratación de una persona: ordena los pasos.",
+      "answer": "p1>p2>p3>p4",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "Se define el perfil y el acceso que tendrá el puesto"
+        },
+        {
+          "id": "p2",
+          "label": "Se verifican las referencias y los antecedentes del candidato"
+        },
+        {
+          "id": "p3",
+          "label": "Se firman el contrato y el acuerdo de confidencialidad"
+        },
+        {
+          "id": "p4",
+          "label": "Se crean los accesos mínimos necesarios"
+        }
+      ],
+      "controlId": "A.6.1",
+      "difficulty": 1,
+      "why": "Primero se verifica al candidato (A.6.1); el contrato y la confidencialidad (A.6.2 y A.6.6) y los accesos (A.5.18) vienen después.",
+      "validated": true
+    },
+    {
+      "id": "SQ-03",
+      "text": "Incorporación de un proveedor: ordena los pasos.",
+      "answer": "p1>p2>p3>p4",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "Se identifica qué información verá el proveedor"
+        },
+        {
+          "id": "p2",
+          "label": "Se evalúan los riesgos de ese proveedor"
+        },
+        {
+          "id": "p3",
+          "label": "Se firma un acuerdo con requisitos de seguridad"
+        },
+        {
+          "id": "p4",
+          "label": "Se vigila el servicio durante el contrato"
+        }
+      ],
+      "controlId": "A.5.19",
+      "difficulty": 1,
+      "why": "Se analiza, se evalúa, se formaliza y se supervisa.",
+      "validated": true
+    },
+    {
+      "id": "SQ-04",
+      "text": "Solicitud de borrado de datos de un cliente: ordena los pasos.",
+      "answer": "p1>p2>p3>p4>p5",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "Se recibe y se registra la solicitud"
+        },
+        {
+          "id": "p2",
+          "label": "Se verifica la identidad de quien la hace"
+        },
+        {
+          "id": "p3",
+          "label": "Se localizan los datos en todos los sistemas"
+        },
+        {
+          "id": "p4",
+          "label": "Se borran o se anonimizan los datos"
+        },
+        {
+          "id": "p5",
+          "label": "Se responde al cliente y se guarda constancia"
+        }
+      ],
+      "controlId": "A.5.34",
+      "difficulty": 2,
+      "why": "Antes de borrar hay que verificar a quien pide y localizar todos los datos; al final se deja constancia.",
+      "validated": true
+    },
+    {
+      "id": "SQ-05",
+      "text": "Información nueva: ordena los pasos para clasificarla.",
+      "answer": "p1>p2>p3>p4>p5",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "Se identifica al dueño de la información"
+        },
+        {
+          "id": "p2",
+          "label": "El dueño evalúa qué confidencialidad, integridad y disponibilidad necesita"
+        },
+        {
+          "id": "p3",
+          "label": "Se le asigna un nivel del esquema de clasificación"
+        },
+        {
+          "id": "p4",
+          "label": "Se aplica el manejo y el etiquetado que corresponden a ese nivel"
+        },
+        {
+          "id": "p5",
+          "label": "Se revisa la clasificación si cambia su sensibilidad"
+        }
+      ],
+      "controlId": "A.5.12",
+      "difficulty": 2,
+      "why": "Primero el dueño y la evaluación (A.5.12); el etiquetado y el manejo vienen después (A.5.13).",
+      "validated": true
+    },
+    {
+      "id": "SQ-06",
+      "text": "Llegada de un equipo nuevo: ordena los pasos.",
+      "answer": "p1>p2>p3>p4",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "Se recibe el equipo"
+        },
+        {
+          "id": "p2",
+          "label": "Se registra en el inventario con su responsable"
+        },
+        {
+          "id": "p3",
+          "label": "TI lo configura con los controles de seguridad"
+        },
+        {
+          "id": "p4",
+          "label": "Se entrega al usuario y se firma la asignación"
+        }
+      ],
+      "controlId": "A.5.9",
+      "difficulty": 2,
+      "why": "El equipo se inventaría antes de configurarlo y entregarlo.",
+      "validated": true
+    },
+    {
+      "id": "SQ-07",
+      "text": "Cambio de puesto de una persona: ordena los pasos.",
+      "answer": "p1>p2>p3>p4>p5",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "El jefe informa del cambio de puesto"
+        },
+        {
+          "id": "p2",
+          "label": "Se listan los accesos actuales de la persona"
+        },
+        {
+          "id": "p3",
+          "label": "Se retiran los accesos que el nuevo puesto no necesita"
+        },
+        {
+          "id": "p4",
+          "label": "Se otorgan los accesos nuevos con aprobación"
+        },
+        {
+          "id": "p5",
+          "label": "Se registra el cambio y se incluye en la próxima revisión de accesos"
+        }
+      ],
+      "controlId": "A.6.5",
+      "difficulty": 3,
+      "why": "Se quita lo que sobra antes de dar lo nuevo (A.5.18) y se comunican las nuevas responsabilidades (A.6.5).",
+      "validated": true
+    },
+    {
+      "id": "SQ-08",
+      "text": "Revisión de cumplimiento de una política: ordena los pasos.",
+      "answer": "p1>p2>p3>p4>p5",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "Se planifica la revisión y se elige quién la hace"
+        },
+        {
+          "id": "p2",
+          "label": "Se comprueba cómo trabajan las áreas frente a la política"
+        },
+        {
+          "id": "p3",
+          "label": "Se registran las desviaciones encontradas"
+        },
+        {
+          "id": "p4",
+          "label": "Se asigna un responsable y una fecha a cada corrección"
+        },
+        {
+          "id": "p5",
+          "label": "Se verifica que las correcciones se hicieron"
+        }
+      ],
+      "controlId": "A.5.36",
+      "difficulty": 3,
+      "why": "Planificar, comprobar, registrar, asignar y verificar.",
+      "validated": true
+    }
+  ]
+}

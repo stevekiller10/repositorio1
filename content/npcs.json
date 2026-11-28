@@ -1,0 +1,35 @@
+[
+  {
+    "id": "marta",
+    "name": "Marta",
+    "role": "Jefa de Talento Humano",
+    "department": "gestion",
+    "welcome": [
+      "Bienvenido a Gestión y Personas.",
+      "Aquí revisamos políticas, proveedores y lo que pasa con la gente."
+    ],
+    "palette": 1
+  },
+  {
+    "id": "ramiro",
+    "name": "Ramiro",
+    "role": "Jefe de Seguridad Física",
+    "department": "instalaciones",
+    "welcome": [
+      "Esto es Seguridad Física.",
+      "Puertas, cámaras, escritorios y equipos viejos: todo pasa por aquí."
+    ],
+    "palette": 2
+  },
+  {
+    "id": "ivana",
+    "name": "Ivana",
+    "role": "Líder de TI",
+    "department": "tecnologia",
+    "welcome": [
+      "Hola, soy Ivana, de Tecnología.",
+      "Accesos, parches y copias de seguridad: elige qué revisar."
+    ],
+    "palette": 0
+  }
+]

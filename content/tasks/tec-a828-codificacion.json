@@ -1,0 +1,81 @@
+{
+  "id": "tec-a828-codificacion",
+  "department": "tecnologia",
+  "controlIds": [
+    "A.8.28"
+  ],
+  "title": "Codificación segura",
+  "npcLine": "Ivana: «El equipo de desarrollo avanza rápido. Revisa cómo programan.»",
+  "evidences": [
+    {
+      "id": "A828-01",
+      "text": "Todo el código nuevo pasa por la revisión de otro desarrollador antes de integrarse.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "La revisión por pares detecta fallas a tiempo.",
+      "validated": true
+    },
+    {
+      "id": "A828-02",
+      "text": "La contraseña de la base de datos está escrita directamente en el código del repositorio.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Las credenciales no deben incluirse en el código fuente.",
+      "validated": true
+    },
+    {
+      "id": "A828-03",
+      "text": "Los formularios de la web aceptan cualquier texto sin validarlo antes de usarlo en la base de datos.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Las entradas deben validarse.",
+      "validated": true
+    },
+    {
+      "id": "A828-04",
+      "text": "El equipo usa una herramienta que analiza el código buscando fallas conocidas y bloquea la integración si encuentra alguna crítica.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "Análisis automático con una barrera de calidad.",
+      "validated": true
+    },
+    {
+      "id": "A828-05",
+      "text": "Se usan librerías de terceros desactualizadas y con vulnerabilidades conocidas porque «funcionan bien».",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "Los componentes de terceros deben controlarse y actualizarse.",
+      "validated": true
+    },
+    {
+      "id": "A828-06",
+      "text": "El equipo de desarrollo cambió el día de su reunión semanal.",
+      "answer": "no_aplica",
+      "difficulty": 2,
+      "why": "No tiene relación con la codificación segura.",
+      "validated": true
+    },
+    {
+      "id": "A828-07",
+      "text": "Existen guías de programación segura, pero los desarrolladores nuevos no las conocen y nadie verifica que se apliquen en las revisiones.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "Las guías sirven si se conocen y se verifican.",
+      "validated": true
+    },
+    {
+      "id": "A828-08",
+      "text": "Las reglas de programación segura del equipo se actualizan con cada nueva falla conocida, y la revisión de código comprueba que se apliquen antes de integrar.",
+      "answer": "conformidad",
+      "difficulty": 3,
+      "why": "Reglas de codificación vigentes y verificadas en cada revisión.",
+      "validated": true
+    }
+  ],
+  "template": "classify",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ]
+}

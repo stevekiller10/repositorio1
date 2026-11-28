@@ -1,0 +1,127 @@
+{
+  "id": "ins-reconocer",
+  "department": "instalaciones",
+  "controlIds": [
+    "A.7.2",
+    "A.7.4",
+    "A.7.7",
+    "A.7.14"
+  ],
+  "title": "¿Qué control es?",
+  "npcLine": "Ramiro: «Hice una ronda por la oficina. Dime qué control aplica a cada cosa.»",
+  "evidences": [
+    {
+      "id": "RI-01",
+      "text": "Hay contraseñas escritas en notas pegadas a los monitores.",
+      "options": [
+        "A.7.2",
+        "A.7.4",
+        "A.7.7",
+        "A.7.14"
+      ],
+      "answer": "A.7.7",
+      "difficulty": 1,
+      "why": "Las claves a la vista son un problema de escritorio limpio (A.7.7).",
+      "validated": true
+    },
+    {
+      "id": "RI-02",
+      "text": "Cualquier persona entra a la sala de servidores sin tarjeta ni registro.",
+      "options": [
+        "A.7.2",
+        "A.7.4",
+        "A.7.7",
+        "A.7.14"
+      ],
+      "answer": "A.7.2",
+      "difficulty": 1,
+      "why": "Controlar quién entra a las áreas seguras es A.7.2.",
+      "validated": true
+    },
+    {
+      "id": "RI-03",
+      "text": "Unos portátiles viejos se vendieron sin borrar sus discos.",
+      "options": [
+        "A.7.2",
+        "A.7.4",
+        "A.7.7",
+        "A.7.14"
+      ],
+      "answer": "A.7.14",
+      "difficulty": 1,
+      "why": "El desecho o la reutilización segura de equipos es A.7.14.",
+      "validated": true
+    },
+    {
+      "id": "RI-04",
+      "text": "Las cámaras del almacén están desconectadas desde hace semanas.",
+      "options": [
+        "A.7.2",
+        "A.7.4",
+        "A.7.7",
+        "A.7.14"
+      ],
+      "answer": "A.7.4",
+      "difficulty": 2,
+      "why": "La vigilancia para detectar accesos es A.7.4.",
+      "validated": true
+    },
+    {
+      "id": "RI-05",
+      "text": "Los visitantes recorren la oficina solos, sin credencial ni acompañante.",
+      "options": [
+        "A.7.2",
+        "A.7.4",
+        "A.7.7",
+        "A.7.14"
+      ],
+      "answer": "A.7.2",
+      "difficulty": 2,
+      "why": "Identificar y acompañar a las visitas es parte de la entrada física (A.7.2).",
+      "validated": true
+    },
+    {
+      "id": "RI-06",
+      "text": "Un portátil se entregó a un nuevo empleado sin borrar los datos del anterior.",
+      "options": [
+        "A.7.2",
+        "A.7.4",
+        "A.7.7",
+        "A.7.14"
+      ],
+      "answer": "A.7.14",
+      "difficulty": 2,
+      "why": "La reutilización segura de equipos es A.7.14.",
+      "validated": true
+    },
+    {
+      "id": "RI-07",
+      "text": "La alarma suena por la noche, pero el aviso no le llega a nadie.",
+      "options": [
+        "A.7.2",
+        "A.7.4",
+        "A.7.7",
+        "A.7.14"
+      ],
+      "answer": "A.7.4",
+      "difficulty": 3,
+      "why": "La vigilancia debe tener a alguien que responda (A.7.4).",
+      "validated": true
+    },
+    {
+      "id": "RI-08",
+      "text": "En la pizarra de la sala de reuniones quedó escrito el plan confidencial de lanzamiento.",
+      "options": [
+        "A.7.2",
+        "A.7.4",
+        "A.7.7",
+        "A.7.14"
+      ],
+      "answer": "A.7.7",
+      "difficulty": 3,
+      "why": "La información a la vista en pizarras es parte de A.7.7.",
+      "validated": true
+    }
+  ],
+  "template": "recognize"
+}

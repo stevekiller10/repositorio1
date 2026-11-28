@@ -1,0 +1,23 @@
+[
+  {
+    "id": "gestion",
+    "name": "Gestión y Personas",
+    "shortName": "Gestión",
+    "color": "#B48CFF",
+    "npcId": "marta"
+  },
+  {
+    "id": "instalaciones",
+    "name": "Seguridad Física",
+    "shortName": "Instalaciones",
+    "color": "#FF9F5A",
+    "npcId": "ramiro"
+  },
+  {
+    "id": "tecnologia",
+    "name": "Tecnología",
+    "shortName": "Tecnología",
+    "color": "#4FE0D0",
+    "npcId": "ivana"
+  }
+]

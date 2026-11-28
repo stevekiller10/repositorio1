@@ -1,0 +1,90 @@
+{
+  "id": "ges-a519-proveedores",
+  "department": "gestion",
+  "controlIds": [
+    "A.5.19",
+    "A.5.20"
+  ],
+  "title": "Proveedores y acuerdos",
+  "npcLine": "Marta: «Trabajamos con muchos proveedores externos. Revisa qué hacen con nuestra información.»",
+  "evidences": [
+    {
+      "id": "PRV-01",
+      "text": "Un proveedor de soporte tiene acceso remoto a los servidores y nadie evaluó sus riesgos de seguridad.",
+      "answer": "no_conformidad",
+      "controlId": "A.5.19",
+      "difficulty": 1,
+      "why": "Antes de dar acceso a un proveedor se deben evaluar los riesgos.",
+      "validated": true
+    },
+    {
+      "id": "PRV-02",
+      "text": "El contrato con la empresa de nube incluye cláusulas de confidencialidad y de aviso de incidentes.",
+      "answer": "conformidad",
+      "controlId": "A.5.20",
+      "difficulty": 1,
+      "why": "El acuerdo recoge requisitos de seguridad firmados.",
+      "validated": true
+    },
+    {
+      "id": "PRV-03",
+      "text": "La empresa que desarrolla la app móvil trabaja sin contrato firmado, solo con acuerdos por chat.",
+      "answer": "no_conformidad",
+      "controlId": "A.5.20",
+      "difficulty": 1,
+      "why": "Sin un acuerdo formal no hay requisitos de seguridad exigibles.",
+      "validated": true
+    },
+    {
+      "id": "PRV-04",
+      "text": "Existe un listado de proveedores críticos con el tipo de información a la que acceden y su nivel de riesgo.",
+      "answer": "conformidad",
+      "controlId": "A.5.19",
+      "difficulty": 2,
+      "why": "Identificar a los proveedores y su riesgo es la base de este control.",
+      "validated": true
+    },
+    {
+      "id": "PRV-05",
+      "text": "Se evaluó la seguridad de los proveedores al contratarlos, pero el proceso no prevé volver a evaluarlos: en cinco años nadie lo ha hecho.",
+      "answer": "no_conformidad",
+      "controlId": "A.5.19",
+      "difficulty": 2,
+      "why": "El riesgo del proveedor debe gestionarse durante toda la relación (ver también A.5.22).",
+      "validated": true
+    },
+    {
+      "id": "PRV-06",
+      "text": "Marketing organizó un concurso interno para elegir el nuevo logo de la empresa.",
+      "answer": "no_aplica",
+      "controlId": "A.5.20",
+      "difficulty": 2,
+      "why": "Es una actividad interna sin relación con proveedores ni con sus acuerdos.",
+      "validated": true
+    },
+    {
+      "id": "PRV-07",
+      "text": "El contrato con el proveedor de nóminas exige confidencialidad, pero no dice qué pasa con los datos al terminar el servicio.",
+      "answer": "no_conformidad",
+      "controlId": "A.5.20",
+      "difficulty": 3,
+      "why": "Falta definir la devolución o el borrado de la información al terminar el acuerdo.",
+      "validated": true
+    },
+    {
+      "id": "PRV-08",
+      "text": "Antes de renovar al proveedor de hosting se revisó su certificación de seguridad vigente y el informe de su última auditoría.",
+      "answer": "conformidad",
+      "controlId": "A.5.19",
+      "difficulty": 3,
+      "why": "El riesgo del proveedor se vuelve a evaluar durante la relación (ver también A.5.22).",
+      "validated": true
+    }
+  ],
+  "template": "classify",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ]
+}

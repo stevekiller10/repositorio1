@@ -1,0 +1,81 @@
+{
+  "id": "ges-a61-seleccion",
+  "department": "gestion",
+  "controlIds": [
+    "A.6.1"
+  ],
+  "title": "Selección de personal",
+  "npcLine": "Marta: «Cada mes entra gente nueva. Revisa cómo la seleccionamos.»",
+  "evidences": [
+    {
+      "id": "A61-01",
+      "text": "Antes de contratar a un administrador de sistemas, Recursos Humanos verifica sus referencias laborales y su título.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "Se verifican los antecedentes antes de dar acceso.",
+      "validated": true
+    },
+    {
+      "id": "A61-02",
+      "text": "A los empleados nuevos se les da acceso a los sistemas el primer día sin verificar nada de su historial.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Los antecedentes se verifican antes de dar acceso.",
+      "validated": true
+    },
+    {
+      "id": "A61-03",
+      "text": "Se contrató a un desarrollador con acceso al código fuente sin pedirle ninguna referencia.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Un puesto con acceso a información crítica exige verificación previa.",
+      "validated": true
+    },
+    {
+      "id": "A61-04",
+      "text": "El nivel de verificación depende del puesto: es más detallado para quien administra servidores que para quien atiende la recepción.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "La verificación es proporcional al riesgo del puesto.",
+      "validated": true
+    },
+    {
+      "id": "A61-05",
+      "text": "Solo se verifican los antecedentes de los empleados de TI; el personal de finanzas, que maneja datos de pago, no pasa por ninguna verificación.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "Finanzas también maneja información sensible.",
+      "validated": true
+    },
+    {
+      "id": "A61-06",
+      "text": "La empresa cambió el horario de salida de los viernes.",
+      "answer": "no_aplica",
+      "difficulty": 2,
+      "why": "No tiene relación con la selección de personal.",
+      "validated": true
+    },
+    {
+      "id": "A61-07",
+      "text": "Se verificaron los antecedentes del candidato, pero las copias de sus documentos personales quedaron en una carpeta compartida abierta a toda el área.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "La verificación también debe tratar con cuidado los datos del candidato.",
+      "validated": true
+    },
+    {
+      "id": "A61-08",
+      "text": "A los contratistas con acceso a producción se les aplican las mismas verificaciones que a los empleados y se repiten al renovar el contrato.",
+      "answer": "conformidad",
+      "difficulty": 3,
+      "why": "Mismo nivel de verificación para quien tiene el mismo acceso, y se repite con el tiempo.",
+      "validated": true
+    }
+  ],
+  "template": "classify",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ]
+}

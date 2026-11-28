@@ -1,0 +1,81 @@
+{
+  "id": "ins-a74-vigilancia",
+  "department": "instalaciones",
+  "controlIds": [
+    "A.7.4"
+  ],
+  "title": "Cámaras y alarmas",
+  "npcLine": "Ramiro: «Tenemos cámaras por todas partes. Que funcionen ya es otra historia.»",
+  "evidences": [
+    {
+      "id": "A74-01",
+      "text": "Hay cámaras en las entradas y en la sala de servidores, y un guardia revisa los monitores.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "Vigilancia activa para detectar accesos no autorizados.",
+      "validated": true
+    },
+    {
+      "id": "A74-02",
+      "text": "Las cámaras de la entrada trasera llevan tres meses apagadas.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Una cámara apagada no detecta nada.",
+      "validated": true
+    },
+    {
+      "id": "A74-03",
+      "text": "La alarma de la oficina nunca se activa por las noches porque «suena mucho».",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Sin alarma activa no hay detección fuera del horario laboral.",
+      "validated": true
+    },
+    {
+      "id": "A74-04",
+      "text": "La alarma de intrusión envía un aviso al guardia de turno y a la empresa de seguridad, y cada aviso se registra.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "Detección con una respuesta definida y con registro.",
+      "validated": true
+    },
+    {
+      "id": "A74-05",
+      "text": "Las cámaras graban, pero las grabaciones se borran cada 24 horas y nadie las revisa.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "Si nadie revisa y todo se borra al día siguiente, la vigilancia no sirve para investigar.",
+      "validated": true
+    },
+    {
+      "id": "A74-06",
+      "text": "El antivirus de los portátiles se actualiza todos los días.",
+      "answer": "no_aplica",
+      "difficulty": 2,
+      "why": "Es protección contra malware, no vigilancia física.",
+      "validated": true
+    },
+    {
+      "id": "A74-07",
+      "text": "Hay cámaras en todas las puertas, pero ninguna cubre la sala de servidores, que tiene una ventana a la calle.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "El área más sensible queda sin vigilancia.",
+      "validated": true
+    },
+    {
+      "id": "A74-08",
+      "text": "Cada mes se prueba la alarma y se revisa que todas las cámaras graben; las fallas se anotan y se corrigen.",
+      "answer": "conformidad",
+      "difficulty": 3,
+      "why": "Se verifica que la vigilancia funcione y se corrige lo que falla.",
+      "validated": true
+    }
+  ],
+  "template": "classify",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ]
+}

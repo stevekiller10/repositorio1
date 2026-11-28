@@ -1,0 +1,81 @@
+{
+  "id": "tec-a524-preparacion",
+  "department": "tecnologia",
+  "controlIds": [
+    "A.5.24"
+  ],
+  "title": "Preparación ante incidentes",
+  "npcLine": "Ivana: «Cuando pase algo grave, ¿sabremos qué hacer? Revisa si estamos preparados.»",
+  "evidences": [
+    {
+      "id": "A524-01",
+      "text": "Existe un procedimiento escrito de gestión de incidentes con los pasos y los contactos de cada responsable.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "Hay un procedimiento y responsables definidos.",
+      "validated": true
+    },
+    {
+      "id": "A524-02",
+      "text": "Si hay un ataque, cada persona haría lo que crea conveniente; no hay roles ni procedimiento definidos.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Sin roles ni procedimiento no hay preparación.",
+      "validated": true
+    },
+    {
+      "id": "A524-03",
+      "text": "No existe un canal para reportar correos sospechosos; los empleados lo comentan por chat con quien conocen.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Debe haber un canal definido para reportar eventos.",
+      "validated": true
+    },
+    {
+      "id": "A524-04",
+      "text": "Se hizo un simulacro de incidente el semestre pasado y el procedimiento se actualizó con las lecciones aprendidas.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "Se practica y se mejora el procedimiento.",
+      "validated": true
+    },
+    {
+      "id": "A524-05",
+      "text": "El procedimiento nombra como responsable a alguien que dejó la empresa hace un año y nadie lo actualizó.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "Los roles y contactos deben mantenerse vigentes.",
+      "validated": true
+    },
+    {
+      "id": "A524-06",
+      "text": "El área de compras negoció un descuento con el proveedor de papel.",
+      "answer": "no_aplica",
+      "difficulty": 2,
+      "why": "No tiene relación con la preparación ante incidentes.",
+      "validated": true
+    },
+    {
+      "id": "A524-07",
+      "text": "Hay un equipo de respuesta definido, pero sus integrantes nunca han recibido formación ni han practicado el procedimiento.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "Prepararse incluye capacitar y ensayar, no solo nombrar personas.",
+      "validated": true
+    },
+    {
+      "id": "A524-08",
+      "text": "El plan clasifica los incidentes por gravedad, define quién decide cada escalamiento y tiene una lista de contactos externos revisada cada trimestre.",
+      "answer": "conformidad",
+      "difficulty": 3,
+      "why": "Plan completo, con escalamiento y contactos actualizados.",
+      "validated": true
+    }
+  ],
+  "template": "classify",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ]
+}

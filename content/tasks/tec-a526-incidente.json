@@ -1,0 +1,82 @@
+{
+  "id": "tec-a526-incidente",
+  "department": "tecnologia",
+  "controlIds": [
+    "A.5.26"
+  ],
+  "template": "classify",
+  "title": "Respuesta al incidente",
+  "npcLine": "Ivana: «¡Alerta! Algo raro pasa en los servidores. Revisa cómo estamos respondiendo.»",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ],
+  "isIncident": true,
+  "evidences": [
+    {
+      "id": "A526-01",
+      "text": "Durante un ataque, el equipo de TI improvisó y no siguió el procedimiento de respuesta que tenía documentado.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "La respuesta debe seguir los procedimientos documentados.",
+      "validated": true
+    },
+    {
+      "id": "A526-02",
+      "text": "Al detectar el ataque, el equipo siguió el procedimiento de respuesta y aisló el servidor afectado.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "Se respondió siguiendo un procedimiento definido.",
+      "validated": true
+    },
+    {
+      "id": "A526-03",
+      "text": "Se detectó un servidor comprometido y se dejó conectado a la red dos días mientras se decidía qué hacer.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "La respuesta debe contener el incidente cuanto antes.",
+      "validated": true
+    },
+    {
+      "id": "A526-04",
+      "text": "Cada paso de la respuesta quedó anotado con hora y responsable en el registro de incidentes.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "Registrar la respuesta permite analizarla y aprender de ella.",
+      "validated": true
+    },
+    {
+      "id": "A526-05",
+      "text": "Se restauró el servicio, pero se borraron los registros del servidor atacado antes de analizarlos.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "La respuesta incluye conservar la evidencia (ver también A.5.28).",
+      "validated": true
+    },
+    {
+      "id": "A526-06",
+      "text": "La empresa actualizó el reglamento de vestimenta de la oficina.",
+      "answer": "no_aplica",
+      "difficulty": 2,
+      "why": "No tiene relación con la respuesta al incidente.",
+      "validated": true
+    },
+    {
+      "id": "A526-07",
+      "text": "El incidente se resolvió en una hora, pero no se informó a los clientes afectados ni a la dirección, como exige el procedimiento.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "La respuesta incluye comunicar a quienes corresponde.",
+      "validated": true
+    },
+    {
+      "id": "A526-08",
+      "text": "Al confirmar el ataque, se escaló a la dirección según la gravedad, se contuvo el equipo afectado y se avisó a los clientes en el plazo comprometido.",
+      "answer": "conformidad",
+      "difficulty": 3,
+      "why": "Escalamiento, contención y comunicación según el procedimiento.",
+      "validated": true
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "ges-a63-formacion",
+  "department": "gestion",
+  "controlIds": [
+    "A.6.3"
+  ],
+  "title": "Formación y concienciación",
+  "npcLine": "Marta: «Este año hicimos muchas capacitaciones. O eso dicen.»",
+  "evidences": [
+    {
+      "id": "A63-01",
+      "text": "Todo el personal nuevo recibe una charla de seguridad durante su primera semana.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "La formación inicial en seguridad es parte del control.",
+      "validated": true
+    },
+    {
+      "id": "A63-02",
+      "text": "Nunca se ha dado una capacitación de seguridad; se asume que los empleados ya saben.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Sin formación, el personal no conoce sus responsabilidades de seguridad.",
+      "validated": true
+    },
+    {
+      "id": "A63-03",
+      "text": "Tres empleados cayeron en el mismo correo de phishing y nadie les explicó cómo reconocerlo.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Tras un fallo humano repetido se debe reforzar la concienciación.",
+      "validated": true
+    },
+    {
+      "id": "A63-04",
+      "text": "Los desarrolladores reciben cada año un curso de programación segura y los de ventas uno sobre manejo de datos de clientes.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "La formación se adapta al rol de cada persona.",
+      "validated": true
+    },
+    {
+      "id": "A63-05",
+      "text": "Se envió un video de seguridad por correo, pero no hay registro de quién lo vio.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "Sin registros no se puede demostrar que el personal recibió la formación.",
+      "validated": true
+    },
+    {
+      "id": "A63-06",
+      "text": "La empresa contrató un servicio de mensajería para enviar paquetes a sus clientes.",
+      "answer": "no_aplica",
+      "difficulty": 2,
+      "why": "La mensajería no está relacionada con la formación del personal.",
+      "validated": true
+    },
+    {
+      "id": "A63-07",
+      "text": "Hay un curso anual obligatorio, pero solo lo completó el 40 % del personal y nadie hace seguimiento.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "La formación existe, pero no llega a todos ni se controla su cumplimiento.",
+      "validated": true
+    },
+    {
+      "id": "A63-08",
+      "text": "Cada trimestre se hace un simulacro de phishing; quienes fallan reciben una microcapacitación y los resultados se informan a la dirección.",
+      "answer": "conformidad",
+      "difficulty": 3,
+      "why": "Hay concienciación continua, medida y con mejora.",
+      "validated": true
+    }
+  ],
+  "template": "classify",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ]
+}

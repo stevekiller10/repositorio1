@@ -1,0 +1,45 @@
+{
+  "name": "auditas-of-court",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Videojuego web cooperativo de auditorÃ­a ISO/IEC 27001:2022",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,client -c yellow,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "typecheck": "tsc -p shared && tsc -p server && tsc -p client && tsc -p scripts",
+    "build": "npm run typecheck && npm run build -w client && npm run build -w server",
+    "start": "node server/dist/index.js",
+    "test": "vitest run",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "validate:content": "tsx scripts/validate-content.ts",
+    "content:export-review": "tsx scripts/export-review.ts",
+    "bots": "tsx scripts/bots.ts",
+    "clean:sessions": "tsx scripts/clean-sessions.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.7",
+    "concurrently": "^10.0.7",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.1",
+    "socket.io-client": "^4.8.4",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.1"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  }
+}

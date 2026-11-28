@@ -1,0 +1,191 @@
+[
+  {
+    "id": "A.5.1",
+    "title": "Políticas de seguridad de la información",
+    "department": "gestion",
+    "summary": "Que exista una política de seguridad aprobada por la dirección, comunicada al personal y revisada cada cierto tiempo.",
+    "method": "Revisión documental"
+  },
+  {
+    "id": "A.5.19",
+    "title": "Seguridad en las relaciones con proveedores",
+    "department": "gestion",
+    "summary": "Que haya procesos para identificar y gestionar los riesgos de seguridad de los proveedores según el acceso que tendrán a la información, durante toda la relación.",
+    "method": "Revisión documental"
+  },
+  {
+    "id": "A.5.20",
+    "title": "Seguridad en los acuerdos con proveedores",
+    "department": "gestion",
+    "summary": "Que los contratos con proveedores incluyan requisitos de seguridad firmados: confidencialidad, incidentes y devolución de la información.",
+    "method": "Revisión de contratos"
+  },
+  {
+    "id": "A.6.3",
+    "title": "Concienciación, educación y formación",
+    "department": "gestion",
+    "summary": "Que el personal reciba formación y recordatorios de seguridad acordes a su rol, y que quede registro de ello.",
+    "method": "Entrevista y registros"
+  },
+  {
+    "id": "A.6.5",
+    "title": "Responsabilidades tras terminar o cambiar el empleo",
+    "department": "gestion",
+    "summary": "Que las responsabilidades de seguridad que siguen vigentes al terminar o cambiar el empleo (como la confidencialidad) estén definidas, se comuniquen a la persona y se hagan cumplir.",
+    "method": "Revisión de registros"
+  },
+  {
+    "id": "A.7.2",
+    "title": "Entrada física",
+    "department": "instalaciones",
+    "summary": "Que las áreas seguras tengan control de entrada: tarjetas personales, registro de visitantes y acompañamiento.",
+    "method": "Observación"
+  },
+  {
+    "id": "A.7.4",
+    "title": "Monitoreo de la seguridad física",
+    "department": "instalaciones",
+    "summary": "Que haya vigilancia (cámaras, alarmas) que detecte accesos físicos no autorizados, que funcione y que alguien la revise.",
+    "method": "Observación"
+  },
+  {
+    "id": "A.7.7",
+    "title": "Escritorio y pantalla limpios",
+    "department": "instalaciones",
+    "summary": "Que no queden papeles, claves ni pantallas desbloqueadas a la vista cuando alguien se ausenta.",
+    "method": "Observación"
+  },
+  {
+    "id": "A.7.14",
+    "title": "Eliminación o reutilización segura de equipos",
+    "department": "instalaciones",
+    "summary": "Que los equipos que se desechan o reutilizan se borren de forma segura antes, y que quede constancia.",
+    "method": "Revisión de registros"
+  },
+  {
+    "id": "A.5.15",
+    "title": "Control de acceso",
+    "department": "tecnologia",
+    "summary": "Que existan reglas de control de acceso físico y lógico, basadas en las necesidades del negocio y de seguridad (necesidad de saber, mínimo privilegio), y que se apliquen en los sistemas.",
+    "method": "Revisión técnica"
+  },
+  {
+    "id": "A.8.2",
+    "title": "Derechos de acceso privilegiado",
+    "department": "tecnologia",
+    "summary": "Que las cuentas con más poder sean pocas, personales y revisadas. Si se comparten, nadie sabe quién hizo cada cambio.",
+    "method": "Revisión técnica"
+  },
+  {
+    "id": "A.8.8",
+    "title": "Gestión de vulnerabilidades técnicas",
+    "department": "tecnologia",
+    "summary": "Que las vulnerabilidades se detecten, se evalúen y se corrijan a tiempo con parches, empezando por las críticas.",
+    "method": "Revisión técnica"
+  },
+  {
+    "id": "A.8.13",
+    "title": "Copia de seguridad de la información",
+    "department": "tecnologia",
+    "summary": "Que existan copias de seguridad según una política, guardadas aparte del original y con pruebas de que se pueden restaurar.",
+    "method": "Revisión técnica"
+  },
+  {
+    "id": "A.5.26",
+    "title": "Respuesta a incidentes de seguridad",
+    "department": "tecnologia",
+    "summary": "Que los incidentes se atiendan con un procedimiento definido, por las personas responsables, y que todo quede registrado.",
+    "method": "Revisión de registros"
+  },
+  {
+    "id": "A.5.9",
+    "title": "Inventario de información y activos asociados",
+    "department": "gestion",
+    "summary": "Que exista un inventario actualizado de la información y de los activos que la soportan, con un responsable asignado a cada uno.",
+    "method": "Revisión documental"
+  },
+  {
+    "id": "A.5.12",
+    "title": "Clasificación de la información",
+    "department": "gestion",
+    "summary": "Que la información se clasifique según sus necesidades de confidencialidad, integridad y disponibilidad, con un esquema común y revisado cuando cambia su sensibilidad.",
+    "method": "Revisión documental"
+  },
+  {
+    "id": "A.5.34",
+    "title": "Privacidad y protección de datos personales",
+    "department": "gestion",
+    "summary": "Que se identifiquen los datos personales que se tratan, se protejan y se atiendan las solicitudes de sus titulares.",
+    "method": "Revisión documental"
+  },
+  {
+    "id": "A.5.36",
+    "title": "Cumplimiento de políticas y normas",
+    "department": "gestion",
+    "summary": "Que se compruebe cada cierto tiempo que el personal y los sistemas cumplen las políticas de seguridad, y que las desviaciones se corrijan.",
+    "method": "Revisión de registros"
+  },
+  {
+    "id": "A.6.1",
+    "title": "Selección de personal",
+    "department": "gestion",
+    "summary": "Que antes de contratar se verifiquen los antecedentes del candidato, de forma proporcional al puesto y a la información a la que accederá.",
+    "method": "Revisión de registros"
+  },
+  {
+    "id": "A.6.6",
+    "title": "Acuerdos de confidencialidad",
+    "department": "gestion",
+    "summary": "Que el personal y los terceros firmen acuerdos de confidencialidad vigentes, ajustados a la información que van a manejar.",
+    "method": "Revisión documental"
+  },
+  {
+    "id": "A.7.10",
+    "title": "Medios de almacenamiento",
+    "department": "instalaciones",
+    "summary": "Que los medios de almacenamiento (USB, discos, cintas) se gestionen en todo su ciclo de vida: uso autorizado, traslado seguro y retiro controlado.",
+    "method": "Observación"
+  },
+  {
+    "id": "A.5.24",
+    "title": "Planificación y preparación de la gestión de incidentes",
+    "department": "tecnologia",
+    "summary": "Que existan roles, procedimientos y canales definidos para atender incidentes antes de que ocurran, y que se practiquen.",
+    "method": "Revisión documental"
+  },
+  {
+    "id": "A.8.5",
+    "title": "Autenticación segura",
+    "department": "tecnologia",
+    "summary": "Que el acceso exija una autenticación acorde al riesgo: segundo factor en lo crítico, bloqueo ante intentos repetidos y contraseñas que nunca se muestren ni viajen en claro.",
+    "method": "Revisión técnica"
+  },
+  {
+    "id": "A.8.7",
+    "title": "Protección contra malware",
+    "department": "tecnologia",
+    "summary": "Que los equipos y servidores tengan protección contra malware actualizada y que el personal sepa cómo reaccionar ante una sospecha.",
+    "method": "Revisión técnica"
+  },
+  {
+    "id": "A.8.15",
+    "title": "Registro de eventos",
+    "department": "tecnologia",
+    "summary": "Que se generen, guarden, protejan y analicen registros de la actividad de usuarios, administradores y sistemas, incluidos fallos y eventos de seguridad.",
+    "method": "Revisión técnica"
+  },
+  {
+    "id": "A.8.28",
+    "title": "Codificación segura",
+    "department": "tecnologia",
+    "summary": "Que el software se desarrolle con prácticas seguras: revisión de código, validación de entradas y control de los componentes de terceros.",
+    "method": "Revisión técnica"
+  },
+  {
+    "id": "A.8.32",
+    "title": "Gestión de cambios",
+    "department": "tecnologia",
+    "summary": "Que los cambios en sistemas y software se soliciten, evalúen, aprueben, prueben y registren antes de pasar a producción.",
+    "method": "Revisión documental"
+  }
+]

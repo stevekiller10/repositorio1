@@ -1,0 +1,82 @@
+{
+  "id": "practica",
+  "department": "instalaciones",
+  "controlIds": [
+    "A.7.7"
+  ],
+  "template": "classify",
+  "title": "Práctica: escritorio limpio",
+  "npcLine": "Ramiro: «Tranquilo, esto es solo un ensayo. Mira el escritorio y decide.»",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ],
+  "isPractice": true,
+  "evidences": [
+    {
+      "id": "PRA-01",
+      "text": "Un empleado dejó su contraseña escrita en una nota pegada al teclado.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Las contraseñas no deben quedar a la vista.",
+      "validated": true
+    },
+    {
+      "id": "PRA-02",
+      "text": "Antes de irse a una reunión, una analista bloquea su computador.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "Bloquear la pantalla al ausentarse protege la información.",
+      "validated": true
+    },
+    {
+      "id": "PRA-03",
+      "text": "Quedaron facturas de clientes sobre una mesa del pasillo.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Los documentos con datos de clientes deben guardarse.",
+      "validated": true
+    },
+    {
+      "id": "PRA-04",
+      "text": "Al terminar el día, cada escritorio queda sin papeles y los cajones con llave.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "Es un escritorio limpio.",
+      "validated": true
+    },
+    {
+      "id": "PRA-05",
+      "text": "La empresa cambió de proveedor de internet.",
+      "answer": "no_aplica",
+      "difficulty": 2,
+      "why": "No tiene relación con el escritorio ni con la pantalla.",
+      "validated": true
+    },
+    {
+      "id": "PRA-06",
+      "text": "La pantalla de un gerente muestra un correo confidencial mientras su dueño está en la cafetería.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "La pantalla quedó desbloqueada y sin supervisión.",
+      "validated": true
+    },
+    {
+      "id": "PRA-07",
+      "text": "Las impresoras solo imprimen cuando la persona acerca su tarjeta.",
+      "answer": "conformidad",
+      "difficulty": 3,
+      "why": "Evita que los documentos queden olvidados en la bandeja.",
+      "validated": true
+    },
+    {
+      "id": "PRA-08",
+      "text": "Los papeles confidenciales se tiran enteros a la papelera de la oficina.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "Deben triturarse o destruirse de forma segura.",
+      "validated": true
+    }
+  ]
+}

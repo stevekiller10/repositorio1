@@ -1,0 +1,81 @@
+{
+  "id": "tec-a515-accesos",
+  "department": "tecnologia",
+  "controlIds": [
+    "A.5.15"
+  ],
+  "title": "Control de acceso",
+  "npcLine": "Ivana: «Aquí todos pueden entrar a casi todo. ¿Es un problema?»",
+  "evidences": [
+    {
+      "id": "A515-01",
+      "text": "Todos los empleados tienen acceso a la carpeta de nóminas, aunque solo la usa Recursos Humanos.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "El acceso debe darse según la necesidad del puesto.",
+      "validated": true
+    },
+    {
+      "id": "A515-02",
+      "text": "Existe una política de control de acceso aprobada que establece que cada persona recibe solo los accesos que su puesto necesita.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "Hay reglas de acceso basadas en la necesidad del puesto.",
+      "validated": true
+    },
+    {
+      "id": "A515-03",
+      "text": "No hay reglas escritas sobre quién puede acceder a cada sistema: cada administrador da permisos según su criterio.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Sin reglas de control de acceso, los permisos dependen de cada persona.",
+      "validated": true
+    },
+    {
+      "id": "A515-04",
+      "text": "Los permisos se asignan por roles (ventas, soporte, desarrollo) y cada rol solo ve sus sistemas.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "Control de acceso basado en la necesidad de cada rol.",
+      "validated": true
+    },
+    {
+      "id": "A515-05",
+      "text": "La política dice «acceso solo por necesidad», pero el sistema de clientes da a todos los usuarios permisos de edición por defecto.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "Las reglas de acceso deben aplicarse realmente en los sistemas (mínimo privilegio).",
+      "validated": true
+    },
+    {
+      "id": "A515-06",
+      "text": "El edificio instaló un ascensor nuevo con acceso para sillas de ruedas.",
+      "answer": "no_aplica",
+      "difficulty": 2,
+      "why": "Es una mejora del edificio, no un control de acceso a sistemas.",
+      "validated": true
+    },
+    {
+      "id": "A515-07",
+      "text": "La política de acceso se redactó antes de migrar a la nube y no cubre los servicios en la nube, donde hoy está la información de los clientes.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "Las reglas de acceso deben cubrir todos los sistemas y actualizarse con los cambios del negocio.",
+      "validated": true
+    },
+    {
+      "id": "A515-08",
+      "text": "Las reglas de acceso de cada sistema se definen con el dueño de la información y coinciden en lo físico y lo lógico: solo quien administra los servidores entra a la sala y a la consola.",
+      "answer": "conformidad",
+      "difficulty": 3,
+      "why": "Reglas basadas en el negocio y coherentes entre acceso físico y lógico.",
+      "validated": true
+    }
+  ],
+  "template": "classify",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ]
+}

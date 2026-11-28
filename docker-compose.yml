@@ -1,0 +1,15 @@
+# Ejemplo: docker compose up -d  (con un archivo .env junto a este)
+services:
+  juego:
+    build: .
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:3000:3000' # solo el proxy inverso (Caddy/Nginx) llega desde fuera
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL}
+      FACILITATOR_PIN: ${FACILITATOR_PIN}
+      TRUST_PROXY: '1'
+    volumes:
+      - juego-datos:/data
+volumes:
+  juego-datos:
