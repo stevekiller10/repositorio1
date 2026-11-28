@@ -128,3 +128,21 @@ az webapp config appsettings set -g rg-auditas -n <appunica> --settings \
   de PIN por IP funcione.
 - **Costos:** el plan B1 se cobra mientras exista, aunque no haya partida. Detenerlo o borrar el grupo de
   recursos (`az group delete -n rg-auditas`) entre sesiones evita pagar por tiempo ocioso.
+
+## Resultados de la primera prueba en Render (plan gratuito)
+
+Servicio `https://auditas-of-court.onrender.com`, 25 bots lanzados desde el equipo de desarrollo (Ecuador) con
+`npm run bots -- --n 25 --fast --url … --pin …` y una partida de 3 minutos (configurada desde el panel):
+
+| Medida | Resultado | Meta |
+|---|---|---|
+| Jugadores con informe final | 25 de 25 | 100 % |
+| Desconexiones | 0 | 0 |
+| Tareas completadas | 305 (12,2 por jugador) | — |
+| Apertura de tarea (p95) | 281 ms | < 500 ms |
+| Difusión de cobertura (p95) | 164 ms | < 1 s |
+| Excel | Correcto, 4 hojas, 25 jugadores | — |
+
+Pendiente de medir: partida completa de 20 minutos, cuánto tarda en despertar tras la inactividad (Render avisa de
+demoras de 50 s o más) y la prueba con celulares reales por datos móviles. Las latencias incluyen el viaje por internet
+desde Ecuador hasta la región del servicio.
