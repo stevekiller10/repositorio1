@@ -34,6 +34,7 @@ export const es = {
     resume: 'REANUDAR',
     end: 'TERMINAR',
     newSession: 'NUEVA SESIÓN',
+    playAgain: 'JUGAR OTRA VEZ',
     downloadAll: 'DESCARGAR TODOS LOS RESULTADOS',
     downloadPodium: 'DESCARGAR SOLO EL PODIO',
     downloadExcel: 'DESCARGAR EXCEL',
@@ -273,7 +274,12 @@ export const es = {
     exportError: 'No se pudo descargar el Excel.',
     exportNone: 'Todavía no hay resultados: inicia la auditoría primero.',
     confirmEnd: '¿Terminar la auditoría ahora? Se mostrará el informe a todos.',
-    confirmReset: '¿Empezar una sesión nueva? Se borran los puntos y resultados actuales.',
+    confirmReset:
+      '¿Empezar una sesión nueva? Se borran los puntos y resultados actuales (descarga antes el Excel) y se quita a quienes estén desconectados.',
+    confirmRestart: (state: string) =>
+      state === 'ENDED' || state === 'LOBBY'
+        ? '¿Empezar otra auditoría ahora con los jugadores conectados? Se salta el tutorial.'
+        : '¿Descartar la partida actual y empezar otra ahora? Se pierden los puntos y no se genera informe.',
     cleanHint:
       'Los nombres reales quedan guardados en data/sessions. Bórralos con «npm run clean:sessions».',
     noPlayers: 'Nadie ha entrado todavía.',

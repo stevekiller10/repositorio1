@@ -33,6 +33,7 @@ export const FACILITATOR_ACTIONS = [
   'resume',
   'end',
   'reset',
+  'restart',
 ] as const;
 
 // Partida

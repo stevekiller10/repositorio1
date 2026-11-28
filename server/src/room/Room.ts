@@ -285,6 +285,15 @@ export class Room extends EventEmitter<RoomEvents> {
       case 'reset':
         this.resetSession();
         return ok(null);
+      case 'restart':
+        // Otra partida seguida con los jugadores conectados, sin pasar por el tutorial.
+        if (this.connectedCount() === 0) {
+          return fail('INVALID_ACTION', 'No hay jugadores conectados para jugar otra vez.');
+        }
+        this.resetSession();
+        this.startMatch();
+        this.emit('dirty');
+        return ok(null);
     }
     this.emit('dirty');
     return ok(null);
@@ -380,7 +389,8 @@ export class Room extends EventEmitter<RoomEvents> {
     this.report = null;
     const fresh = this.newSession();
     this.session = fresh;
-    for (const p of old.players.values()) {
+    // Quienes siguen conectados pasan a la sesión nueva; los desconectados se quitan de la lista.
+    for (const p of [...old.players.values()].filter((pl) => pl.connected)) {
       fresh.players.set(p.id, {
         ...p,
         stage: 'lobby',

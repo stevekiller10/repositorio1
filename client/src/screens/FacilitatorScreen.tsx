@@ -175,10 +175,16 @@ export function FacilitatorScreen() {
             </Button>
             <Button
               tone="ghost"
-              disabled={st === 'LOBBY'}
-              onClick={() => run('reset', es.facilitator.confirmReset)}
+              onClick={() => run('reset', st === 'LOBBY' ? undefined : es.facilitator.confirmReset)}
             >
               {es.buttons.newSession}
+            </Button>
+            <Button
+              tone="blue"
+              disabled={(stats?.connected ?? 0) === 0}
+              onClick={() => run('restart', es.facilitator.confirmRestart(st))}
+            >
+              {es.buttons.playAgain}
             </Button>
           </div>
 

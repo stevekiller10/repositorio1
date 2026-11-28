@@ -187,3 +187,44 @@ describe('la configuración gobierna la partida', () => {
     expect(fresh.session.state).toBe('PAUSED');
   });
 });
+
+describe('varias partidas seguidas', () => {
+  it('«nueva sesión» quita a los desconectados y conserva a los conectados', () => {
+    const { room } = makeRoom();
+    const ids = join(room, 3);
+    room.facilitatorAction('start');
+    room.setConnected(ids[2]!, false);
+    room.facilitatorAction('end');
+    room.facilitatorAction('reset');
+    expect(room.session.state).toBe('LOBBY');
+    expect(room.session.players.size).toBe(2);
+    expect(room.session.players.has(ids[2]!)).toBe(false);
+  });
+
+  it('«jugar otra vez» reinicia y arranca la auditoría sin tutorial, desde cualquier estado', () => {
+    const { room, advance } = makeRoom();
+    const ids = join(room, 2);
+    room.facilitatorAction('start');
+    room.enterDepartment(ids[0]!, 'tecnologia');
+    advance(30_000);
+    room.facilitatorAction('end');
+    const firstId = room.session.id;
+    expect(room.facilitatorAction('restart').ok).toBe(true);
+    expect(room.session.state).toBe('PLAYING');
+    expect(room.session.id).not.toBe(firstId);
+    expect(room.session.players.size).toBe(2);
+    expect(room.session.completed.tecnologia).toBe(0);
+    expect(room.report).toBeNull();
+    // También funciona descartando una partida en curso.
+    expect(room.facilitatorAction('restart').ok).toBe(true);
+    expect(room.session.state).toBe('PLAYING');
+  });
+
+  it('«jugar otra vez» falla si no hay jugadores conectados', () => {
+    const { room } = makeRoom();
+    const ids = join(room, 1);
+    room.setConnected(ids[0]!, false);
+    expect(room.facilitatorAction('restart').ok).toBe(false);
+    expect(room.session.state).toBe('LOBBY');
+  });
+});
