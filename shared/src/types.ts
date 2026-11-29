@@ -43,6 +43,7 @@ export type ErrorCode =
   | 'GAME_ENDED'
   | 'NOT_IN_TUTORIAL'
   | 'TASK_NOT_FOUND'
+  | 'TASK_DONE'
   | 'INCIDENT_NOT_ACTIVE'
   | 'INCIDENT_ALREADY_JOINED'
   | 'INSTANCE_NOT_FOUND'
@@ -135,8 +136,11 @@ export interface TaskCard {
   template: Template;
   controlIds: string[];
   title: string;
+  /** Cuántos auditores del equipo la han completado. */
   timesDone: number;
   isIncident: boolean;
+  /** Para este jugador: ya hecha (no se puede repetir) o disponible. */
+  status: 'done' | 'available';
 }
 
 // ---------- Tareas ----------

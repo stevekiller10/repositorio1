@@ -1,6 +1,6 @@
 # Auditas of Court
 
-Videojuego web cooperativo y multijugador que gamifica el trabajo de un auditor de TI frente a ISO/IEC 27001:2022. Los jugadores auditan a **SERRANEXO Software S.A.S.** (empresa ficticia; caso: gestión de cambios de su aplicación de pedidos e inventario). Recorren sus 4 departamentos (Tecnología y TI, Seguridad de la Información, Operaciones y Gerencia General), revisan evidencias de 20 controles del Anexo A como **Cumple**, **No cumple** o **No aplica** y, entre todos, deben cubrir la auditoría antes de que se acabe el tiempo (20 minutos por defecto). El docente abre la sala, ajusta a gusto todos los parámetros de la partida y la inicia, pausa o termina.
+Videojuego web cooperativo y multijugador que gamifica el trabajo de un auditor de TI frente a ISO/IEC 27001:2022. Los jugadores auditan a **SERRANEXO Software S.A.S.** (empresa ficticia; caso: gestión de cambios de su aplicación de pedidos e inventario). Recorren sus 4 departamentos (Tecnología y TI, Seguridad de la Información, Operaciones y Gerencia General), revisan evidencias de 20 controles del Anexo A como **Cumple**, **No cumple** o **No aplica** y, entre todos, deben cubrir la auditoría antes de que se acabe el tiempo (20 minutos por defecto). El docente abre la sala, ajusta a gusto todos los parámetros de la partida y la inicia, pausa o termina. Cada jugador elige los departamentos y las tareas en el orden que quiera, pero **cada tarea se hace una sola vez**.
 
 El nombre del juego vive en un solo lugar: `GAME_NAME` en [shared/src/constants.ts](shared/src/constants.ts).
 

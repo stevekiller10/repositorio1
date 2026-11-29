@@ -203,19 +203,56 @@ describe('Room: tareas', () => {
     expect(!res.ok && res.error.code).toBe('INSTANCE_NOT_YOURS');
   });
 
-  it('cualquier tarea del departamento está disponible y se puede repetir', () => {
+  it('las tareas se hacen en cualquier orden, pero cada jugador las hace una sola vez', () => {
     const { room } = makeRoom();
-    const [id] = joinPlayers(room, 1);
+    const [a, b] = joinPlayers(room, 2);
     startMatch(room);
-    room.enterDepartment(id!, 'tecnologia');
+    room.enterDepartment(a!, 'tecnologia');
+    room.enterDepartment(b!, 'tecnologia');
     const chain = chainOf('tecnologia');
-    expect(chain.map((t) => t.order)).toEqual([1, 2, 3, 4, 5]);
-    // Sin cadena: se puede pedir la tercera sin haber hecho las anteriores.
-    expect(room.cardsFor(id!, 'tecnologia')).toHaveLength(5);
-    play(room, id!, chain[2]!.id);
-    const cards = room.cardsFor(id!, 'tecnologia');
+    expect(room.cardsFor(a!, 'tecnologia').map((c) => c.status)).toEqual(
+      Array(5).fill('available'),
+    );
+
+    // Sin orden obligatorio: se puede empezar por la tercera y seguir por la última.
+    play(room, a!, chain[2]!.id);
+    play(room, a!, chain[4]!.id);
+    const cards = room.cardsFor(a!, 'tecnologia');
+    expect(cards.map((c) => c.status)).toEqual([
+      'available',
+      'available',
+      'done',
+      'available',
+      'done',
+    ]);
     expect(cards.find((c) => c.taskId === chain[2]!.id)!.timesDone).toBe(1);
-    expect(room.taskRequest(id!, chain[2]!.id).ok).toBe(true);
+
+    // No se puede volver a hacer una tarea terminada…
+    const again = room.taskRequest(a!, chain[2]!.id);
+    expect(!again.ok && again.error.code).toBe('TASK_DONE');
+    expect(room.getPlayer(a!)!.tasksCompleted).toBe(2);
+    // …pero las demás siguen disponibles
+    expect(room.taskRequest(a!, chain[0]!.id).ok).toBe(true);
+
+    // El avance es de cada jugador: lo que hizo A sigue disponible para B.
+    expect(room.cardsFor(b!, 'tecnologia').every((c) => c.status === 'available')).toBe(true);
+    expect(room.taskRequest(b!, chain[2]!.id).ok).toBe(true);
+  });
+
+  it('la meta no supera las tareas que hay aunque se configure más alta', () => {
+    const { room } = makeRoom();
+    joinPlayers(room, 2);
+    const settings = room.getSettings();
+    settings.tasksPerPlayer = 20;
+    room.updateSettings(settings);
+    room.facilitatorAction('start');
+    expect(room.session.targetTotal).toBe(2 * 20);
+    expect(room.session.targets).toEqual({
+      tecnologia: 10,
+      seguridad: 10,
+      operaciones: 10,
+      gerencia: 10,
+    });
   });
 
   it('una tarea fallida igualmente suma cobertura y el nivel sube a las 4 tareas', () => {

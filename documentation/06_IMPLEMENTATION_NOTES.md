@@ -79,6 +79,11 @@ Complementa a los documentos 01 a 05. Si algo contradice a esos documentos, este
     - **Qué NO se vuelve a incluir:** la cadena obligatoria de tareas «una sola vez y en orden», las no conformidades mayores y menores (con su dictamen y su hoja de Excel), el modo individual, el hallazgo de opción múltiple y la sala de espera por persona. Quedan en el historial de git con las etiquetas `v1-serranexo`, `v2-individual` y `v3-simultanea`; el estado exacto del primer día está en `v0-ayer-softcorp`.
     - **Contenido:** el mismo de la V1 (ver `docs/VALIDACION_CONTENIDO.md`); **ningún experto humano lo ha revisado**.
     - **Verificado:** 119 pruebas; 25 bots (25 de 25 con informe, cobertura 100 %, Excel válido); recorrido en navegador (configuración del facilitador, sala, tutorial, mapa de 4 departamentos, tareas libres, pausa, informe y jugar otra vez). **Pendiente:** prueba con personas, partida completa de 20 minutos y subir esta versión a Render (sigue con la anterior).
+20. **Tareas en cualquier orden, pero cada una una sola vez por jugador (pedido por el propietario).** Sobre el motor restaurado, el jugador elige libremente departamento y tarea, sin cadena, pero ya no puede repetir una tarea que terminó.
+    - **Servidor.** `taskRequest` rechaza con `TASK_DONE` una tarea normal que el jugador ya entregó (cuenta cualquier entrega, incluso con todo en blanco o por tiempo agotado). Las tarjetas de cada departamento traen `status` (`done` o `available`) para ese jugador; `timesDone` sigue siendo cuántas veces la hizo el equipo. El incidente no se ve afectado: se atiende una vez por incidente, como antes.
+    - **Meta de cobertura.** Como nadie puede hacer más de 20 tareas, la meta por jugador se limita a las tareas que existen (`SETTINGS_LIMITS.tasksPerPlayer.max = 20` y tope en `Room.startMatch`); con 20 por jugador cada departamento queda en 5 por jugador. El avance de un jugador no afecta a otro: lo que hizo Ana sigue disponible para Beto.
+    - **Cliente.** La lista de tareas muestra «Completada: no se puede repetir» y el botón HECHA deshabilitado; las demás siguen con HACER en el orden que quiera.
+    - **Verificado:** 120 pruebas (orden libre, no repetición, independencia entre jugadores, tope de la meta y validación del límite) y 25 bots que eligen solo tareas pendientes.
 
 ## 5. Validación del contenido
 

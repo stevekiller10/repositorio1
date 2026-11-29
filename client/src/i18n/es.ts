@@ -71,7 +71,7 @@ export const es = {
       {
         title: 'Cómo se juega',
         lines: [
-          'Recorre los 4 departamentos de SERRANEXO, elige una tarea y revisa sus evidencias.',
+          'Recorre los 4 departamentos de SERRANEXO y elige las tareas en el orden que quieras: cada tarea se hace una sola vez.',
           'Cada evidencia es una situación breve del proceso de cambios de la empresa. Decide si cumple con un control de la norma ISO/IEC 27001.',
           'Todo el equipo comparte las barras de cobertura: repártanse el trabajo mirando qué departamento va más atrasado.',
         ],
@@ -147,6 +147,12 @@ export const es = {
     title: 'Tareas disponibles',
     doneTimes: (n: number) =>
       n === 0 ? 'Aún sin hacer' : n === 1 ? 'Hecha 1 vez' : `Hecha ${n} veces`,
+    doneLabel: 'Completada: no se puede repetir',
+    pendingLabel: (n: number) =>
+      n === 0
+        ? 'Pendiente · nadie la ha hecho'
+        : `Pendiente · el equipo la hizo ${n} ${n === 1 ? 'vez' : 'veces'}`,
+    doneBtn: 'HECHA',
     incidentTag: 'INCIDENTE',
     recognizeTag: 'RECONOCER',
     classifyTag: 'CLASIFICAR',
@@ -367,6 +373,7 @@ export const es = {
     GAME_ENDED: 'La auditoría ya terminó.',
     NOT_IN_TUTORIAL: 'La práctica solo está disponible durante el tutorial.',
     TASK_NOT_FOUND: 'Esa tarea no existe.',
+    TASK_DONE: 'Ya completaste esta tarea: no se puede repetir.',
     INCIDENT_NOT_ACTIVE: 'El incidente ya no está activo.',
     INCIDENT_ALREADY_JOINED: 'Ya aportaste a este incidente.',
     INSTANCE_NOT_FOUND: 'Esa tarea ya no está abierta.',

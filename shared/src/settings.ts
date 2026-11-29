@@ -17,7 +17,8 @@ import type { GameSettings } from './types';
 export const SETTINGS_LIMITS = {
   matchSeconds: { min: 60, max: 7200 },
   maxPlayers: { min: 1, max: 200 },
-  tasksPerPlayer: { min: 1, max: 50 },
+  // Cada tarea se hace una sola vez por jugador: no hay más de 20 tareas jugables.
+  tasksPerPlayer: { min: 1, max: 20 },
   levelN: { min: 1, max: 15 },
   levelSeconds: { min: 10, max: 300 },
   threshold: { min: 1, max: 50 },

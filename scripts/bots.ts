@@ -193,6 +193,8 @@ class Bot {
     if (!res.ok) metrics.errors.push(`${this.name} práctica envío: ${res.error.code}`);
   }
 
+  private exhausted = new Set<string>();
+
   async playLoop(): Promise<void> {
     while (!this.matchOver) {
       const dept =
@@ -209,8 +211,16 @@ class Bot {
         continue;
       }
       const incident = enter.data.find((c) => c.isIncident);
-      const card = incident ?? pick(enter.data);
-      if (!card) continue;
+      // Cada tarea se hace una vez por jugador: se elige entre las que aún no hizo.
+      const pending = enter.data.filter((c) => c.status === 'available' && !c.isIncident);
+      const card = incident ?? pick(pending);
+      if (!card) {
+        this.exhausted.add(dept);
+        // Si ya no queda nada por hacer en ningún departamento, se espera a que termine la partida.
+        await sleep(this.exhausted.size >= DEPARTMENT_IDS.length ? 1000 : 100);
+        continue;
+      }
+      this.exhausted.delete(dept);
 
       const t0 = performance.now();
       const req = await this.send<TaskInstancePublic>('task:request', {

@@ -361,7 +361,9 @@ export class Room extends EventEmitter<RoomEvents> {
     const s = this.session;
     const now = this.now();
     s.playersAtStart = this.connectedCount();
-    s.targetTotal = targetTotalFor(s.playersAtStart, this.cfg.tasksPerPlayer);
+    // Nadie puede hacer más tareas que las que hay (cada una se hace una sola vez por jugador).
+    const perPlayer = Math.min(this.cfg.tasksPerPlayer, this.playableCount());
+    s.targetTotal = targetTotalFor(s.playersAtStart, perPlayer);
     s.targets = departmentTargets(s.targetTotal);
     s.startedAt = now;
     s.endsAt = now + this.cfg.matchSeconds * 1000;
@@ -543,9 +545,21 @@ export class Room extends EventEmitter<RoomEvents> {
     }
   }
 
+  private playableCount(): number {
+    return this.content.tasks.filter((t) => !t.isIncident && !t.isPractice).length;
+  }
+
+  /** Tareas normales que el jugador ya terminó (cada una se hace una sola vez). */
+  private doneTasks(p: Player): Set<string> {
+    const done = new Set<string>();
+    for (const rec of p.answers) if (rec.kind === 'task') done.add(rec.taskId);
+    return done;
+  }
+
   cardsFor(playerId: string, department: DepartmentId): TaskCard[] {
     const s = this.session;
     const player = s.players.get(playerId);
+    const done = player ? this.doneTasks(player) : new Set<string>();
     const cards: TaskCard[] = this.content.tasks
       .filter((t) => t.department === department && !t.isIncident && !t.isPractice)
       .map((t) => ({
@@ -555,6 +569,7 @@ export class Room extends EventEmitter<RoomEvents> {
         title: t.title,
         timesDone: s.taskCounts[t.id] ?? 0,
         isIncident: false,
+        status: done.has(t.id) ? ('done' as const) : ('available' as const),
       }));
     const active = s.incidents.find(isActive);
     if (
@@ -572,6 +587,7 @@ export class Room extends EventEmitter<RoomEvents> {
           title: t.title,
           timesDone: active.participants.length,
           isIncident: true,
+          status: 'available',
         });
       }
     }
@@ -683,6 +699,11 @@ export class Room extends EventEmitter<RoomEvents> {
       );
       this.emit('dirty');
       return ok(this.publicInstance(inst));
+    }
+
+    // Cada jugador hace cada tarea una sola vez, pero en el orden y el departamento que quiera.
+    if (this.doneTasks(p).has(task.id)) {
+      return fail('TASK_DONE', 'Ya completaste esta tarea: no se puede repetir.');
     }
 
     const level = levelFor(p.tasksCompleted, this.cfg.levelThresholds);

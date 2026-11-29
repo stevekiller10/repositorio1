@@ -15,6 +15,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   GAME_ENDED: 'La auditoría ya terminó.',
   NOT_IN_TUTORIAL: 'La práctica solo está disponible durante el tutorial.',
   TASK_NOT_FOUND: 'Esa tarea no existe.',
+  TASK_DONE: 'Ya completaste esta tarea: no se puede repetir.',
   INCIDENT_NOT_ACTIVE: 'No hay un incidente activo.',
   INCIDENT_ALREADY_JOINED: 'Ya aportaste a este incidente.',
   INSTANCE_NOT_FOUND: 'Esa tarea ya no está abierta.',

@@ -52,7 +52,10 @@ function TaskList() {
           {cards.map((c) => {
             const names = c.controlIds.map((id) => catalog.controls.find((x) => x.id === id));
             return (
-              <li key={c.taskId} className={`card panel${c.isIncident ? ' card-incident' : ''}`}>
+              <li
+                key={c.taskId}
+                className={`card panel${c.isIncident ? ' card-incident' : ''}${c.status === 'done' ? ' card-done' : ''}`}
+              >
                 <div className="card-top">
                   <span
                     className="card-ctrl"
@@ -83,17 +86,19 @@ function TaskList() {
                   <span className="card-meta">
                     {c.isIncident
                       ? es.map.incidentProgress(c.timesDone, 3)
-                      : es.tasks.doneTimes(c.timesDone)}
+                      : c.status === 'done'
+                        ? es.tasks.doneLabel
+                        : es.tasks.pendingLabel(c.timesDone)}
                     <br />
-                    {es.levelLabel(es.levels[c.isIncident ? 2 : level])}
+                    {c.status === 'done' ? '' : es.levelLabel(es.levels[c.isIncident ? 2 : level])}
                   </span>
                   <Button
                     tone={c.isIncident ? 'amber' : 'ghost'}
                     className="btn-small"
-                    disabled={busy}
+                    disabled={busy || c.status !== 'available'}
                     onClick={() => void requestTask(c.taskId)}
                   >
-                    {es.buttons.doIt}
+                    {c.status === 'done' ? es.tasks.doneBtn : es.buttons.doIt}
                   </Button>
                 </div>
               </li>

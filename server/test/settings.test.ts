@@ -58,6 +58,7 @@ describe('validación de la configuración', () => {
   it.each([
     ['duración fuera de rango', (s: GameSettings) => (s.matchSeconds = 10)],
     ['máximo de jugadores 0', (s: GameSettings) => (s.maxPlayers = 0)],
+    ['más tareas por jugador que tareas existen', (s: GameSettings) => (s.tasksPerPlayer = 21)],
     ['evidencias decimales', (s: GameSettings) => (s.levels[2].n = 2.5)],
     ['tiempo demasiado corto', (s: GameSettings) => (s.levels[3].seconds = 2)],
     [
