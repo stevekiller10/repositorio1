@@ -120,7 +120,7 @@ El nivel se muestra en la tarjeta de tarea y en la barra superior con un texto c
 
 ## 7. Eventos cooperativos de incidente
 
-- Ocurren **2 veces por partida**, en los minutos 6:00 y 13:00 del reloj de auditoría.
+- Ocurren **de forma recurrente, cada 3 minutos** del reloj de auditoría (3:00, 6:00, 9:00…), sin importar cuánto dure la partida. El facilitador puede cambiar la frecuencia o desactivarlos.
 - Aparece un aviso global: "Alerta de incidente: hacen falta 3 auditores en Tecnología. Quedan 01:30".
 - Se resuelve cuando **3 jugadores distintos** completan, dentro de 90 s, una tarea de incidente (3 evidencias del control A.5.26, nivel 2, 45 s).
 - Éxito: bono de cobertura de 3 % de `T` y +150 puntos para quienes participaron.

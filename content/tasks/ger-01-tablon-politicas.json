@@ -10,74 +10,74 @@
   "evidences": [
     {
       "id": "GER1-01",
-      "text": "La política de seguridad de SERRANEXO lleva la aprobación de la Gerencia General y la fecha en que se aprobó.",
+      "text": "Al revisar la política de seguridad, la auditoría vio la aprobación firmada de la Gerencia General, con su fecha.",
       "answer": "conformidad",
       "difficulty": 1,
-      "why": "A.5.1 pide que la política esté aprobada por la dirección; la aprobación fechada es la constancia.",
+      "why": "Criterio: la política debe estar aprobada por la dirección. La firma con fecha es la constancia.",
       "validated": true
     },
     {
       "id": "GER1-02",
-      "text": "La directriz de publicación que aplica el publicador es un borrador que la Gerencia nunca aprobó.",
+      "text": "Al revisar la directriz de publicación, se observó que es un borrador que la Gerencia nunca aprobó.",
       "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Una directriz específica sin aprobación de la dirección no cumple A.5.1 y deja sin respaldo la regla de liberación (R-02).",
+      "why": "Criterio: las directrices específicas también deben estar aprobadas por la dirección. Un borrador sin aprobar no cumple.",
       "validated": true
     },
     {
       "id": "GER1-03",
-      "text": "Cada revisor, publicador, desarrollador y operador recibió por correo la directriz de su rol, y se guardó el registro de envío.",
+      "text": "La Gerencia mostró los correos con que envió a cada rol su directriz, junto con el registro de envío guardado.",
       "answer": "conformidad",
       "difficulty": 1,
-      "why": "La política debe comunicarse a quienes les aplica y debe quedar constancia de esa comunicación.",
+      "why": "Criterio: la política se comunica a quienes les aplica. El registro de envío demuestra que se hizo.",
       "validated": true
     },
     {
       "id": "GER1-04",
-      "text": "El plan de la Gerencia fija la revisión anual de la política, pero lleva tres años sin revisarse.",
+      "text": "El plan de la Gerencia fija revisar la política cada año, pero al comprobarlo se vio que lleva tres años sin revisarse.",
       "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "A.5.1 exige revisar la política a intervalos planificados; aquí el intervalo existe en el plan y no se cumple.",
+      "why": "Criterio: la política se revisa a intervalos planificados. El intervalo existe en el plan, pero no se cumple.",
       "validated": true
     },
     {
       "id": "GER1-05",
-      "text": "Un cliente nuevo exigió condiciones de conservación de registros; la Gerencia revisó la directriz de registros y aprobó la versión 2.1.",
+      "text": "Ante las nuevas condiciones de conservación de registros de un cliente, la Gerencia mostró la directriz revisada y su aprobación.",
       "answer": "conformidad",
       "difficulty": 2,
-      "why": "La política también se revisa ante cambios significativos, y la versión nueva quedó aprobada por la dirección.",
+      "why": "Criterio: la política también se revisa ante cambios significativos. La revisión se hizo y la dirección aprobó la versión nueva.",
       "validated": true
     },
     {
       "id": "GER1-06",
-      "text": "El revisor rev-01 aprobó en el repositorio un cambio que él mismo escribió.",
+      "text": "Al revisar los cambios del repositorio, se observó que Luis, revisor, aprobó un cambio que él mismo escribió.",
       "answer": "no_aplica",
       "difficulty": 2,
-      "why": "Es un problema de segregación de funciones (A.5.3), no de existencia, aprobación o comunicación de la política.",
+      "why": "Este control mira la aprobación, comunicación y revisión de la política. Aprobar el propio cambio es un asunto de separación de funciones, otro control.",
       "validated": true
     },
     {
       "id": "GER1-07",
-      "text": "Los operadores aseguran tener la directriz de excepciones urgentes, pero la Gerencia no guardó registro de envío ni acuse de lectura.",
+      "text": "Los operadores dicen tener la directriz de excepciones urgentes, pero la Gerencia no pudo mostrar registro de envío ni acuse de lectura.",
       "answer": "no_conformidad",
       "difficulty": 3,
-      "why": "Aunque la directriz exista y se conozca de palabra, sin constancia no se puede demostrar que se comunicó a ese rol.",
+      "why": "Criterio: debe poder demostrarse que la política se comunicó a cada rol. Sin constancia no se cumple, aunque la conozcan de palabra.",
       "validated": true
     },
     {
       "id": "GER1-08",
-      "text": "La directriz de acceso al código está en su versión 3, aprobada por la Gerencia; la versión 2 figura en el tablón marcada como reemplazada.",
+      "text": "La directriz de acceso al código vigente tiene la aprobación de la Gerencia; la versión anterior sigue en el tablón, marcada como reemplazada.",
       "answer": "conformidad",
       "difficulty": 3,
-      "why": "Hay versión vigente aprobada y la anterior queda identificada como obsoleta, así nadie aplica una regla superada.",
+      "why": "Criterio: la directriz vigente está aprobada y sus versiones se controlan. Marcar la anterior como reemplazada evita aplicar una regla superada.",
       "validated": true
     },
     {
       "id": "GER1-09",
-      "text": "Un desarrollador conserva permiso de escritura en la rama de liberación del repositorio, fuera de su perfil.",
+      "text": "Al revisar los permisos del repositorio, se observó que un desarrollador conserva escritura en la rama de liberación, fuera de su perfil.",
       "answer": "no_aplica",
       "difficulty": 3,
-      "why": "Se trata del acceso al código fuente (A.8.4) y de los permisos efectivos, no de la gestión de la política.",
+      "why": "Este control mira la aprobación, comunicación y revisión de la política. Los permisos reales sobre el código son del control de acceso al código fuente.",
       "validated": true
     }
   ]

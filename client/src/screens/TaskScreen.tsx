@@ -169,7 +169,9 @@ export function TaskScreen({ practice }: { practice: boolean }) {
               <ul className="control-list">
                 {helpIds.map((id) => (
                   <li key={id}>
-                    <b style={{ color: deptColor(dept) }}>{id}</b>
+                    <b style={{ color: deptColor(dept) }}>
+                      {catalog.controls.find((c) => c.id === id)?.title ?? id}
+                    </b>
                     <span>{catalog.controls.find((c) => c.id === id)?.summary}</span>
                   </li>
                 ))}

@@ -358,12 +358,12 @@ describe('Room: fin de partida', () => {
 
 describe('Room: incidentes', () => {
   function goToIncident(room: Room, advance: (ms: number) => void) {
-    advance(360_000);
+    advance(180_000);
     room.tick();
     expect(room.publicState().incident).not.toBeNull();
   }
 
-  it('se activan a los 6:00 y los jugadores aportan hasta resolverlo', () => {
+  it('se activan a los 3:00 y los jugadores aportan hasta resolverlo', () => {
     const { room, advance } = makeRoom();
     const ids = joinPlayers(room, 4);
     startMatch(room);
@@ -393,6 +393,37 @@ describe('Room: incidentes', () => {
     expect(room.getPlayer(ids[0]!)!.tasksCompleted).toBe(0);
     expect(room.session.completed.operaciones).toBe(0);
     expect(room.publicState().incident).toBeNull();
+  });
+
+  it('reaparecen cada 3 minutos durante toda la partida, sin importar su duración', () => {
+    const { room, advance } = makeRoom();
+    joinPlayers(room, 3);
+    startMatch(room);
+    // Partida de 20 minutos: 3:00, 6:00, 9:00, 12:00, 15:00 y 18:00.
+    expect(room.session.incidents.map((i) => i.startsAtSec)).toEqual([
+      180, 360, 540, 720, 900, 1080,
+    ]);
+
+    const seen: number[] = [];
+    room.on('incident:start', (p) => seen.push(p.id));
+    for (let minute = 1; minute <= 12; minute++) {
+      advance(60_000);
+      room.tick();
+    }
+    // A los 12 minutos ya salieron 4 incidentes: los 3 primeros se agotaron sin resolverse y el cuarto está en curso.
+    expect(seen).toEqual([1, 2, 3, 4]);
+    expect(room.session.incidents.slice(0, 3).every((i) => i.success === false)).toBe(true);
+    expect(room.publicState().incident?.id).toBe(4);
+  });
+
+  it('una partida más larga o más corta no cambia la frecuencia', () => {
+    const long = makeRoom({ matchSeconds: 3600 }).room;
+    expect(long.session.incidents).toHaveLength(19);
+    expect(long.session.incidents[1]!.startsAtSec - long.session.incidents[0]!.startsAtSec).toBe(
+      180,
+    );
+    const short = makeRoom({ matchSeconds: 400 }).room;
+    expect(short.session.incidents.map((i) => i.startsAtSec)).toEqual([180, 360]);
   });
 
   it('un jugador solo puede aportar una vez por evento', () => {

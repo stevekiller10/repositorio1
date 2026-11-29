@@ -46,7 +46,6 @@ export function RecognizeTask({ evidence, position, controls, locked, onAnswer }
               disabled={locked}
               onClick={() => onAnswer(id)}
             >
-              <span className="option-id">{id}</span>
               <span className="option-title">{control?.title ?? id}</span>
               <span className="answer-key">{es.key(i + 1)}</span>
             </button>

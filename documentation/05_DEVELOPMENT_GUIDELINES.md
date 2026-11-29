@@ -29,7 +29,7 @@ Plazo total: **2 días**. El objetivo es una versión jugable y robusta, no comp
 | Etapa | Tareas | Prioridad | Criterio de salida |
 |---|---|---|---|
 | E6 Resultados | Podio S10, reconocimientos, medalla, exportación Excel (todos / podio) | P0 | El Excel abre con las 4 hojas correctas |
-| E7 Incidentes | Dos eventos, banner S09, bono y puntos | P0 | Se activan a los 6:00 y 13:00 |
+| E7 Incidentes | Eventos recurrentes, banner S09, bono y puntos | P0 | Se activan cada 3 minutos |
 | E8 Contenido real | Cargar los 13 controles MVP con bancos de ≥ 8 evidencias | P0 | `validate:content` sin errores |
 | E9 Robustez | Reconexión, pausa, límite de ritmo, respaldo JSON, bots de carga | P0 | Prueba de 25 clientes superada |
 | E10 Pulido | Sonidos y silencio, proyección S12 + QR, plantilla `recognize`, animaciones | P1 | Todo funciona con y sin sonido |
@@ -53,7 +53,7 @@ export const MATCH_SECONDS = 20 * 60;
 export const MAX_PLAYERS = 30;
 export const TASKS_PER_PLAYER_TARGET = 10;
 export const LEVELS = { 1: { n: 3, seconds: 54 }, 2: { n: 4, seconds: 60 }, 3: { n: 5, seconds: 60 } };
-export const INCIDENT_STARTS_SEC = [360, 780];
+export const INCIDENT_EVERY_SEC = 180;
 export const INCIDENT_WINDOW_SEC = 90;
 export const INCIDENT_PLAYERS_NEEDED = 3;
 export const INCIDENT_POINTS = 150;

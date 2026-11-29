@@ -105,7 +105,6 @@ export function SettingsPanel({
   };
 
   const off = !editable;
-  const startsText = current.incidents.startsSec.map(minutes).join(', ');
   const target =
     Math.max(1, connected) * (Number.isFinite(current.tasksPerPlayer) ? current.tasksPerPlayer : 0);
 
@@ -199,30 +198,17 @@ export function SettingsPanel({
       <p className="help-note">{es.settings.levelsNote}</p>
 
       <Section title={es.settings.incidents}>
-        <div className="set-field set-wide">
-          <label htmlFor="set-starts">{es.settings.incidentStarts}</label>
-          <div className="set-input-wrap">
-            <input
-              id="set-starts"
-              className="text-input set-input"
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              disabled={off}
-              defaultValue={startsText}
-              placeholder={es.settings.noIncidents}
-              onChange={(e) =>
-                edit((s) => {
-                  s.incidents.startsSec = e.target.value
-                    .split(/[\s,;]+/)
-                    .filter(Boolean)
-                    .map((t) => Math.round(Number(t) * 60));
-                })
-              }
-            />
-            <span className="set-unit">{es.settings.min}</span>
-          </div>
-        </div>
+        <Field
+          id="set-every"
+          label={es.settings.incidentEvery}
+          unit={es.settings.min}
+          value={minutes(current.incidents.everySec)}
+          min={0}
+          max={L.incidentEverySec.max / 60}
+          step={0.5}
+          disabled={off}
+          onChange={(n) => edit((s) => (s.incidents.everySec = Math.round(n * 60)))}
+        />
         <Field
           id="set-window"
           label={es.settings.window}

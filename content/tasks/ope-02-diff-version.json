@@ -1,556 +1,168 @@
 {
   "id": "ope-02-diff-version",
   "department": "operaciones",
-  "controlIds": [
-    "A.8.9"
-  ],
+  "controlIds": ["A.8.9"],
   "template": "table_review",
-  "title": "Diff de versión",
+  "title": "Aprobado frente a liberado",
   "order": 2,
   "npcLine": "Tomás: «Aprobamos una configuración y liberamos otra. Compáralas fila por fila.»",
   "evidences": [
     {
       "id": "OPE2-01",
-      "text": "Aplicación v3.2.0. Regla: todo valor liberado distinto del aprobado debe citar un ticket de cambio. Marca las filas con diferencia sin ticket.",
+      "text": "Aplicación de pedidos. Al comparar lo aprobado con lo liberado, todo valor distinto necesita un cambio autorizado. Marca las filas que lo incumplen.",
       "answer": "t3",
       "table": {
-        "columns": [
-          "Parámetro",
-          "Aprobado",
-          "Liberado",
-          "Ticket"
-        ],
+        "columns": ["Parámetro", "Aprobado", "Liberado", "Cambio autorizado"],
         "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "Modo de depuración",
-              "desactivado",
-              "desactivado",
-              "—"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "Pedidos por lote",
-              "200",
-              "200",
-              "—"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "Tiempo de sesión",
-              "30 min",
-              "120 min",
-              "—"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "Idioma por defecto",
-              "es",
-              "es",
-              "—"
-            ]
-          }
+          { "id": "t1", "cells": ["Modo de depuración", "desactivado", "desactivado", "—"] },
+          { "id": "t2", "cells": ["Pedidos por lote", "200", "200", "—"] },
+          { "id": "t3", "cells": ["Tiempo de sesión", "30 min", "120 min", "No"] },
+          { "id": "t4", "cells": ["Idioma por defecto", "español", "español", "—"] }
         ]
       },
       "difficulty": 1,
-      "why": "El tiempo de sesión liberado difiere del aprobado y no cita ningún ticket: es una diferencia no autorizada.",
+      "why": "El tiempo de sesión liberado difiere del aprobado y no tiene cambio autorizado: la configuración liberada debe coincidir con la aprobada.",
       "validated": true
     },
     {
       "id": "OPE2-02",
-      "text": "Base de datos de pedidos. Regla: todo valor liberado distinto del aprobado debe citar un ticket de cambio. Marca las filas con diferencia sin ticket.",
+      "text": "Base de datos de pedidos. Al comparar lo aprobado con lo liberado, todo valor distinto necesita un cambio autorizado. Marca las filas que lo incumplen.",
       "answer": "t2",
       "table": {
-        "columns": [
-          "Parámetro",
-          "Aprobado",
-          "Liberado",
-          "Ticket"
-        ],
+        "columns": ["Parámetro", "Aprobado", "Liberado", "Cambio autorizado"],
         "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "Copia automática",
-              "diaria",
-              "diaria",
-              "—"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "Cifrado de conexión",
-              "activado",
-              "desactivado",
-              "—"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "Puerto",
-              "5432",
-              "5432",
-              "—"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "Cuenta de servicio",
-              "svc-pedidos",
-              "svc-pedidos",
-              "—"
-            ]
-          }
+          { "id": "t1", "cells": ["Copia automática", "diaria", "diaria", "—"] },
+          { "id": "t2", "cells": ["Cifrado de la conexión", "activado", "desactivado", "No"] },
+          { "id": "t3", "cells": ["Puerto de acceso", "5432", "5432", "—"] },
+          { "id": "t4", "cells": ["Permisos de la aplicación", "mínimos", "mínimos", "—"] }
         ]
       },
       "difficulty": 1,
-      "why": "El cifrado de la conexión se desactivó sin ticket; el resto coincide con la referencia aprobada.",
+      "why": "El cifrado de la conexión se desactivó sin un cambio autorizado; el resto coincide con la referencia aprobada.",
       "validated": true
     },
     {
       "id": "OPE2-03",
-      "text": "Entorno de producción. Regla: todo valor liberado distinto del aprobado debe citar un ticket de cambio. Marca las filas con diferencia sin ticket.",
+      "text": "Entorno de producción. Al comparar lo aprobado con lo liberado, todo valor distinto necesita un cambio autorizado. Marca las filas que lo incumplen.",
       "answer": "t4",
       "table": {
-        "columns": [
-          "Parámetro",
-          "Aprobado",
-          "Liberado",
-          "Ticket"
-        ],
+        "columns": ["Parámetro", "Aprobado", "Liberado", "Cambio autorizado"],
         "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "Modo del entorno",
-              "production",
-              "production",
-              "—"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "Nivel de registro",
-              "info",
-              "debug",
-              "CHG-231"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "Réplicas",
-              "2",
-              "2",
-              "—"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "Acceso remoto de soporte",
-              "cerrado",
-              "abierto",
-              "—"
-            ]
-          }
+          { "id": "t1", "cells": ["Modo del entorno", "producción", "producción", "—"] },
+          { "id": "t2", "cells": ["Detalle de los registros", "básico", "detallado", "Sí"] },
+          { "id": "t3", "cells": ["Servidores en paralelo", "2", "2", "—"] },
+          { "id": "t4", "cells": ["Acceso remoto de soporte", "cerrado", "abierto", "No"] }
         ]
       },
       "difficulty": 2,
-      "why": "El cambio de nivel de registro cita CHG-231 y está autorizado; el acceso remoto abierto no tiene ticket (R-02).",
+      "why": "El cambio en el detalle de los registros está autorizado; el acceso remoto abierto no lo está y deja una puerta que nadie aprobó.",
       "validated": true
     },
     {
       "id": "OPE2-04",
-      "text": "Aplicación v3.2.1. Regla: todo valor liberado distinto del aprobado debe citar un ticket de cambio. Marca las filas con diferencia sin ticket.",
+      "text": "Aplicación de inventario. Al comparar lo aprobado con lo liberado, todo valor distinto necesita un cambio autorizado. Marca las filas que lo incumplen.",
       "answer": "t2,t5",
       "table": {
-        "columns": [
-          "Parámetro",
-          "Aprobado",
-          "Liberado",
-          "Ticket"
-        ],
+        "columns": ["Parámetro", "Aprobado", "Liberado", "Cambio autorizado"],
         "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "Aviso de inventario bajo",
-              "10 uds",
-              "15 uds",
-              "CHG-240"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "Intentos de acceso máximos",
-              "5",
-              "50",
-              "—"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "Tiempo de espera de la API",
-              "30 s",
-              "30 s",
-              "—"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "Moneda",
-              "USD",
-              "USD",
-              "—"
-            ]
-          },
-          {
-            "id": "t5",
-            "cells": [
-              "Registro de auditoría",
-              "activado",
-              "desactivado",
-              "—"
-            ]
-          }
+          { "id": "t1", "cells": ["Aviso de inventario bajo", "10 uds", "15 uds", "Sí"] },
+          { "id": "t2", "cells": ["Intentos de acceso máximos", "5", "50", "No"] },
+          { "id": "t3", "cells": ["Tiempo de espera de la API", "30 s", "30 s", "—"] },
+          { "id": "t4", "cells": ["Moneda", "USD", "USD", "—"] },
+          { "id": "t5", "cells": ["Registro de auditoría", "activado", "desactivado", "No"] }
         ]
       },
       "difficulty": 2,
-      "why": "Dos parámetros cambiaron sin ticket: los intentos de acceso máximos y el registro de auditoría. El aviso de inventario sí cita CHG-240.",
+      "why": "Dos valores cambiaron sin autorización: los intentos de acceso máximos y el registro de auditoría. El aviso de inventario sí tiene cambio autorizado.",
       "validated": true
     },
     {
       "id": "OPE2-05",
-      "text": "Regla: una diferencia es válida solo si su ticket está en estado Aprobado. Marca las filas que no la cumplen.",
+      "text": "Criterio: una diferencia es válida solo si su cambio fue aprobado. Marca las filas cuyo cambio no está aprobado.",
       "answer": "t2,t5",
       "table": {
-        "columns": [
-          "Parámetro",
-          "Aprobado",
-          "Liberado",
-          "Ticket",
-          "Estado"
-        ],
+        "columns": ["Parámetro", "Aprobado", "Liberado", "Estado del cambio"],
         "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "Memoria del contenedor",
-              "512 MB",
-              "1 GB",
-              "CHG-250",
-              "Aprobado"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "Librería de pagos",
-              "4.1",
-              "4.2",
-              "CHG-251",
-              "Rechazado"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "Zona horaria del servidor",
-              "UTC-5",
-              "UTC-5",
-              "—",
-              "—"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "Caché del catálogo",
-              "10 min",
-              "10 min",
-              "—",
-              "—"
-            ]
-          },
-          {
-            "id": "t5",
-            "cells": [
-              "Tamaño máximo de archivo",
-              "5 MB",
-              "20 MB",
-              "CHG-252",
-              "Pendiente"
-            ]
-          }
+          { "id": "t1", "cells": ["Memoria del contenedor", "512 MB", "1 GB", "Aprobado"] },
+          { "id": "t2", "cells": ["Librería de pagos", "la anterior", "la nueva", "Rechazado"] },
+          { "id": "t3", "cells": ["Zona horaria del servidor", "hora local", "hora local", "—"] },
+          { "id": "t4", "cells": ["Caché del catálogo", "10 min", "10 min", "—"] },
+          { "id": "t5", "cells": ["Tamaño máximo de archivo", "5 MB", "20 MB", "Pendiente"] }
         ]
       },
       "difficulty": 2,
-      "why": "Tener ticket no basta: el de la librería está rechazado y el del tamaño de archivo sigue pendiente, así que ambas diferencias carecen de autorización.",
+      "why": "Tener un cambio registrado no basta: el de la librería está rechazado y el del tamaño de archivo sigue pendiente, así que ninguna diferencia está autorizada.",
       "validated": true
     },
     {
       "id": "OPE2-06",
-      "text": "Base de datos de inventario. Regla: todo valor liberado distinto del aprobado debe citar un ticket de cambio. Marca las filas con diferencia sin ticket.",
+      "text": "Base de datos de inventario. Al comparar lo aprobado con lo liberado, todo valor distinto necesita un cambio autorizado. Marca las filas que lo incumplen.",
       "answer": "t2",
       "table": {
-        "columns": [
-          "Parámetro",
-          "Aprobado",
-          "Liberado",
-          "Ticket"
-        ],
+        "columns": ["Parámetro", "Aprobado", "Liberado", "Cambio autorizado"],
         "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "Retención de copias",
-              "30 días",
-              "30 días",
-              "—"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "Usuario de reportes",
-              "solo lectura",
-              "lectura y escritura",
-              "—"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "Índice de pedidos",
-              "creado",
-              "creado",
-              "—"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "Conexiones máximas",
-              "100",
-              "150",
-              "CHG-260"
-            ]
-          }
+          { "id": "t1", "cells": ["Retención de copias", "30 días", "30 días", "—"] },
+          { "id": "t2", "cells": ["Usuario de reportes", "solo lectura", "lectura y escritura", "No"] },
+          { "id": "t3", "cells": ["Índice de pedidos", "creado", "creado", "—"] },
+          { "id": "t4", "cells": ["Conexiones máximas", "100", "150", "Sí"] }
         ]
       },
       "difficulty": 1,
-      "why": "El usuario de reportes ganó permiso de escritura sin ticket. El aumento de conexiones cita CHG-260.",
+      "why": "El usuario de reportes ganó permiso de escritura sin autorización. El aumento de conexiones sí tiene cambio autorizado.",
       "validated": true
     },
     {
       "id": "OPE2-07",
-      "text": "Se liberó la v3.3.0. Una diferencia es válida solo si su ticket autoriza esa misma versión. Marca las que no lo cumplen.",
+      "text": "Se publicó una versión nueva. Una diferencia vale solo si su cambio se autorizó para esta versión. Marca las que no lo cumplen.",
       "answer": "t4,t6",
       "table": {
-        "columns": [
-          "Parámetro",
-          "Aprobado",
-          "Liberado",
-          "Ticket",
-          "Versión del ticket"
-        ],
+        "columns": ["Parámetro", "Aprobado", "Liberado", "Autorizado para"],
         "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "Intentos de acceso máximos",
-              "5",
-              "5",
-              "—",
-              "—"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "Tiempo de sesión",
-              "30 min",
-              "45 min",
-              "CHG-270",
-              "v3.3.0"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "Registro de auditoría",
-              "activado",
-              "activado",
-              "—",
-              "—"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "Límite de exportación",
-              "1000",
-              "5000",
-              "CHG-271",
-              "v3.2.0"
-            ]
-          },
-          {
-            "id": "t5",
-            "cells": [
-              "Modo de mantenimiento",
-              "apagado",
-              "apagado",
-              "—",
-              "—"
-            ]
-          },
-          {
-            "id": "t6",
-            "cells": [
-              "Origen permitido (CORS)",
-              "dominio del cliente",
-              "cualquier origen",
-              "—",
-              "—"
-            ]
-          }
+          { "id": "t1", "cells": ["Intentos de acceso máximos", "5", "5", "—"] },
+          { "id": "t2", "cells": ["Tiempo de sesión", "30 min", "45 min", "esta versión"] },
+          { "id": "t3", "cells": ["Registro de auditoría", "activado", "activado", "—"] },
+          { "id": "t4", "cells": ["Límite de exportación", "1000", "5000", "otra versión"] },
+          { "id": "t5", "cells": ["Modo de mantenimiento", "apagado", "apagado", "—"] },
+          { "id": "t6", "cells": ["Quién puede llamar a la API", "solo el cliente", "cualquier sitio", "ninguna"] }
         ]
       },
       "difficulty": 3,
-      "why": "El ticket CHG-271 autorizó otra versión (v3.2.0) y el origen permitido cambió sin ticket; el tiempo de sesión sí cuenta con CHG-270 de la v3.3.0.",
+      "why": "El cambio del límite de exportación se autorizó para otra versión y el de quién puede llamar a la API no tiene autorización; el tiempo de sesión sí está autorizado para esta versión.",
       "validated": true
     },
     {
       "id": "OPE2-08",
-      "text": "Regla: los valores equivalentes (30 min = 1800 s) no son diferencia; las demás exigen ticket. Marca las diferencias sin ticket.",
+      "text": "Criterio: los valores equivalentes (30 min = 1800 s) no son diferencia; las demás necesitan un cambio autorizado. Marca las que no lo tienen.",
       "answer": "t4",
       "table": {
-        "columns": [
-          "Parámetro",
-          "Aprobado",
-          "Liberado",
-          "Ticket"
-        ],
+        "columns": ["Parámetro", "Aprobado", "Liberado", "Cambio autorizado"],
         "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "Tiempo de sesión",
-              "30 min",
-              "1800 s",
-              "—"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "Réplicas",
-              "2",
-              "2",
-              "—"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "Puerto público",
-              "443",
-              "443",
-              "—"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "Puerto de administración",
-              "cerrado",
-              "8080 abierto",
-              "—"
-            ]
-          },
-          {
-            "id": "t5",
-            "cells": [
-              "Versión del entorno de ejecución",
-              "20.11",
-              "20.12",
-              "CHG-280"
-            ]
-          }
+          { "id": "t1", "cells": ["Tiempo de sesión", "30 min", "1800 s", "—"] },
+          { "id": "t2", "cells": ["Servidores en paralelo", "2", "2", "—"] },
+          { "id": "t3", "cells": ["Puerto público", "443", "443", "—"] },
+          { "id": "t4", "cells": ["Puerto de administración", "cerrado", "8080 abierto", "No"] },
+          { "id": "t5", "cells": ["Actualización del sistema", "pendiente", "aplicada", "Sí"] }
         ]
       },
       "difficulty": 3,
-      "why": "30 min y 1800 s son el mismo valor, así que no hay diferencia; el puerto de administración abierto no tiene ticket. El cambio de versión cita CHG-280.",
+      "why": "30 min y 1800 s son el mismo valor, así que no hay diferencia; el puerto de administración abierto no tiene cambio autorizado. La actualización del sistema sí lo tiene.",
       "validated": true
     },
     {
       "id": "OPE2-09",
-      "text": "Se aprobó la etiqueta v3.4.0. Cada identificador liberado distinto del aprobado debe citar un ticket. Marca los que no lo cumplen.",
+      "text": "Se aprobaron versiones concretas. Cada elemento liberado distinto del aprobado necesita un cambio autorizado. Marca los que no lo tienen.",
       "answer": "t1,t4",
       "table": {
-        "columns": [
-          "Elemento",
-          "Aprobado",
-          "Liberado",
-          "Ticket"
-        ],
+        "columns": ["Elemento", "Aprobado", "Liberado", "Cambio autorizado"],
         "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "Etiqueta de la aplicación",
-              "v3.4.0",
-              "v3.4.0-rc2",
-              "—"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "Migración de la base",
-              "m-118",
-              "m-119",
-              "CHG-290"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "Imagen del entorno",
-              "img-45",
-              "img-45",
-              "—"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "Plantilla de correo",
-              "t-07",
-              "t-08",
-              "—"
-            ]
-          }
+          { "id": "t1", "cells": ["Aplicación", "la versión probada", "una candidata sin probar", "No"] },
+          { "id": "t2", "cells": ["Actualización de la base", "la acordada", "la siguiente", "Sí"] },
+          { "id": "t3", "cells": ["Imagen del servidor", "la aprobada", "la aprobada", "—"] },
+          { "id": "t4", "cells": ["Plantilla de correo", "la aprobada", "una distinta", "No"] }
         ]
       },
       "difficulty": 3,
-      "why": "Se liberó una versión candidata distinta de la etiqueta aprobada y una plantilla distinta, ambas sin ticket; la migración cita CHG-290. Sin identificador exacto no se reconstruye el cambio (R-04).",
+      "why": "Se liberó una versión de la aplicación distinta de la probada y una plantilla distinta, ambas sin cambio autorizado; la actualización de la base sí lo tiene. Sin saber exactamente qué se liberó no se puede reconstruir el cambio.",
       "validated": true
     }
   ]

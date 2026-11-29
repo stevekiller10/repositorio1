@@ -7,7 +7,7 @@
   "template": "classify",
   "title": "Gafetes de autoridad",
   "order": 1,
-  "npcLine": "Camila: «Aquí se reparten los gafetes: quién aprueba el inicio de un cambio y quién autoriza su liberación. Dime si cada afirmación cumple o no.»",
+  "npcLine": "Camila: «Aquí se reparten los gafetes: quién aprueba el inicio de un cambio y quién autoriza su liberación. Dime si cada observación de la auditoría cumple o no.»",
   "categories": [
     "conformidad",
     "no_conformidad",
@@ -16,74 +16,74 @@
   "evidences": [
     {
       "id": "SEG1-01",
-      "text": "El inicio del cambio CHG-114 lo aprobó rev-01 y su liberación la autorizó pub-02, una persona distinta.",
+      "text": "Al revisar el cambio del pago con tarjeta, Luis (revisor) aprobó su inicio y Paula (publicadora) autorizó su liberación.",
       "answer": "conformidad",
       "difficulty": 1,
-      "why": "La autoridad de iniciar y la de liberar recaen en roles y personas distintos, que es lo que se espera para atribuir cada decisión (R-02).",
+      "why": "Criterio de la empresa: quien aprueba el inicio de un cambio no es quien autoriza su liberación. Aquí son dos personas distintas.",
       "validated": true
     },
     {
       "id": "SEG1-02",
-      "text": "La cuenta adm-01 figura como quien aprobó el inicio del cambio CHG-120 y como quien autorizó su liberación.",
+      "text": "Al revisar la corrección del inventario, Jorge (administrador de TI) aparece como quien aprobó su inicio y también como quien autorizó su liberación.",
       "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Una sola persona concentra las dos decisiones; los roles de aprobar el inicio y autorizar la liberación deben estar separados.",
+      "why": "Incumple la regla de la empresa: aprobar el inicio y autorizar la liberación deben recaer en personas distintas. Aquí las dos decisiones están en una sola.",
       "validated": true
     },
     {
       "id": "SEG1-03",
-      "text": "El documento de roles crea el gafete «Autoriza la liberación», pero el campo de titular está vacío.",
+      "text": "En el documento de roles del proyecto del inventario, el rol «Autoriza la liberación» no tiene ninguna persona asignada.",
       "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Un rol de seguridad sin persona asignada no puede cumplirse ni atribuirse: falta la asignación a alguien concreto.",
+      "why": "Criterio: cada rol de seguridad se asigna a una persona concreta. Sin responsable, el rol no se puede cumplir ni atribuir.",
       "validated": true
     },
     {
       "id": "SEG1-04",
-      "text": "«Aprueba el inicio» tiene como titular a rev-01 y como suplente a rev-03; ambos firmaron la aceptación del encargo.",
+      "text": "«Autoriza la liberación» tiene como titular a Paula (publicadora) y como suplente a Hugo (publicador); ambos firmaron la aceptación del encargo.",
       "answer": "conformidad",
       "difficulty": 2,
-      "why": "El rol está asignado a personas concretas, con titular y suplente, y la aceptación consta por escrito.",
+      "why": "Criterio: los roles se asignan a personas concretas, con titular y suplente, y la aceptación queda por escrito. Aquí se cumple todo.",
       "validated": true
     },
     {
       "id": "SEG1-05",
-      "text": "El documento de roles nombra a pub-04 como suplente de liberación, pero pub-04 nunca confirmó ese encargo.",
+      "text": "El documento de roles nombra a Daniel (revisor) suplente de «Aprueba el inicio», pero él dijo en la entrevista que nunca aceptó ese encargo.",
       "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "La asignación debe ser aceptada por quien la recibe; un suplente que no la conoce no garantiza continuidad de la autoridad.",
+      "why": "Criterio: quien recibe un rol debe conocerlo y aceptarlo. Un suplente que lo ignora no asegura que la autoridad continúe.",
       "validated": true
     },
     {
       "id": "SEG1-06",
-      "text": "Gerencia dejó en acta que ops-02 autoriza las liberaciones; ops-02 lo aceptó por escrito y no aprueba inicios de cambio.",
+      "text": "Gerencia dejó en acta que Paula (publicadora) autoriza las liberaciones; ella lo aceptó por escrito y no aprueba inicios de cambio.",
       "answer": "conformidad",
       "difficulty": 2,
-      "why": "La autoridad de liberación tiene un responsable designado y aceptado, separado de quien aprueba el inicio.",
+      "why": "Criterio: la autoridad de liberación tiene un responsable designado y aceptado, distinto de quien aprueba los inicios.",
       "validated": true
     },
     {
       "id": "SEG1-07",
-      "text": "Los roles de seguridad del proyecto se asignaron a «el equipo de TI» en conjunto, sin nombrar a ninguna persona.",
+      "text": "El documento de roles asigna las responsabilidades de seguridad del proyecto a «el equipo de TI», sin nombrar a ninguna persona.",
       "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "Asignar a un grupo sin responsable concreto diluye la responsabilidad: nadie responde por aprobar ni por liberar.",
+      "why": "Criterio: cada responsabilidad tiene una persona concreta. Asignarla a un grupo la diluye: nadie responde por ella.",
       "validated": true
     },
     {
       "id": "SEG1-08",
-      "text": "Mientras el titular de liberación estuvo de vacaciones, autorizó su suplente designado pub-03 y el ticket lo identifica como tal.",
+      "text": "Con Paula de vacaciones, autorizó la liberación Hugo, su suplente designado; el registro del cambio lo identifica por su nombre.",
       "answer": "conformidad",
       "difficulty": 3,
-      "why": "La suplencia prevista funciona como debe: la autoridad pasó a una persona designada y la decisión quedó atribuida a ella.",
+      "why": "Criterio: la suplencia prevista debe funcionar. La autoridad pasó a una persona designada y la decisión quedó atribuida a ella.",
       "validated": true
     },
     {
       "id": "SEG1-09",
-      "text": "Las copias de seguridad de la base de datos de pedidos se prueban cada mes y el resultado se archiva.",
+      "text": "Al revisar las copias de seguridad de la base de pedidos, se vio que se prueban cada mes y que el resultado se archiva.",
       "answer": "no_aplica",
       "difficulty": 3,
-      "why": "Es un tema de respaldo (A.8.13), no de la asignación de roles y responsabilidades de seguridad (A.5.2).",
+      "why": "Eso es un tema de copias de respaldo, no de asignación de roles y responsabilidades de seguridad. Este criterio no aplica.",
       "validated": true
     }
   ]

@@ -42,7 +42,7 @@ Variables de entorno opcionales: `PORT` (3000), `FACILITATOR_PIN`, `MAX_PLAYERS`
 2. Los estudiantes entran con su nombre oficial y esperan en la sala.
 3. El facilitador lanza el **tutorial**; cada jugador hace una práctica de 30 s (sin puntos).
 4. (Opcional) En la pestaña **Configuración** del panel el facilitador ajusta las reglas antes de iniciar: duración, máximo de jugadores, meta de tareas, niveles e incidentes. Solo se puede cambiar en sala y tutorial; «Valores por defecto» vuelve a las reglas del diseño.
-5. Cuando están listos, **Iniciar auditoría**: 20 minutos por defecto, dificultad creciente, dos incidentes cooperativos (6:00 y 13:00).
+5. Cuando están listos, **Iniciar auditoría**: 20 minutos por defecto, dificultad creciente, un incidente de emergencia cooperativo **cada 3 minutos** durante toda la partida (frecuencia configurable).
 6. Al terminar (cobertura 100 %, tiempo agotado o decisión del facilitador) se muestra el informe con podio, reconocimientos y medalla del equipo.
 7. El facilitador descarga el Excel (todos los resultados o solo el podio). El respaldo JSON y un Excel se guardan además en `data/sessions/`.
 
@@ -55,11 +55,11 @@ Variables de entorno opcionales: `PORT` (3000), `FACILITATOR_PIN`, `MAX_PLAYERS`
 | `npm start` | Arranca el servidor de producción |
 | `npm test` | Pruebas unitarias e integración (Vitest) |
 | `npm run lint` | ESLint y Prettier |
-| `npm run check-tasks -- <archivos>` | Valida uno o varios archivos de tarea sin necesitar el contenido completo |
+| `npm run check-tasks -- <archivos>` | Valida uno o varios archivos de tarea sin necesitar el contenido completo (también rechaza códigos técnicos en lo que lee el jugador) |
 | `npm run validate:content` | Valida los JSON de `content/` (`-- --strict` exige `validated: true`) |
 | `npm run content:export-review` | Genera `docs/content-review.xlsx` para revisar el contenido |
 | `npm run bots -- --n 25 --fast` | Prueba de carga con bots: partida corta y rápida |
-| `npm run bots -- --n 25 --think 7000-15000 --rest 60000-90000` | Bots con ritmo de personas: dura casi los 20 min y cubre los dos incidentes. Dejar el equipo despierto mientras corre |
+| `npm run bots -- --n 25 --think 7000-15000 --rest 60000-90000` | Bots con ritmo de personas: dura casi los 20 min y cubre varios incidentes. Dejar el equipo despierto mientras corre |
 | `npm run clean:sessions` | Borra los datos de sesiones anteriores (contienen nombres reales) |
 
 ## Agregar contenido (sin tocar código)
@@ -75,7 +75,7 @@ Variables de entorno opcionales: `PORT` (3000), `FACILITATOR_PIN`, `MAX_PLAYERS`
 | `matrix` | Unir situaciones con controles | `rows` (`id`, `label`), `options` y `answer` = `fila:control;fila:control` |
 | `table_review` | Marcar las filas que no cumplen | `table` (`columns`, `rows` con `id` y `cells`) y `answer` = ids separados por coma |
 | `hotspots` | Marcar los objetos con problema | `spots` (`id`, `kind`, `name`, `detail`) y `answer` = ids separados por coma |
-| `sequence` | Ordenar los pasos de un proceso | `steps` **en el orden correcto** y `answer` = ids unidos con `>` |
+| `sequence` | Ordenar los pasos de una auditoría (o de un proceso de control) | `steps` **en el orden correcto** y `answer` = ids unidos con `>` |
 
   El detalle y las reglas de validación están en `documentation/04_TECHNICAL_GUIDELINES.md` §12.1. Los tipos de objeto de `hotspots` (`kind`) son: `screen`, `note`, `paper`, `usb`, `door`, `cabinet`, `badge`, `camera`, `laptop` y `server`.
 - Todo contenido nuevo nace con `"validated": false`; se revisa contra ISO/IEC 27002:2022 (`npm run content:export-review`) y se marca `true`. El contenido actual está validado: ver `docs/VALIDACION_CONTENIDO.md`.

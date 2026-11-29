@@ -142,6 +142,18 @@ describe('lo que ve el jugador de cada evidencia', () => {
     expect(describeAnswer('classify', mx, 'conformidad')).toBeUndefined();
     expect(describeAnswer('matrix', mx, null)).toBe('Sin respuesta');
   });
+
+  it('en matrix y recognize el jugador ve el nombre del control, no su número', () => {
+    const name = (id: string) => content.controls.find((c) => c.id === id)!.title;
+    const mx = firstOf('matrix').evidences[0]!;
+    const first = mx.answer.split(';')[0]!.split(':')[1]!;
+    const label = describeAnswer('matrix', mx, mx.answer, name)!;
+    expect(label).toContain('→ ' + name(first));
+    expect(label).not.toMatch(/\bA\.\d+\.\d+\b/);
+    const rec = firstOf('recognize').evidences[0]!;
+    expect(describeAnswer('recognize', rec, rec.answer, name)).toBe(name(rec.answer));
+    expect(describeAnswer('recognize', rec, null, name)).toBe('Sin respuesta');
+  });
 });
 
 describe('tiempo y cantidad de evidencias por plantilla', () => {

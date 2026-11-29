@@ -82,9 +82,12 @@ export function describeAnswer(
   template: Template,
   ev: Evidence,
   value: string | null,
+  controlName: (id: string) => string = (id) => id,
 ): string | undefined {
-  if (template === 'classify' || template === 'recognize') return undefined;
+  if (template === 'classify') return undefined;
   if (value === null) return UNANSWERED;
+  // El jugador ve el nombre del control, nunca su número.
+  if (template === 'recognize') return controlName(value);
 
   switch (template) {
     case 'matrix': {
@@ -94,7 +97,12 @@ export function describeAnswer(
           return [row.trim(), option.trim()] as const;
         }),
       );
-      return (ev.rows ?? []).map((r) => `${r.label} → ${byRow.get(r.id) ?? '—'}`).join('\n');
+      return (ev.rows ?? [])
+        .map((r) => {
+          const option = byRow.get(r.id);
+          return `${r.label} → ${option ? controlName(option) : '—'}`;
+        })
+        .join('\n');
     }
     case 'table_review': {
       const marked = new Set(splitClean(value, ','));

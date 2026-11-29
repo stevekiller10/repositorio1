@@ -5,12 +5,12 @@ import {
   DEPARTMENT_IDS,
   INCIDENT_DEPARTMENT,
   INCIDENT_TASK,
-  INCIDENT_STARTS_SEC,
   INSTANCE_AUTOCLOSE_MS,
   MATCH_SECONDS,
   NAME_MAX_LENGTH,
   PRACTICE,
   defaultGameSettings,
+  incidentSchedule,
 } from '@auditas/shared';
 import type {
   AckResponse,
@@ -62,7 +62,7 @@ import type { AnswerItem, AnswerRecord, Player, Session, TaskInstance } from './
 export interface RoomConfig {
   roomId: string;
   matchSeconds: number;
-  incidentStartsSec: number[];
+  incidentEverySec: number;
   incidentWindowSec: number;
   incidentPlayersNeeded: number;
   incidentPoints: number;
@@ -76,13 +76,13 @@ export interface RoomConfig {
 
 export function defaultRoomConfig(overrides: Partial<RoomConfig> = {}): RoomConfig {
   const matchSeconds = overrides.matchSeconds ?? MATCH_SECONDS;
-  // Si se acorta la partida (pruebas), los incidentes se reparten en la misma proporción.
+  // Si se acorta la partida (pruebas), solo se encoge la ventana de los incidentes: su frecuencia no depende de la duración.
   const scale = matchSeconds / MATCH_SECONDS;
   const d = defaultGameSettings();
   return {
     roomId: 'sala-1',
     matchSeconds,
-    incidentStartsSec: INCIDENT_STARTS_SEC.map((s) => Math.round(s * scale)),
+    incidentEverySec: d.incidents.everySec,
     incidentWindowSec: Math.max(10, Math.round(d.incidents.windowSec * Math.min(1, scale * 2))),
     incidentPlayersNeeded: d.incidents.playersNeeded,
     incidentPoints: d.incidents.points,
@@ -144,6 +144,11 @@ export class Room extends EventEmitter<RoomEvents> {
     this.session = this.newSession();
   }
 
+  /** Incidentes de la partida: uno cada `incidentEverySec`, mientras dure. */
+  private scheduleIncidents() {
+    return createIncidents(incidentSchedule(this.cfg.incidentEverySec, this.cfg.matchSeconds));
+  }
+
   now(): number {
     return this.clock();
   }
@@ -163,7 +168,7 @@ export class Room extends EventEmitter<RoomEvents> {
       completed: emptyDeptRecord(),
       bonusTasks: 0,
       taskCounts: {},
-      incidents: createIncidents(this.cfg.incidentStartsSec),
+      incidents: this.scheduleIncidents(),
       playersAtStart: 0,
       players: new Map(),
     };
@@ -314,7 +319,7 @@ export class Room extends EventEmitter<RoomEvents> {
       },
       levelThresholds: { ...c.levelThresholds },
       incidents: {
-        startsSec: [...c.incidentStartsSec],
+        everySec: c.incidentEverySec,
         windowSec: c.incidentWindowSec,
         playersNeeded: c.incidentPlayersNeeded,
         points: c.incidentPoints,
@@ -330,7 +335,7 @@ export class Room extends EventEmitter<RoomEvents> {
     c.tasksPerPlayer = next.tasksPerPlayer;
     c.levels = { 1: { ...next.levels[1] }, 2: { ...next.levels[2] }, 3: { ...next.levels[3] } };
     c.levelThresholds = { ...next.levelThresholds };
-    c.incidentStartsSec = [...next.incidents.startsSec];
+    c.incidentEverySec = next.incidents.everySec;
     c.incidentWindowSec = next.incidents.windowSec;
     c.incidentPlayersNeeded = next.incidents.playersNeeded;
     c.incidentPoints = next.incidents.points;
@@ -352,7 +357,7 @@ export class Room extends EventEmitter<RoomEvents> {
       );
     }
     this.loadSettings(next);
-    s.incidents = createIncidents(this.cfg.incidentStartsSec);
+    s.incidents = this.scheduleIncidents();
     this.emit('dirty');
     return ok(null);
   }
@@ -795,9 +800,10 @@ export class Room extends EventEmitter<RoomEvents> {
     inst.submitted = true;
     p.open = null;
 
+    const controlName = (id: string) => this.content.controls.find((c) => c.id === id)?.title ?? id;
     const labels = inst.evidences.map((ev: Evidence, i) => ({
-      given: describeAnswer(task.template, ev, graded[i]!.given),
-      answer: describeAnswer(task.template, ev, ev.answer),
+      given: describeAnswer(task.template, ev, graded[i]!.given, controlName),
+      answer: describeAnswer(task.template, ev, ev.answer, controlName),
     }));
     const items: ResultItem[] = inst.evidences.map((ev: Evidence, i) => ({
       evidenceId: ev.id,

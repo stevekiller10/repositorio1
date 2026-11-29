@@ -1,89 +1,83 @@
 {
   "id": "tec-04-revision-codigo",
   "department": "tecnologia",
-  "controlIds": [
-    "A.8.28"
-  ],
+  "controlIds": ["A.8.28"],
   "template": "classify",
   "title": "Revisión de código",
   "order": 4,
   "npcLine": "Ivana: «Revisé cómo está escrita la aplicación. Dime si cada práctica cumple o no.»",
-  "categories": [
-    "conformidad",
-    "no_conformidad",
-    "no_aplica"
-  ],
+  "categories": ["conformidad", "no_conformidad", "no_aplica"],
   "evidences": [
     {
       "id": "TEC4-01",
-      "text": "Los mensajes de error que ve el cliente en la aplicación de pedidos son genéricos; el detalle técnico queda solo en el registro interno.",
+      "text": "Al probar la aplicación de pedidos, se vio que el cliente recibe mensajes de error genéricos; el detalle técnico queda solo en el registro interno.",
       "answer": "conformidad",
       "difficulty": 1,
-      "why": "No revelar detalles internos al usuario ante un fallo es una práctica de codificación segura, y el detalle queda disponible para el equipo.",
+      "why": "El criterio es no revelar detalles internos al usuario cuando algo falla y guardarlos para el equipo. Aquí se cumple.",
       "validated": true
     },
     {
       "id": "TEC4-02",
-      "text": "El módulo de inventario arma sus consultas a la base de datos pegando directamente el texto que escribe el usuario.",
+      "text": "Al revisar el código del módulo de inventario, se vio que arma las consultas a la base de datos pegando directamente lo que escribe el usuario.",
       "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Mezclar entrada del usuario con la consulta abre la puerta a la inyección. Las consultas deben separar el dato de la instrucción.",
+      "why": "Mezclar lo que escribe el usuario con la consulta permite ataques de inyección. El criterio pide separar el dato de la instrucción.",
       "validated": true
     },
     {
       "id": "TEC4-03",
-      "text": "La aplicación guarda la clave de acceso a la base de datos escrita en el propio código del repositorio.",
+      "text": "Al revisar el repositorio, se encontró la clave de acceso a la base de datos escrita dentro del código de la aplicación.",
       "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Un secreto en el código queda en el historial y a la vista de todo colaborador. Debe gestionarse fuera del código.",
+      "why": "Un secreto en el código queda en el historial y a la vista de todo colaborador. El criterio pide gestionarlo fuera del código.",
       "validated": true
     },
     {
       "id": "TEC4-04",
-      "text": "La pantalla de inventario muestra al usuario, ante un fallo, el detalle técnico completo, con nombres de tablas y rutas internas.",
+      "text": "En la prueba del inventario, ante un fallo la pantalla muestra al usuario el detalle técnico completo, con nombres de tablas y rutas internas.",
       "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "Mostrar detalles internos facilita el ataque. El manejo de errores debe informar al usuario sin exponer la estructura del sistema.",
+      "why": "Mostrar la estructura interna ayuda a quien ataca. El criterio es informar al usuario sin exponerla.",
       "validated": true
     },
     {
       "id": "TEC4-05",
-      "text": "El revisor observó que el campo de búsqueda no se validaba. El commit enlazado a la observación añade la validación y la observación se cerró antes de publicar.",
+      "text": "El revisor observó que el campo de búsqueda no validaba lo escrito. El registro muestra la corrección enlazada y la observación cerrada antes de publicar.",
       "answer": "conformidad",
       "difficulty": 2,
-      "why": "La observación está vinculada al cambio y a su commit de resolución, y se cerró antes de la liberación. Es la trazabilidad que busca este control.",
+      "why": "El criterio es que las observaciones de seguridad se resuelvan antes de publicar. Hay corrección enlazada y cierre previo: queda trazabilidad.",
       "validated": true
     },
     {
       "id": "TEC4-06",
-      "text": "El revisor dejó una observación sobre una consulta sin parámetros. El cambio se publicó con la observación abierta y sin commit de resolución.",
+      "text": "El revisor dejó una observación sobre una consulta sin parámetros. El cambio se publicó con la observación abierta y sin ninguna corrección enlazada.",
       "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "La práctica insegura quedó sin corregir y sin enlace a su resolución, y el cambio salió igual. Eso alimenta R-02 y R-05.",
+      "why": "El criterio pide resolver las observaciones de seguridad antes de publicar. Aquí se publicó con la práctica insegura sin corregir.",
       "validated": true
     },
     {
       "id": "TEC4-07",
-      "text": "Los ambientes de prueba usan copias de datos reales de clientes sin autorización de uso.",
+      "text": "En la visita al ambiente de pruebas, se observó que usa copias de datos reales de clientes sin autorización de uso.",
       "answer": "no_aplica",
       "difficulty": 2,
-      "why": "Trata del origen y la autorización de los datos de prueba (A.8.33), no de cómo está escrito el código.",
+      "why": "Trata del origen y la autorización de los datos de prueba, que es otro control. Aquí se evalúa cómo está escrito el código.",
       "validated": true
     },
     {
       "id": "TEC4-08",
-      "text": "El cambio lo publicó la misma identidad que lo escribió, sin que otra persona lo aprobara.",
+      "text": "En el registro de cambios, Hugo publicó en producción un cambio que él mismo escribió; la revisión del código sí la hizo Luis y quedó cerrada.",
       "answer": "no_aplica",
       "difficulty": 3,
-      "why": "Es un fallo de segregación de funciones (A.5.3). La práctica de codificación no se evalúa en ese hecho.",
+      "why": "Es un fallo de separación de funciones, que es otro control. Aquí se evalúa cómo está escrito el código y cómo se resuelven las observaciones del revisor.",
       "validated": true
     },
     {
       "id": "TEC4-09",
-      "text": "El servidor valida el tipo y el rango de la cantidad de cada pedido, aunque el formulario del navegador también lo hace.",
+      "text": "Al probar los pedidos, se vio que el servidor valida el tipo y el rango de la cantidad, aunque el formulario del navegador ya lo hace.",
       "answer": "conformidad",
       "difficulty": 3,
-      "why": "La validación que protege es la del servidor, porque la del navegador se puede saltar. Que haya una doble comprobación no es un defecto.",
+      "why": "El criterio pide validar en el servidor, porque la validación del navegador se puede saltar. Que haya doble comprobación no es un defecto.",
       "validated": true
     }
   ]

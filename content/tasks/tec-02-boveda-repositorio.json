@@ -1,89 +1,83 @@
 {
   "id": "tec-02-boveda-repositorio",
   "department": "tecnologia",
-  "controlIds": [
-    "A.8.4"
-  ],
+  "controlIds": ["A.8.4"],
   "template": "classify",
   "title": "Bóveda del repositorio",
   "order": 2,
   "npcLine": "Ivana: «Aquí está la exportación del repositorio. Dime qué cumple y qué no.»",
-  "categories": [
-    "conformidad",
-    "no_conformidad",
-    "no_aplica"
-  ],
+  "categories": ["conformidad", "no_conformidad", "no_aplica"],
   "evidences": [
     {
       "id": "TEC2-01",
-      "text": "Atención al Cliente no tiene acceso al repositorio privado (ACT-01): solo consulta los tickets, y su perfil autorizado no incluye código.",
+      "text": "Al comparar accesos con perfiles autorizados, se observó que Atención al Cliente no puede entrar al repositorio del código; solo consulta las solicitudes.",
       "answer": "conformidad",
       "difficulty": 1,
-      "why": "El derecho efectivo (sin acceso al código) coincide con el perfil autorizado, que es lo que A.8.4 pide comprobar.",
+      "why": "El criterio es que el acceso real coincida con el perfil autorizado. Su perfil no incluye el código y, en efecto, no tiene acceso.",
       "validated": true
     },
     {
       "id": "TEC2-02",
-      "text": "La exportación de colaboradores del repositorio incluye una cuenta de un tercero con permiso de escritura y sin autorización registrada.",
+      "text": "Al revisar la lista de colaboradores del repositorio, se halló la cuenta de un proveedor externo con permiso de escritura y sin autorización registrada.",
       "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "El acceso de escritura al código debe estar autorizado y limitado al perfil previsto. Sin autorización queda abierto R-01.",
+      "why": "El criterio es que todo acceso de escritura al código esté autorizado y limitado a un perfil previsto. Aquí no hay autorización que lo respalde.",
       "validated": true
     },
     {
       "id": "TEC2-03",
-      "text": "La rama de liberación del repositorio no admite escritura directa y exige una revisión aprobada, según la regla de SERRANEXO.",
+      "text": "La responsable mostró que la rama de publicación del código no admite escritura directa y exige una revisión aprobada, como fija la regla de la empresa.",
       "answer": "conformidad",
       "difficulty": 1,
-      "why": "Limitar la escritura sobre la rama de liberación protege el código que se publica. La regla está aplicada y coincide con lo previsto.",
+      "why": "Se contrastó lo mostrado con la regla de la empresa. Limitar la escritura en la rama que se publica protege el código, y la regla está aplicada.",
       "validated": true
     },
     {
       "id": "TEC2-04",
-      "text": "El perfil de dev-04 solo prevé lectura, pero la exportación de roles le muestra permiso de escritura sobre la rama de liberación.",
+      "text": "El perfil de Hugo, desarrollador, solo prevé lectura, pero la exportación de permisos muestra que puede escribir en la rama de publicación.",
       "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "Los derechos efectivos exceden el perfil autorizado. Es el caso típico de R-03 aplicado al código fuente.",
+      "why": "El criterio es que el permiso real no exceda el perfil autorizado. Aquí lo excede: es justo el desajuste que esta revisión busca.",
       "validated": true
     },
     {
       "id": "TEC2-05",
-      "text": "dev-06 tiene escritura temporal fuera de su perfil, amparada por una excepción que autorizó el administrador de TI y cuyo plazo sigue vigente.",
+      "text": "Lucía, desarrolladora, tiene escritura temporal fuera de su perfil, con una excepción autorizada por la administradora de TI y con plazo todavía vigente.",
       "answer": "conformidad",
       "difficulty": 2,
-      "why": "Una desviación del perfil con excepción autorizada, acotada en el tiempo y vigente es la evidencia esperada para este caso. No es un acceso sin control.",
+      "why": "Una desviación del perfil con excepción autorizada, limitada en el tiempo y vigente es la evidencia que se espera: el acceso está controlado.",
       "validated": true
     },
     {
       "id": "TEC2-06",
-      "text": "Las librerías internas compartidas de la aplicación las puede modificar cualquier desarrollador, aunque el perfil solo asigna esa tarea a dos roles.",
+      "text": "En la muestra de permisos, cualquier desarrollador puede modificar las librerías internas compartidas, aunque el perfil solo asigna esa tarea a dos roles.",
       "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "A.8.4 cubre también el acceso a librerías y herramientas, no solo al código propio. El permiso real es más amplio que el perfil.",
+      "why": "El criterio cubre también las librerías y las herramientas de desarrollo, no solo el código propio. El permiso real es más amplio que el perfil.",
       "validated": true
     },
     {
       "id": "TEC2-07",
-      "text": "Los ambientes de pruebas y producción se alojan en el mismo servidor y comparten la cuenta de despliegue.",
+      "text": "En la visita a la infraestructura, se observó que los entornos de pruebas y de producción están en el mismo servidor y comparten la cuenta de despliegue.",
       "answer": "no_aplica",
       "difficulty": 2,
-      "why": "Es un problema de separación de entornos (A.8.31), no de quién puede leer o escribir el código fuente del repositorio.",
+      "why": "Eso trata de la separación entre entornos de pruebas y producción, que es otro control. Aquí se evalúa quién puede leer o escribir el código fuente.",
       "validated": true
     },
     {
       "id": "TEC2-08",
-      "text": "Una persona que pasó a Operaciones hace un mes conserva escritura en el repositorio, y su perfil actual no incluye trabajo sobre el código.",
+      "text": "Una persona pasó a Operaciones hace un mes y aún puede escribir en el repositorio; su perfil actual no incluye trabajo sobre el código.",
       "answer": "no_conformidad",
       "difficulty": 3,
-      "why": "Aunque su cuenta sea legítima, su derecho efectivo ya no coincide con el perfil autorizado. Ese desajuste es lo que la verificación busca.",
+      "why": "Su cuenta es legítima, pero el criterio es que el acceso real coincida con el perfil vigente. Al cambiar de área, ese permiso debió retirarse.",
       "validated": true
     },
     {
       "id": "TEC2-09",
-      "text": "La aplicación valida en el servidor los datos que llegan del formulario de pedidos antes de usarlos.",
+      "text": "Al revisar la aplicación, se vio que el servidor valida los datos del formulario de pedidos antes de usarlos.",
       "answer": "no_aplica",
       "difficulty": 3,
-      "why": "Es una práctica de codificación segura (A.8.28), no de quién puede leer o escribir el código fuente en el repositorio.",
+      "why": "Es una práctica de escribir código con seguridad, que es otro control. Aquí se evalúa quién puede leer o escribir el código fuente, no cómo está escrito.",
       "validated": true
     }
   ]

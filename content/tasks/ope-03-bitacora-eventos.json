@@ -1,89 +1,83 @@
 {
   "id": "ope-03-bitacora-eventos",
   "department": "operaciones",
-  "controlIds": [
-    "A.8.15"
-  ],
+  "controlIds": ["A.8.15"],
   "template": "classify",
   "title": "Bitácora de eventos",
   "order": 3,
   "npcLine": "Tomás: «Si no quedó escrito, para el auditor no pasó. Revisemos nuestra bitácora.»",
-  "categories": [
-    "conformidad",
-    "no_conformidad",
-    "no_aplica"
-  ],
+  "categories": ["conformidad", "no_conformidad", "no_aplica"],
   "evidences": [
     {
       "id": "OPE3-01",
-      "text": "Cada entrada del registro de despliegue anota quién publicó, qué acción hizo, la versión y si terminó con éxito o con error.",
+      "text": "Al revisar el registro de publicaciones, se observó que cada entrada anota quién publicó, qué hizo, qué versión y si terminó con éxito o con error.",
       "answer": "conformidad",
       "difficulty": 1,
-      "why": "Un registro útil responde quién, qué, sobre qué versión y con qué resultado; con eso se puede reconstruir la publicación.",
+      "why": "El criterio pide registrar quién hizo qué, sobre qué y con qué resultado; así se puede reconstruir cada publicación.",
       "validated": true
     },
     {
       "id": "OPE3-02",
-      "text": "El registro de publicaciones solo dice «actualizado» y una fecha: no indica quién lo hizo ni qué versión se liberó.",
+      "text": "En el registro de publicaciones solo consta «actualizado» y una fecha: no dice quién lo hizo ni qué versión se liberó.",
       "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Sin actor ni versión no se puede atribuir ni reconstruir el evento (R-04).",
+      "why": "Sin saber quién actuó ni sobre qué versión, no se puede atribuir ni reconstruir el evento, que es lo que el criterio busca.",
       "validated": true
     },
     {
       "id": "OPE3-03",
-      "text": "Los eventos de revisión y de despliegue se registran con fecha, hora y zona horaria UTC-5 en todos los sistemas.",
+      "text": "Al comparar las herramientas, se observó que todas anotan los eventos de revisión y de publicación con fecha, hora y la misma zona horaria.",
       "answer": "conformidad",
       "difficulty": 1,
-      "why": "Usar una zona horaria común permite ordenar sin dudas los eventos de distintas herramientas.",
+      "why": "El criterio pide poder reconstruir la secuencia de un cambio; una referencia de tiempo común permite ordenar sin dudas los eventos de distintas herramientas.",
       "validated": true
     },
     {
       "id": "OPE3-04",
-      "text": "Cualquier persona con cuenta de desarrollo puede editar o borrar entradas de la bitácora de despliegues.",
+      "text": "Al probar los permisos, se comprobó que cualquier persona con cuenta de desarrollo puede editar o borrar entradas del registro de publicaciones.",
       "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "Los registros deben protegerse contra cambios y borrados no autorizados; si quien actúa puede reescribirlos, pierden valor como evidencia.",
+      "why": "El criterio pide proteger los registros contra cambios y borrados no autorizados; si quien actúa puede reescribirlos, no sirven como evidencia.",
       "validated": true
     },
     {
       "id": "OPE3-05",
-      "text": "Cada entrada de despliegue cita el ticket y el registro de aprobación de la misma versión, así que se va de la publicación a su autorización.",
+      "text": "En una muestra de publicaciones, cada entrada del registro enlaza con la solicitud y la aprobación del cambio que se publicó.",
       "answer": "conformidad",
       "difficulty": 2,
-      "why": "El enlace entre el evento de publicación y su aprobación previa es lo que permite comprobar que la versión estaba autorizada.",
+      "why": "El criterio busca poder seguir un cambio de punta a punta; el enlace entre publicación y aprobación previa permite comprobar que estaba autorizado.",
       "validated": true
     },
     {
       "id": "OPE3-06",
-      "text": "Las copias de seguridad de la base de datos se prueban cada trimestre restaurando una muestra en el ambiente de pruebas.",
+      "text": "El responsable mostró que las copias de seguridad de la base de datos se prueban cada trimestre restaurando una muestra en el ambiente de pruebas.",
       "answer": "no_aplica",
       "difficulty": 2,
-      "why": "Verificar las copias de seguridad corresponde a otro control (A.8.13), no al registro de eventos de revisión y despliegue.",
+      "why": "Probar las copias de seguridad es otro tema; no se evalúa con el criterio del registro de eventos de revisión y publicación.",
       "validated": true
     },
     {
       "id": "OPE3-07",
-      "text": "El historial muestra la versión 3.4.1 publicada el martes a las 10:00; el registro de aprobación de esa versión es del martes a las 15:00, ambos en UTC-5.",
+      "text": "En el registro, el cambio se publicó el martes a las 10:00 y su aprobación se anotó ese mismo martes a las 15:00, con la misma zona horaria.",
       "answer": "no_conformidad",
       "difficulty": 3,
-      "why": "La aprobación quedó registrada después de la publicación: el evento no se puede enlazar con una aprobación previa (R-02, R-04).",
+      "why": "La aprobación quedó registrada después de la publicación: el registro no permite enlazar el cambio con una autorización previa.",
       "validated": true
     },
     {
       "id": "OPE3-08",
-      "text": "Sin CI/CD, el publicador llena la bitácora manual al final del mes, de memoria y sin citar los tickets.",
+      "text": "Como la publicación no es automática, el publicador llena el registro manual a fin de mes, de memoria y sin citar las solicitudes de cambio.",
       "answer": "no_conformidad",
       "difficulty": 3,
-      "why": "Cuando la publicación es manual, la bitácora sustituye al registro automático; debe ser contemporánea y vinculada al ticket para servir de evidencia.",
+      "why": "Si el registro es manual, debe hacerse al momento y enlazarse con la solicitud; hecho de memoria al final del mes no es fiable como evidencia.",
       "validated": true
     },
     {
       "id": "OPE3-09",
-      "text": "Sin CI/CD, Operaciones anota cada publicación el mismo día en la bitácora manual, con ticket, versión y responsable, y deja constancia de una reversión.",
+      "text": "Sin publicación automática, Operaciones anota cada publicación el mismo día en el registro manual, con solicitud, versión, responsable y reversiones.",
       "answer": "conformidad",
       "difficulty": 3,
-      "why": "La bitácora manual contemporánea, vinculada al ticket y completa (incluida la reversión) cumple la función del registro automático.",
+      "why": "Un registro manual hecho al momento, enlazado con la solicitud y completo (incluidas las reversiones) cumple la función del registro automático.",
       "validated": true
     }
   ]

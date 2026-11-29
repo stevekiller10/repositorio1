@@ -216,14 +216,14 @@ describe('coverage', () => {
 
 describe('incidents', () => {
   it('empieza en el minuto indicado y solo uno a la vez', () => {
-    const incidents = createIncidents([360, 780]);
-    expect(incidentToStart(incidents, 359)).toBeNull();
-    const first = incidentToStart(incidents, 360)!;
+    const incidents = createIncidents([180, 360]);
+    expect(incidentToStart(incidents, 179)).toBeNull();
+    const first = incidentToStart(incidents, 180)!;
     expect(first.id).toBe(1);
     startIncident(first, 1000, 90_000);
-    expect(incidentToStart(incidents, 800)).toBeNull();
+    expect(incidentToStart(incidents, 400)).toBeNull();
     failIncident(first);
-    expect(incidentToStart(incidents, 800)?.id).toBe(2);
+    expect(incidentToStart(incidents, 400)?.id).toBe(2);
   });
 
   it('se resuelve con 3 jugadores distintos y no duplica participantes', () => {

@@ -15,7 +15,7 @@ Los nombres técnicos van en inglés; los textos visibles, en español.
 | RF-06 | El servidor entrega una tarea con evidencias sorteadas del banco, sin las respuestas |
 | RF-07 | El jugador envía sus respuestas una sola vez; el servidor califica y devuelve el resultado con las respuestas y el motivo |
 | RF-08 | El servidor calcula puntos, nivel, cobertura por departamento y cobertura total |
-| RF-09 | Dos eventos de incidente (minutos 6 y 13) con bono de cobertura |
+| RF-09 | Incidentes de emergencia recurrentes (cada 3 minutos por defecto) con bono de cobertura |
 | RF-10 | La partida termina por cobertura 100 %, tiempo agotado o decisión del facilitador |
 | RF-11 | Informe final: estado, medalla, podio, reconocimientos, precisión por departamento y controles más fallados |
 | RF-12 | Exportación a Excel (.xlsx): todos los resultados o solo el podio |
@@ -233,7 +233,7 @@ bonusTasks (por incidente exitoso) = round(0.03 × T)
 Si `cobertura >= 1`, la partida pasa a `ENDED` (auditoría completa).
 
 ### 7.5 Incidentes
-A los 360 s y 780 s del reloj: `incident:start` con ventana de 90 s. Se genera una instancia de incidente (tarea con `isIncident`, 3 evidencias de A.5.26, 45 s). Se resuelve cuando 3 jugadores distintos la completan dentro de la ventana. Éxito: `bonusTasks += round(0.03 × T)` y +150 puntos a quienes participaron. Fracaso: sin penalización.
+Cada `incidents.everySec` (180 s por defecto) del reloj, mientras dure la partida: `incident:start` con ventana de 90 s. Se genera una instancia de incidente (tarea con `isIncident`, 3 evidencias de A.5.26, 45 s). Se resuelve cuando 3 jugadores distintos la completan dentro de la ventana. Éxito: `bonusTasks += round(0.03 × T)` y +150 puntos a quienes participaron. Fracaso: sin penalización.
 
 ### 7.6 Reconocimientos y medalla
 Se calculan al terminar según `02_GAME_DESIGN.md`, secciones 8.3 y 8.4.

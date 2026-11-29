@@ -3,119 +3,120 @@
   "department": "seguridad",
   "controlIds": ["A.6.3"],
   "template": "sequence",
-  "title": "Dilema del jefe",
+  "title": "Ruta del auditor",
   "order": 4,
-  "npcLine": "Camila: «Cuando alguien presiona, lo difícil es saber qué hacer primero. Ordena la respuesta que daría una persona bien formada.»",
+  "npcLine": "Camila: «Una auditoría sigue un orden: criterio, evidencia, hallazgo y resultado. Ordena los pasos que daría un auditor en cada situación.»",
   "evidences": [
     {
       "id": "SEG4-01",
-      "text": "Tu jefe de Desarrollo te pide publicar hoy un cambio que aún no pasó las pruebas. Ordena tu respuesta.",
+      "text": "Quieres comprobar si el personal sabe cuándo detener una publicación. Ordena los pasos de la auditoría.",
       "answer": "p1>p2>p3>p4",
       "steps": [
-        { "id": "p1", "label": "No publicar el cambio y explicar que faltan las pruebas" },
-        { "id": "p2", "label": "Dejar constancia en el ticket de que se detuvo y por qué" },
-        { "id": "p3", "label": "Escalar al responsable de autorizar la liberación y a Seguridad" },
-        { "id": "p4", "label": "Publicar solo cuando haya prueba aprobada y autorización" }
+        { "id": "p1", "label": "Se fija el criterio: cuándo detener una publicación y a quién avisar" },
+        { "id": "p2", "label": "Se entrevista a una muestra de personas de Desarrollo" },
+        { "id": "p3", "label": "Se contrastan sus respuestas con el criterio" },
+        { "id": "p4", "label": "Se registra el hallazgo con la evidencia obtenida" }
       ],
       "difficulty": 1,
-      "why": "Primero se detiene la publicación (R-05), luego se deja rastro, se escala a quien decide y solo después se libera, con pruebas y autorización.",
+      "why": "Se parte del criterio, se reúne evidencia (aquí, entrevistas), se contrasta con el criterio y solo entonces se registra el hallazgo.",
       "validated": true
     },
     {
       "id": "SEG4-02",
-      "text": "Un compañero te da la clave de su cuenta para que apruebes un cambio con ella. Ordena tu respuesta.",
-      "answer": "p1>p2>p3",
+      "text": "Debes comprobar que el personal recibió formación de seguridad. Ordena los pasos de la auditoría.",
+      "answer": "p1>p2>p3>p4",
       "steps": [
-        { "id": "p1", "label": "Rechazar la clave y no iniciar sesión con la cuenta ajena" },
-        { "id": "p2", "label": "Informar a Seguridad para que se cambie la clave compartida" },
-        { "id": "p3", "label": "Pedir al revisor titular o suplente que revise con su propia cuenta" }
+        { "id": "p1", "label": "Se solicita el registro de formación al responsable" },
+        { "id": "p2", "label": "Se elige una muestra de personas del registro" },
+        { "id": "p3", "label": "Se comprueba que su formación corresponde a su rol" },
+        { "id": "p4", "label": "Se anota lo comprobado en los papeles de trabajo" }
       ],
       "difficulty": 1,
-      "why": "Usar una cuenta ajena rompe la atribución de la decisión. Se rechaza, se avisa a Seguridad por la credencial expuesta y la revisión la hace quien corresponde.",
+      "why": "Primero se pide la evidencia, luego se toma la muestra, se verifica cada caso frente al criterio y al final se anota lo comprobado.",
       "validated": true
     },
     {
       "id": "SEG4-03",
-      "text": "Un desarrollador dice que el revisor ya dio el visto bueno de palabra y te pide publicar. Ordena tu respuesta.",
+      "text": "El responsable dice de palabra que el personal sabe a quién escalar un problema. Ordena los pasos de la auditoría.",
       "answer": "p1>p2>p3>p4",
       "steps": [
-        { "id": "p1", "label": "Detener la publicación hasta ver una aprobación registrada" },
-        { "id": "p2", "label": "Pedir al revisor que deje su decisión en la revisión del ticket" },
-        { "id": "p3", "label": "Comprobar que la aprobación corresponde a la misma versión" },
-        { "id": "p4", "label": "Publicar y anotar el despliegue en el ticket" }
+        { "id": "p1", "label": "Se toma nota de la afirmación como dato, no como evidencia" },
+        { "id": "p2", "label": "Se pide una evidencia que la respalde: un registro o una entrevista" },
+        { "id": "p3", "label": "Se examina esa evidencia frente al criterio" },
+        { "id": "p4", "label": "Se concluye solo con lo que la evidencia demuestra" }
       ],
       "difficulty": 1,
-      "why": "Una aprobación verbal no deja evidencia (R-04). Se detiene, se registra, se verifica la versión y solo entonces se publica y se anota.",
+      "why": "Lo dicho de palabra no basta: se pide evidencia que lo respalde, se examina y se concluye solo con lo que demuestra.",
       "validated": true
     },
     {
       "id": "SEG4-04",
-      "text": "Te piden saltarte la revisión «solo esta vez» porque el cliente espera. Ordena tu respuesta.",
+      "text": "Quieres evaluar a las 40 personas de Desarrollo, pero solo puedes entrevistar a algunas. Ordena el muestreo.",
       "answer": "p1>p2>p3>p4",
       "steps": [
-        { "id": "p1", "label": "Explicar que la revisión no se omite sin una excepción autorizada" },
-        { "id": "p2", "label": "Consultar si el procedimiento vigente tiene ruta de cambio urgente" },
-        { "id": "p3", "label": "Abrir la solicitud de excepción con el motivo y pedir su autorización" },
-        { "id": "p4", "label": "Publicar solo con la excepción autorizada y registrada" }
+        { "id": "p1", "label": "Se define el grupo completo que se quiere evaluar" },
+        { "id": "p2", "label": "Se elige una muestra que represente a todo el grupo" },
+        { "id": "p3", "label": "Se entrevista a las personas de la muestra" },
+        { "id": "p4", "label": "Se concluye sobre el grupo, aclarando que se basa en una muestra" }
       ],
       "difficulty": 2,
-      "why": "La presión del cliente no autoriza omitir la revisión (R-02). La salida correcta es la ruta de urgencia documentada y autorizada antes de publicar.",
+      "why": "El muestreo exige definir primero el grupo, elegir una muestra que lo represente, examinarla y concluir reconociendo su límite.",
       "validated": true
     },
     {
       "id": "SEG4-05",
-      "text": "Ves una publicación fuera de ventana que nadie ha comentado. Ordena lo que haces.",
+      "text": "En una entrevista, una persona de Desarrollo no sabe a quién avisar si una publicación no tiene pruebas. Ordena cómo documentas el hallazgo.",
       "answer": "p1>p2>p3>p4",
       "steps": [
-        { "id": "p1", "label": "Comprobar en el ticket y en el registro si tenía aprobación previa" },
-        { "id": "p2", "label": "Anotar la alerta con lo que encontraste" },
-        { "id": "p3", "label": "Escalar al Responsable de Seguridad para que decida el seguimiento" },
-        { "id": "p4", "label": "Registrar la decisión de seguimiento con su fecha" }
+        { "id": "p1", "label": "Se anota la respuesta como indicio, todavía no como hallazgo" },
+        { "id": "p2", "label": "Se corrobora con otras personas y con el registro de formación" },
+        { "id": "p3", "label": "Se redacta el hallazgo: criterio, evidencia y conclusión" },
+        { "id": "p4", "label": "Se comunica el hallazgo al responsable del área" }
       ],
       "difficulty": 2,
-      "why": "Se verifica antes de acusar, se documenta el hallazgo, se escala a quien decide y se deja registrada la decisión de seguimiento.",
+      "why": "Un dato aislado es solo un indicio: se corrobora con otras fuentes, luego se redacta el hallazgo y por último se comunica.",
       "validated": true
     },
     {
       "id": "SEG4-06",
-      "text": "Tu jefe te pide dar a una persona nueva escritura en producción «por si acaso», sin ticket. Ordena tu respuesta.",
+      "text": "Terminaste de reunir evidencia en el área de Seguridad. Ordena los pasos hasta entregar el resultado.",
       "answer": "p1>p2>p3>p4",
       "steps": [
-        { "id": "p1", "label": "No conceder el permiso sin una solicitud autorizada" },
-        { "id": "p2", "label": "Pedir que se abra la solicitud con el motivo y la duración" },
-        { "id": "p3", "label": "Esperar la decisión del aprobador de excepciones" },
-        { "id": "p4", "label": "Conceder solo lo aprobado y anotarlo en la matriz de accesos" }
+        { "id": "p1", "label": "Se revisan los hallazgos con la evidencia que los respalda" },
+        { "id": "p2", "label": "Se preparan las conclusiones de la auditoría" },
+        { "id": "p3", "label": "Se presentan al auditado en la reunión de cierre" },
+        { "id": "p4", "label": "Se emite el informe a quien encargó la auditoría" }
       ],
       "difficulty": 2,
-      "why": "Un permiso «por si acaso» genera permisos excesivos (R-03). Se exige solicitud, se espera la aprobación y se concede solo lo autorizado, con registro.",
+      "why": "Las conclusiones salen de hallazgos respaldados, se presentan al auditado en la reunión de cierre y después se emite el informe.",
       "validated": true
     },
     {
       "id": "SEG4-07",
-      "text": "En una publicación urgente tu jefe te pide cerrar la revisión pendiente de Seguridad para que no estorbe. Ordena tu respuesta.",
+      "text": "Hace un mes se halló que el personal no sabía a quién escalar y el área envió un plan de acción. Ordena el seguimiento.",
       "answer": "p1>p2>p3>p4",
       "steps": [
-        { "id": "p1", "label": "No cerrar ni borrar la revisión pendiente" },
-        { "id": "p2", "label": "Registrar en el ticket que se pidió omitirla y que no se hizo" },
-        { "id": "p3", "label": "Escalar al Responsable de Seguridad y a quien autoriza la liberación" },
-        { "id": "p4", "label": "Seguir la ruta de excepción urgente solo si ellos la autorizan" }
+        { "id": "p1", "label": "Se recibe el plan de acción con responsable y fecha" },
+        { "id": "p2", "label": "Se comprueba que la formación prometida se realizó" },
+        { "id": "p3", "label": "Se comprueba con una nueva muestra que ya saben a quién escalar" },
+        { "id": "p4", "label": "Se cierra el hallazgo si se comprobó que se corrigió" }
       ],
       "difficulty": 3,
-      "why": "No se debe alterar un registro de revisión por presión. Se deja constancia, se escala fuera de la cadena del jefe y solo una excepción autorizada permite avanzar.",
+      "why": "El seguimiento verifica primero que la acción se hizo y luego que funciona; solo entonces se cierra el hallazgo.",
       "validated": true
     },
     {
       "id": "SEG4-08",
-      "text": "El jefe que aprobó el inicio de un cambio también firma su liberación, sin pruebas. Debes publicar con esa firma. Ordena tu respuesta.",
+      "text": "En la reunión de cierre, el jefe del área presiona para quitar un hallazgo. Ordena lo que haces como auditor.",
       "answer": "p1>p2>p3>p4",
       "steps": [
-        { "id": "p1", "label": "No publicar con esa firma" },
-        { "id": "p2", "label": "Registrar que faltan las pruebas y que una sola persona firmó ambas decisiones" },
-        { "id": "p3", "label": "Escalar al Responsable de Seguridad para que asigne otro autorizador" },
-        { "id": "p4", "label": "Publicar solo con pruebas hechas y la autorización de esa otra persona" }
+        { "id": "p1", "label": "Se escucha su argumento sin cambiar nada todavía" },
+        { "id": "p2", "label": "Se revisa de nuevo la evidencia del hallazgo" },
+        { "id": "p3", "label": "Se mantiene o corrige el hallazgo según lo que muestre la evidencia" },
+        { "id": "p4", "label": "Se deja constancia de la decisión y su motivo en el informe" }
       ],
       "difficulty": 3,
-      "why": "Hay dos fallas a la vez: la liberación sin pruebas (R-05) y la concentración de decisiones en una persona. Se detiene, se registra y se escala para que otro autorice.",
+      "why": "La presión no cambia un hallazgo: solo lo cambia la evidencia. Se escucha, se revisa la evidencia, se decide por ella y se deja constancia.",
       "validated": true
     }
   ]

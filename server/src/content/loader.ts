@@ -89,6 +89,33 @@ const ALLOWED_EXTRAS: Record<TaskDef['template'], readonly (typeof EXTRA_FIELDS)
 
 const hasDuplicates = (ids: readonly string[]): boolean => new Set(ids).size !== ids.length;
 
+/**
+ * Códigos y nomenclaturas que el jugador no debe tener que descifrar con poco tiempo: números de ticket,
+ * cuentas (dev-07), versiones (v3.2.0), huellas, códigos de activo o riesgo y números de control.
+ * Las opciones de `recognize` y `matrix` siguen siendo ids de control en los datos, pero el juego muestra su nombre.
+ */
+const TECH_CODES: { re: RegExp; name: string }[] = [
+  { re: /\b[A-Z]{1,5}-\d{1,4}\b/, name: 'código de ticket, activo o riesgo (CHG-101, ACT-06, R-02)' },
+  { re: /\b[a-z]{2,5}-\d{1,3}\b/, name: 'cuenta o equipo con número (dev-07, rev-01)' },
+  { re: /\bv\d+(\.\d+)+\b/i, name: 'número de versión (v3.2.0)' },
+  { re: /\bA\.\d{1,2}\.\d{1,2}\b/, name: 'número de control (A.8.28): usa su nombre' },
+  {
+    re: /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{6,}\b/,
+    name: 'huella o código hexadecimal',
+  },
+];
+
+/** Todo lo que el jugador lee en una evidencia (enunciado, filas, celdas, objetos, pasos y motivo). */
+function visibleTexts(ev: Evidence): string[] {
+  return [
+    ev.text,
+    ev.why,
+    ...(ev.rows ?? []).map((r) => r.label),
+    ...(ev.table ? [...ev.table.columns, ...ev.table.rows.flatMap((r) => r.cells)] : []),
+    ...(ev.spots ?? []).flatMap((sp) => [sp.name, sp.detail]),
+    ...(ev.steps ?? []).map((st) => st.label),
+  ];
+}
 /** Reglas de coherencia de las evidencias de una tarea, según su plantilla. */
 export function checkEvidences(task: TaskDef, where: string, errors: string[]): void {
   const bad = (ev: Evidence, msg: string) => errors.push(`${where}, evidencia ${ev.id}: ${msg}`);
@@ -111,6 +138,18 @@ export function checkEvidences(task: TaskDef, where: string, errors: string[]): 
       if (task.controlIds.length > 1 && !ev.controlId) {
         bad(ev, 'falta "controlId" (la tarea tiene varios controles)');
       }
+    }
+
+    // Un solo aviso por evidencia, con todos los códigos encontrados.
+    const found = new Set<string>();
+    for (const text of visibleTexts(ev)) {
+      for (const code of TECH_CODES) {
+        const m = code.re.exec(text);
+        if (m) found.add(`"${m[0]}" (${code.name})`);
+      }
+    }
+    if (found.size > 0) {
+      bad(ev, `usa descripciones claras en lugar de códigos: ${[...found].join('; ')}`);
     }
 
     switch (task.template) {

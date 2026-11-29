@@ -1,282 +1,148 @@
 {
   "id": "tec-05-laboratorio-pruebas",
   "department": "tecnologia",
-  "controlIds": [
-    "A.8.29",
-    "A.8.28",
-    "A.8.25",
-    "A.8.4"
-  ],
+  "controlIds": ["A.8.29", "A.8.28", "A.8.25", "A.8.4"],
   "template": "matrix",
   "title": "Laboratorio de pruebas",
   "order": 5,
-  "npcLine": "Ivana: «Tengo situaciones del laboratorio y del flujo. Júntalas con el control que las cubre.»",
+  "npcLine": "Ivana: «Estas son observaciones de la revisión del laboratorio y del flujo. Une cada una con el control que evalúa.»",
   "evidences": [
     {
       "id": "TEC5-01",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.8.29;b:A.8.4;c:A.8.28",
-      "options": [
-        "A.8.29",
-        "A.8.4",
-        "A.8.28"
-      ],
+      "options": ["A.8.29", "A.8.4", "A.8.28"],
       "rows": [
-        {
-          "id": "a",
-          "label": "El resultado de la prueba de autorización corresponde a la versión candidata y es anterior a su liberación."
-        },
-        {
-          "id": "b",
-          "label": "Un colaborador con escritura en la rama de liberación no figura en el perfil autorizado."
-        },
-        {
-          "id": "c",
-          "label": "Una consulta del inventario se arma pegando texto del usuario sin parámetros."
-        }
+        { "id": "a", "label": "Se probó la seguridad de la versión a publicar, antes de publicarla" },
+        { "id": "b", "label": "Alguien con escritura en el código publicado no figura en el perfil" },
+        { "id": "c", "label": "Una consulta del inventario se arma pegando el texto del usuario" }
       ],
       "controlId": "A.8.29",
       "difficulty": 1,
-      "why": "La prueba de seguridad de la versión candidata previa a liberar es A.8.29, los derechos sobre el repositorio son A.8.4 y la consulta insegura es una práctica de A.8.28.",
+      "why": "La prueba de seguridad previa a publicar pertenece a las pruebas de seguridad; los permisos sobre el código, al acceso al código fuente; la consulta insegura, a la codificación segura.",
       "validated": true
     },
     {
       "id": "TEC5-02",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.8.29;b:A.8.25;c:A.8.4",
-      "options": [
-        "A.8.29",
-        "A.8.25",
-        "A.8.4"
-      ],
+      "options": ["A.8.29", "A.8.25", "A.8.4"],
       "rows": [
-        {
-          "id": "a",
-          "label": "El informe de prueba de seguridad es de una versión anterior a la que se quiere liberar."
-        },
-        {
-          "id": "b",
-          "label": "El ticket pasó a desarrollo sin que nadie decidiera su impacto en seguridad."
-        },
-        {
-          "id": "c",
-          "label": "Las librerías internas las puede modificar cualquier colaborador del repositorio."
-        }
+        { "id": "a", "label": "El informe de pruebas es de otra versión, no de la que se publica" },
+        { "id": "b", "label": "El cambio pasó a desarrollo sin decidir su impacto en seguridad" },
+        { "id": "c", "label": "Cualquier colaborador puede modificar las librerías internas" }
       ],
       "controlId": "A.8.29",
       "difficulty": 1,
-      "why": "Una prueba de otra versión no sirve para aceptar la candidata (A.8.29). Una puerta sin decisión es A.8.25 y el acceso a librerías es A.8.4.",
+      "why": "Una prueba de otra versión no sirve para aceptar la que se publica (pruebas de seguridad). Pasar de etapa sin decisión es del ciclo de desarrollo seguro, y el acceso a librerías, del acceso al código fuente.",
       "validated": true
     },
     {
       "id": "TEC5-03",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.8.28;b:A.8.4;c:A.8.25",
-      "options": [
-        "A.8.28",
-        "A.8.4",
-        "A.8.25"
-      ],
+      "options": ["A.8.28", "A.8.4", "A.8.25"],
       "rows": [
-        {
-          "id": "a",
-          "label": "El revisor observó una falta de validación de entradas y el commit que la corrige quedó enlazado."
-        },
-        {
-          "id": "b",
-          "label": "La rama de liberación rechaza la escritura directa y solo admite cambios revisados."
-        },
-        {
-          "id": "c",
-          "label": "La etapa de revisión se dio por terminada sin que nadie registrara si aprobó o devolvió el cambio."
-        }
+        { "id": "a", "label": "El revisor señaló datos sin validar y la corrección quedó enlazada" },
+        { "id": "b", "label": "La rama de publicación del código no admite escritura directa" },
+        { "id": "c", "label": "La etapa de revisión terminó sin registrar si aprobó o devolvió" }
       ],
       "controlId": "A.8.28",
       "difficulty": 1,
-      "why": "La observación de código y su resolución son A.8.28, la protección de la rama es acceso al código (A.8.4) y la etapa sin decisión es una puerta fallida del flujo (A.8.25).",
+      "why": "Una observación de código con su corrección es codificación segura. Proteger la rama es acceso al código fuente, y una etapa sin decisión registrada es del ciclo de desarrollo seguro.",
       "validated": true
     },
     {
       "id": "TEC5-04",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.8.29;b:A.8.28;c:A.8.25;d:A.8.4",
-      "options": [
-        "A.8.29",
-        "A.8.28",
-        "A.8.25",
-        "A.8.4"
-      ],
+      "options": ["A.8.29", "A.8.28", "A.8.25", "A.8.4"],
       "rows": [
-        {
-          "id": "a",
-          "label": "La prueba de seguridad se ejecutó después de publicar la versión, no antes."
-        },
-        {
-          "id": "b",
-          "label": "La clave de la base de datos estaba escrita en el código y el revisor lo observó."
-        },
-        {
-          "id": "c",
-          "label": "Las etapas del flujo no tienen criterio de paso y cualquiera puede saltarse sin dejar decisión."
-        },
-        {
-          "id": "d",
-          "label": "Una persona que cambió de área conserva escritura sobre el código."
-        }
+        { "id": "a", "label": "La prueba de seguridad se hizo después de publicar la versión" },
+        { "id": "b", "label": "El revisor halló la clave de la base de datos escrita en el código" },
+        { "id": "c", "label": "Las etapas del flujo no tienen criterio de paso ni dejan decisión" },
+        { "id": "d", "label": "Una persona que cambió de área conserva escritura en el código" }
       ],
       "controlId": "A.8.29",
       "difficulty": 2,
-      "why": "La prueba debe ser previa a liberar (A.8.29). El secreto en código es A.8.28, la falta de criterios de paso es A.8.25 y el permiso sobrante sobre el código es A.8.4.",
+      "why": "La prueba debe ser previa a publicar (pruebas de seguridad). El secreto en el código es codificación segura, las etapas sin criterio son del ciclo de desarrollo seguro y el permiso sobrante es acceso al código fuente.",
       "validated": true
     },
     {
       "id": "TEC5-05",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.8.29;b:A.8.25;c:A.8.28",
-      "options": [
-        "A.8.29",
-        "A.8.25",
-        "A.8.28"
-      ],
+      "options": ["A.8.29", "A.8.25", "A.8.28"],
       "rows": [
-        {
-          "id": "a",
-          "label": "El aceptante registró su decisión tras comparar el resultado esperado con el obtenido de la prueba de seguridad."
-        },
-        {
-          "id": "b",
-          "label": "El flujo del proyecto no define quién decide el paso del ticket a desarrollo."
-        },
-        {
-          "id": "c",
-          "label": "El código valida la cantidad de un pedido solo en el navegador y el servidor acepta cualquier valor."
-        }
+        { "id": "a", "label": "El aceptante decidió tras comparar el resultado esperado y el obtenido" },
+        { "id": "b", "label": "El flujo no define quién decide el paso de la solicitud a desarrollo" },
+        { "id": "c", "label": "El código valida la cantidad del pedido solo en el navegador" }
       ],
       "controlId": "A.8.29",
       "difficulty": 2,
-      "why": "Comparar esperado y obtenido y decidir la aceptación es A.8.29. La falta de responsable de una puerta es A.8.25 y la validación solo en el navegador es A.8.28.",
+      "why": "Decidir la aceptación comparando lo esperado con lo obtenido es de las pruebas de seguridad. No definir quién decide una etapa es del ciclo de desarrollo seguro, y validar solo en el navegador es codificación segura.",
       "validated": true
     },
     {
       "id": "TEC5-06",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.8.29;b:A.8.4;c:A.8.28;d:A.8.25",
-      "options": [
-        "A.8.29",
-        "A.8.4",
-        "A.8.28",
-        "A.8.25"
-      ],
+      "options": ["A.8.29", "A.8.4", "A.8.28", "A.8.25"],
       "rows": [
-        {
-          "id": "a",
-          "label": "El caso de prueba de autorización indica versión candidata, fecha, resultado esperado y resultado obtenido."
-        },
-        {
-          "id": "b",
-          "label": "Cualquier desarrollador puede subir cambios directamente a la rama de liberación."
-        },
-        {
-          "id": "c",
-          "label": "El código muestra al usuario el detalle técnico completo de los errores."
-        },
-        {
-          "id": "d",
-          "label": "Cada puerta del flujo exige una decisión registrada antes de pasar a la etapa siguiente."
-        }
+        { "id": "a", "label": "El caso de prueba indica versión, fecha, resultado esperado y obtenido" },
+        { "id": "b", "label": "Cualquier desarrollador puede subir cambios a la rama de publicación" },
+        { "id": "c", "label": "La aplicación muestra al usuario el detalle técnico de los errores" },
+        { "id": "d", "label": "Cada etapa exige una decisión registrada para pasar a la siguiente" }
       ],
       "controlId": "A.8.29",
       "difficulty": 2,
-      "why": "El caso de prueba con versión y resultado es A.8.29. La escritura abierta en la rama es A.8.4, el manejo de errores del código es A.8.28 y las puertas con decisión son A.8.25.",
+      "why": "Un caso de prueba con versión y resultado es de las pruebas de seguridad. La escritura abierta es acceso al código fuente, el manejo de errores es codificación segura y las etapas con decisión son del ciclo de desarrollo seguro.",
       "validated": true
     },
     {
       "id": "TEC5-07",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.8.29;b:A.8.4;c:A.8.28;d:A.8.25",
-      "options": [
-        "A.8.29",
-        "A.8.4",
-        "A.8.28",
-        "A.8.25"
-      ],
+      "options": ["A.8.29", "A.8.4", "A.8.28", "A.8.25"],
       "rows": [
-        {
-          "id": "a",
-          "label": "La prueba de seguridad se hizo sobre la versión candidata, pero su resultado se registró después de liberarla."
-        },
-        {
-          "id": "b",
-          "label": "El administrador de TI exportó colaboradores y roles del repositorio y los comparó con el perfil autorizado."
-        },
-        {
-          "id": "c",
-          "label": "La observación sobre una consulta sin parámetros se cerró con el commit que la corrigió."
-        },
-        {
-          "id": "d",
-          "label": "El diseño del flujo exige que el ticket declare su impacto en seguridad antes de pasar a desarrollo."
-        }
+        { "id": "a", "label": "La prueba fue sobre la versión a publicar, pero se registró después" },
+        { "id": "b", "label": "Se comparó la lista de roles del repositorio con el perfil autorizado" },
+        { "id": "c", "label": "La observación de una consulta sin parámetros se cerró corregida" },
+        { "id": "d", "label": "El flujo exige declarar el impacto en seguridad antes de desarrollar" }
       ],
       "controlId": "A.8.29",
       "difficulty": 3,
-      "why": "Un resultado registrado tras liberar no sirve para aceptar (A.8.29). Comparar roles con el perfil es A.8.4, cerrar una observación de código es A.8.28 y definir la puerta del ticket es A.8.25.",
+      "why": "Un resultado registrado después de publicar no sirve para aceptar (pruebas de seguridad). Comparar roles con el perfil es acceso al código fuente, cerrar una observación de código es codificación segura y exigir el impacto antes de desarrollar es del ciclo de desarrollo seguro.",
       "validated": true
     },
     {
       "id": "TEC5-08",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.8.29;b:A.8.4;c:A.8.28",
-      "options": [
-        "A.8.29",
-        "A.8.4",
-        "A.8.28"
-      ],
+      "options": ["A.8.29", "A.8.4", "A.8.28"],
       "rows": [
-        {
-          "id": "a",
-          "label": "La prueba de autorización falló, se rechazó la versión candidata y la prueba se repitió sobre la versión corregida."
-        },
-        {
-          "id": "b",
-          "label": "Un desarrollador mantiene escritura sobre librerías compartidas que su perfil no prevé."
-        },
-        {
-          "id": "c",
-          "label": "El revisor verificó que las contraseñas de los usuarios se guardan de forma que no se leen en claro."
-        }
+        { "id": "a", "label": "La prueba falló, se rechazó la versión y se repitió ya corregida" },
+        { "id": "b", "label": "Un desarrollador modifica librerías compartidas que su perfil no prevé" },
+        { "id": "c", "label": "El revisor verificó que las contraseñas se guardan sin poder leerse" }
       ],
       "controlId": "A.8.29",
       "difficulty": 3,
-      "why": "Rechazar la candidata que falla y repetir la prueba es A.8.29. El permiso sobre librerías es A.8.4 y la revisión de cómo se guardan las contraseñas es A.8.28.",
+      "why": "Rechazar la versión que falla y repetir la prueba es de las pruebas de seguridad. El permiso sobre librerías es acceso al código fuente, y revisar cómo se guardan las contraseñas es codificación segura.",
       "validated": true
     },
     {
       "id": "TEC5-09",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.8.25;b:A.8.28;c:A.8.4",
-      "options": [
-        "A.8.25",
-        "A.8.28",
-        "A.8.4"
-      ],
+      "options": ["A.8.25", "A.8.28", "A.8.4"],
       "rows": [
-        {
-          "id": "a",
-          "label": "La corrección urgente siguió el flujo con sus puertas, y la excepción quedó autorizada y registrada en el ticket."
-        },
-        {
-          "id": "b",
-          "label": "El código del módulo de pedidos arma rutas de archivo con texto del usuario sin comprobarlo."
-        },
-        {
-          "id": "c",
-          "label": "El pipeline usa una cuenta técnica cuya escritura sobre la rama de liberación consta en el perfil autorizado."
-        }
+        { "id": "a", "label": "La corrección urgente siguió sus etapas y la excepción se autorizó" },
+        { "id": "b", "label": "El módulo de pedidos arma rutas de archivo con texto sin comprobarlo" },
+        { "id": "c", "label": "La cuenta técnica de publicación tiene escritura prevista en su perfil" }
       ],
       "controlId": "A.8.25",
       "difficulty": 3,
-      "why": "Una ruta urgente con puertas y excepción registrada es A.8.25. La entrada sin comprobar en el código es A.8.28 y la cuenta técnica con permiso documentado es A.8.4.",
+      "why": "Una ruta urgente con sus etapas y excepción registrada es del ciclo de desarrollo seguro. Usar texto sin comprobar es codificación segura, y una cuenta técnica con permiso documentado es acceso al código fuente.",
       "validated": true
     }
   ]

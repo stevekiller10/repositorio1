@@ -1,326 +1,147 @@
 {
   "id": "ope-05-expediente-completo",
   "department": "operaciones",
-  "controlIds": [
-    "A.8.32"
-  ],
-  "template": "sequence",
-  "title": "Expediente completo",
+  "controlIds": ["A.8.32", "A.8.9", "A.8.31", "A.8.15"],
+  "template": "matrix",
+  "title": "Hallazgos del expediente",
   "order": 5,
-  "npcLine": "Tomás: «Un cambio bien hecho deja un expediente de principio a fin. Ponlo en orden.»",
+  "npcLine": "Tomás: «Cada observación de la auditoría apunta a un control. Júntalas como lo haría un auditor.»",
   "evidences": [
     {
       "id": "OPE5-01",
-      "text": "Cambio normal en la aplicación de pedidos: ordena el recorrido.",
-      "answer": "p1>p2>p3>p4>p5>p6>p7",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "Se registra la solicitud en un ticket"
-        },
-        {
-          "id": "p2",
-          "label": "Se analiza el impacto en pedidos, inventario y permisos"
-        },
-        {
-          "id": "p3",
-          "label": "El responsable autoriza iniciar el cambio"
-        },
-        {
-          "id": "p4",
-          "label": "Otra persona revisa el código y aprueba la versión"
-        },
-        {
-          "id": "p5",
-          "label": "Se prueba la versión candidata en el ambiente de pruebas"
-        },
-        {
-          "id": "p6",
-          "label": "El publicador libera en producción la misma versión aprobada"
-        },
-        {
-          "id": "p7",
-          "label": "Se verifica el resultado y se cierra el ticket con los registros enlazados"
-        }
+      "text": "Auditoría de un cambio en la aplicación de pedidos. Une cada observación con el control que evalúa.",
+      "answer": "a:A.8.15;b:A.8.32;c:A.8.9",
+      "options": ["A.8.32", "A.8.9", "A.8.15"],
+      "rows": [
+        { "id": "a", "label": "El registro de publicaciones no dice quién publicó" },
+        { "id": "b", "label": "El cambio se publicó sin que el responsable lo autorizara" },
+        { "id": "c", "label": "La configuración liberada difiere de la aprobada" }
       ],
+      "controlId": "A.8.32",
       "difficulty": 1,
-      "why": "La solicitud y su impacto preceden a la autorización; la revisión y la prueba, a la liberación; el cierre enlaza todo.",
+      "why": "Publicar sin autorización incumple la gestión de cambios; una configuración distinta de la aprobada, la gestión de la configuración; y un registro sin autor, el registro de eventos.",
       "validated": true
     },
     {
       "id": "OPE5-02",
-      "text": "Ruta urgente de SERRANEXO: la excepción se autoriza antes de publicar y la documentación completa se cierra después.",
-      "answer": "p1>p2>p3>p4>p5>p6",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "Se abre un ticket urgente que describe la falla"
-        },
-        {
-          "id": "p2",
-          "label": "El responsable autoriza la excepción por escrito"
-        },
-        {
-          "id": "p3",
-          "label": "Otra persona revisa la corrección"
-        },
-        {
-          "id": "p4",
-          "label": "Se ejecuta la prueba mínima definida"
-        },
-        {
-          "id": "p5",
-          "label": "Se publica la versión indicada en la excepción"
-        },
-        {
-          "id": "p6",
-          "label": "Se completa la documentación pendiente y se cierra el ticket"
-        }
+      "text": "Auditoría de un cambio urgente en producción. Une cada observación con el control que evalúa.",
+      "answer": "a:A.8.31;b:A.8.15;c:A.8.32",
+      "options": ["A.8.31", "A.8.32", "A.8.15", "A.8.9"],
+      "rows": [
+        { "id": "a", "label": "La cuenta de Ana, desarrolladora, puede publicar en producción" },
+        { "id": "b", "label": "Cualquier desarrollador puede borrar entradas de la bitácora" },
+        { "id": "c", "label": "La excepción urgente no se autorizó por escrito antes de publicar" }
       ],
+      "controlId": "A.8.32",
       "difficulty": 2,
-      "why": "La excepción debe estar documentada y autorizada antes de publicar; solo lo que la ruta permite se completa después.",
+      "why": "Que una cuenta de desarrollo publique en producción incumple la separación de entornos; una bitácora borrable, el registro de eventos; y una excepción sin autorización previa, la gestión de cambios.",
       "validated": true
     },
     {
       "id": "OPE5-03",
-      "text": "La prueba de la versión candidata falla. Ordena el recorrido.",
-      "answer": "p1>p2>p3>p4>p5>p6>p7",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "Se registra la solicitud y se analiza su impacto"
-        },
-        {
-          "id": "p2",
-          "label": "El responsable autoriza iniciar el cambio"
-        },
-        {
-          "id": "p3",
-          "label": "Se revisa y aprueba el código"
-        },
-        {
-          "id": "p4",
-          "label": "La prueba de la versión candidata falla"
-        },
-        {
-          "id": "p5",
-          "label": "Se corrige, se genera una nueva versión y se vuelve a revisar"
-        },
-        {
-          "id": "p6",
-          "label": "Se repite la prueba con la nueva versión y pasa"
-        },
-        {
-          "id": "p7",
-          "label": "Se libera esa versión y se cierra el ticket"
-        }
+      "text": "Auditoría de la versión que salió a producción. Une cada observación con el control que evalúa.",
+      "answer": "a:A.8.31;b:A.8.15;c:A.8.32;d:A.8.9",
+      "options": ["A.8.32", "A.8.9", "A.8.31", "A.8.15"],
+      "rows": [
+        { "id": "a", "label": "El ambiente de pruebas usa datos reales de clientes" },
+        { "id": "b", "label": "Las entradas del registro no tienen fecha ni hora" },
+        { "id": "c", "label": "Se publicó una versión distinta de la probada y aprobada" },
+        { "id": "d", "label": "Los valores de configuración del servidor difieren de los aprobados" }
       ],
+      "controlId": "A.8.32",
       "difficulty": 3,
-      "why": "Tras un fallo se corrige y se revisa de nuevo; la prueba que cuenta es la de la versión nueva, y solo con ella aprobada se libera (R-05).",
+      "why": "Los datos reales en pruebas rompen la separación de entornos y un registro sin hora incumple el registro de eventos. Publicar una versión distinta de la aprobada es de gestión de cambios; valores de servidor distintos de los aprobados, de gestión de la configuración.",
       "validated": true
     },
     {
       "id": "OPE5-04",
-      "text": "Cambio de un texto de pantalla pedido por Atención al Cliente: ordena el recorrido.",
-      "answer": "p1>p2>p3>p4>p5",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "Atención al Cliente solicita el cambio en un ticket"
-        },
-        {
-          "id": "p2",
-          "label": "TI evalúa el impacto y el responsable autoriza"
-        },
-        {
-          "id": "p3",
-          "label": "Se revisa y se prueba la nueva versión"
-        },
-        {
-          "id": "p4",
-          "label": "Se publica la versión aprobada"
-        },
-        {
-          "id": "p5",
-          "label": "Se cierra el ticket"
-        }
+      "text": "Auditoría de los entornos de desarrollo, pruebas y producción. Une cada observación con el control que evalúa.",
+      "answer": "a:A.8.32;b:A.8.31;c:A.8.15",
+      "options": ["A.8.32", "A.8.31", "A.8.15"],
+      "rows": [
+        { "id": "a", "label": "La solicitud de cambio no tiene análisis de impacto" },
+        { "id": "b", "label": "Desarrollo y producción comparten la misma clave de acceso" },
+        { "id": "c", "label": "La bitácora de publicaciones se llena de memoria a fin de mes" }
       ],
+      "controlId": "A.8.31",
       "difficulty": 1,
-      "why": "Aun siendo un cambio pequeño sigue la cadena: solicitud, impacto y autorización, revisión y prueba, publicación y cierre.",
+      "why": "Un cambio sin análisis de impacto incumple la gestión de cambios; una clave compartida rompe la separación de entornos; y una bitácora hecha de memoria no cumple el registro de eventos.",
       "validated": true
     },
     {
       "id": "OPE5-05",
-      "text": "El análisis de impacto revela que el cambio toca la autorización de pedidos. Ordena el recorrido.",
-      "answer": "p1>p2>p3>p4>p5>p6>p7",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "Se registra la solicitud"
-        },
-        {
-          "id": "p2",
-          "label": "El análisis detecta que el cambio afecta permisos de pedidos"
-        },
-        {
-          "id": "p3",
-          "label": "Se añade al ticket un requisito de seguridad y quién aceptará el resultado"
-        },
-        {
-          "id": "p4",
-          "label": "El responsable autoriza iniciar el cambio"
-        },
-        {
-          "id": "p5",
-          "label": "Se revisa el código y se prueba el requisito en pruebas"
-        },
-        {
-          "id": "p6",
-          "label": "Se libera en producción y se verifica"
-        },
-        {
-          "id": "p7",
-          "label": "Se cierra el ticket"
-        }
+      "text": "Auditoría de la configuración de un servidor. Une cada observación con el control que evalúa.",
+      "answer": "a:A.8.31;b:A.8.9;c:A.8.32",
+      "options": ["A.8.9", "A.8.32", "A.8.31", "A.8.15"],
+      "rows": [
+        { "id": "a", "label": "El servidor de desarrollo se conecta a la base de datos real" },
+        { "id": "b", "label": "No existe una referencia aprobada de configuración para comparar" },
+        { "id": "c", "label": "El cambio salió a producción sin prueba previa" }
       ],
+      "controlId": "A.8.9",
       "difficulty": 2,
-      "why": "El impacto detectado se traduce en requisito y aceptante antes de autorizar; la prueba verifica ese requisito antes de liberar.",
+      "why": "Desarrollo conectado a datos reales rompe la separación de entornos; sin referencia aprobada no se puede comprobar la configuración; y publicar sin prueba incumple la gestión de cambios.",
       "validated": true
     },
     {
       "id": "OPE5-06",
-      "text": "Cambio de un parámetro de configuración, no de código: ordena el recorrido.",
-      "answer": "p1>p2>p3>p4>p5>p6",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "Se solicita el ajuste del parámetro en un ticket"
-        },
-        {
-          "id": "p2",
-          "label": "Se evalúa el impacto y el responsable autoriza"
-        },
-        {
-          "id": "p3",
-          "label": "Se aplica primero en el ambiente de pruebas"
-        },
-        {
-          "id": "p4",
-          "label": "Se comprueba el resultado y se acepta"
-        },
-        {
-          "id": "p5",
-          "label": "Se aplica en producción la misma configuración aceptada"
-        },
-        {
-          "id": "p6",
-          "label": "Se actualiza la referencia de configuración y se cierra el ticket"
-        }
+      "text": "Auditoría de la trazabilidad de un cambio. Une cada observación con el control que evalúa.",
+      "answer": "a:A.8.32;b:A.8.15;c:A.8.9;d:A.8.31",
+      "options": ["A.8.32", "A.8.15", "A.8.9", "A.8.31"],
+      "rows": [
+        { "id": "a", "label": "El cambio se cerró sin verificar el resultado en producción" },
+        { "id": "b", "label": "El registro de publicaciones se puede editar sin dejar rastro" },
+        { "id": "c", "label": "Tras el ajuste, la referencia de configuración no se actualizó" },
+        { "id": "d", "label": "Hay una copia de producción en el portátil de un desarrollador" }
       ],
+      "controlId": "A.8.15",
       "difficulty": 3,
-      "why": "Un parámetro también es un cambio: se prueba antes, se promueve lo mismo que se aceptó y la referencia queda actualizada (A.8.9).",
+      "why": "El cierre sin verificar es de gestión de cambios y un registro editable, de registro de eventos. Una referencia sin actualizar es de gestión de la configuración y una copia de producción en desarrollo, de separación de entornos.",
       "validated": true
     },
     {
       "id": "OPE5-07",
-      "text": "Ruta urgente con excepción autorizada y una prueba mínima fallida: ordena el recorrido.",
-      "answer": "p1>p2>p3>p4>p5>p6>p7",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "Se abre un ticket urgente que describe la falla"
-        },
-        {
-          "id": "p2",
-          "label": "El responsable autoriza la excepción por escrito"
-        },
-        {
-          "id": "p3",
-          "label": "Otra persona revisa la corrección"
-        },
-        {
-          "id": "p4",
-          "label": "La prueba mínima falla"
-        },
-        {
-          "id": "p5",
-          "label": "Se corrige, se vuelve a revisar y se prueba de nuevo con éxito"
-        },
-        {
-          "id": "p6",
-          "label": "Se publica la versión que superó la prueba"
-        },
-        {
-          "id": "p7",
-          "label": "Se documenta lo pendiente y se cierra el ticket"
-        }
+      "text": "Auditoría de un cambio urgente que se revirtió. Une cada observación con el control que evalúa.",
+      "answer": "a:A.8.15;b:A.8.9;c:A.8.32",
+      "options": ["A.8.32", "A.8.15", "A.8.9"],
+      "rows": [
+        { "id": "a", "label": "Tras la reversión no consta quién la ordenó ni cuándo" },
+        { "id": "b", "label": "Quedó abierto un acceso remoto que la configuración aprobada cierra" },
+        { "id": "c", "label": "La corrección urgente se publicó sin que otra persona la revisara" }
       ],
+      "controlId": "A.8.32",
       "difficulty": 3,
-      "why": "La excepción no elimina la revisión ni la prueba: ante el fallo se repiten con la corrección y solo entonces se publica.",
+      "why": "Que no conste quién ordenó la reversión es de registro de eventos; un acceso abierto contra lo aprobado, de gestión de la configuración; y publicar sin revisión, de gestión de cambios.",
       "validated": true
     },
     {
       "id": "OPE5-08",
-      "text": "Un cambio liberado causa un error y se revierte. Ordena el recorrido.",
-      "answer": "p1>p2>p3>p4>p5>p6",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "Se libera la versión aprobada en producción"
-        },
-        {
-          "id": "p2",
-          "label": "Se detecta un error que afecta los pedidos"
-        },
-        {
-          "id": "p3",
-          "label": "Se aplica el plan de reversión a la versión anterior"
-        },
-        {
-          "id": "p4",
-          "label": "Se registra la reversión en la bitácora y en el ticket"
-        },
-        {
-          "id": "p5",
-          "label": "Se analiza la causa y se abre un ticket de corrección"
-        },
-        {
-          "id": "p6",
-          "label": "Se cierra el ticket original citando la reversión y la corrección"
-        }
+      "text": "Auditoría de un cambio liberado esta semana. Une cada observación con el control que evalúa.",
+      "answer": "a:A.8.32;b:A.8.9;c:A.8.15",
+      "options": ["A.8.9", "A.8.32", "A.8.15", "A.8.31"],
+      "rows": [
+        { "id": "a", "label": "El cambio se publicó sin pasar por pruebas" },
+        { "id": "b", "label": "El tiempo de sesión liberado es mayor que el aprobado" },
+        { "id": "c", "label": "El registro no indica qué versión se publicó" }
       ],
+      "controlId": "A.8.32",
       "difficulty": 2,
-      "why": "La reversión se ejecuta y se registra de inmediato; el análisis y el ticket de corrección vienen después y permiten cerrar el expediente original.",
+      "why": "Publicar sin pruebas incumple la gestión de cambios; un valor liberado distinto del aprobado, la gestión de la configuración; y un registro sin la versión, el registro de eventos.",
       "validated": true
     },
     {
       "id": "OPE5-09",
-      "text": "Una solicitud de cambio que no se autoriza: ordena el recorrido.",
-      "answer": "p1>p2>p3>p4>p5",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "Se registra la solicitud en un ticket"
-        },
-        {
-          "id": "p2",
-          "label": "Se analiza el impacto del cambio"
-        },
-        {
-          "id": "p3",
-          "label": "El responsable no autoriza y anota el motivo"
-        },
-        {
-          "id": "p4",
-          "label": "Se informa al solicitante de la decisión"
-        },
-        {
-          "id": "p5",
-          "label": "Se cierra el ticket como rechazado"
-        }
+      "text": "Auditoría de la configuración de la base de datos. Une cada observación con el control que evalúa.",
+      "answer": "a:A.8.31;b:A.8.9;c:A.8.32",
+      "options": ["A.8.9", "A.8.31", "A.8.32"],
+      "rows": [
+        { "id": "a", "label": "Los servidores de desarrollo y producción comparten la misma red" },
+        { "id": "b", "label": "El cifrado de la conexión liberado difiere del aprobado" },
+        { "id": "c", "label": "La solicitud de cambio no lleva la firma del responsable" }
       ],
+      "controlId": "A.8.9",
       "difficulty": 1,
-      "why": "Un cambio rechazado también deja expediente: la decisión y su motivo quedan escritos, se comunica y luego se cierra.",
+      "why": "Compartir red entre desarrollo y producción rompe la separación de entornos; un cifrado distinto del aprobado es de gestión de la configuración; y una solicitud sin firma, de gestión de cambios.",
       "validated": true
     }
   ]

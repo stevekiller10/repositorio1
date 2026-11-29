@@ -4,7 +4,7 @@ import { es } from '../i18n/es';
 import { ConfirmBar } from './ConfirmBar';
 import type { TemplateProps } from './types';
 
-/** `matrix`: une cada situación (fila) con el control (columna) que le corresponde. */
+/** `matrix`: une cada situación (fila) con el control (columna) que le corresponde; se muestra el nombre del control, no su número. */
 export function MatrixTask({ evidence, position, controls, locked, onAnswer }: TemplateProps) {
   const rows = evidence.rows ?? [];
   const options = evidence.options ?? [];
@@ -38,7 +38,6 @@ export function MatrixTask({ evidence, position, controls, locked, onAnswer }: T
                     onClick={() => setAssigned((a) => ({ ...a, [row.id]: id }))}
                   >
                     {on && <CheckIcon size={2} />}
-                    <span className="opt-id">{id}</span>
                     <span className="opt-title">
                       {controls.find((c) => c.id === id)?.title ?? id}
                     </span>

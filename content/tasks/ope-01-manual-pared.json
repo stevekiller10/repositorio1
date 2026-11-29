@@ -1,89 +1,83 @@
 {
   "id": "ope-01-manual-pared",
   "department": "operaciones",
-  "controlIds": [
-    "A.5.37"
-  ],
+  "controlIds": ["A.5.37"],
   "template": "classify",
   "title": "Manual en la pared",
   "order": 1,
   "npcLine": "Tomás: «Cuando hay prisa, la gente abre el manual de la pared. Veamos si ese manual sirve.»",
-  "categories": [
-    "conformidad",
-    "no_conformidad",
-    "no_aplica"
-  ],
+  "categories": ["conformidad", "no_conformidad", "no_aplica"],
   "evidences": [
     {
       "id": "OPE1-01",
-      "text": "La instrucción de publicación de SERRANEXO lleva número de versión, fecha de aprobación y el rol de su propietario en la primera página.",
+      "text": "Al revisar la instrucción de publicación, se observó que su primera página indica la versión, la fecha de aprobación y el responsable.",
       "answer": "conformidad",
       "difficulty": 1,
-      "why": "Un procedimiento operativo debe poder identificarse como el vigente y tener quien responda por él; versión, fecha y propietario lo permiten.",
+      "why": "El criterio pide que cada procedimiento se identifique como el vigente y tenga quien responda por él; versión, fecha y responsable lo demuestran.",
       "validated": true
     },
     {
       "id": "OPE1-02",
-      "text": "El publicador necesita la instrucción de publicación, pero está en una carpeta a la que no tiene acceso y debe pedirla por correo a su autor.",
+      "text": "Al probar el acceso, se vio que Paula, publicadora, no puede abrir la instrucción de publicación: debe pedirla por correo a su autor.",
       "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Los procedimientos deben estar disponibles para quien los usa en el momento de aplicarlos; si hay que pedirlos, la instrucción no está a mano al publicar.",
+      "why": "El criterio exige que el procedimiento esté al alcance de quien lo usa cuando lo necesita; si hay que pedirlo, no lo está.",
       "validated": true
     },
     {
       "id": "OPE1-03",
-      "text": "Operaciones guarda tres copias del procedimiento de cambios con contenidos distintos y ninguna indica cuál está vigente.",
+      "text": "En el archivo de Operaciones hay tres copias del procedimiento de cambios con contenidos distintos y ninguna marcada como vigente.",
       "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Sin una versión identificada como vigente, cada persona puede seguir pasos diferentes y el flujo de publicación deja de ser uniforme (R-02).",
+      "why": "El criterio pide un procedimiento vigente y fácil de identificar; con tres copias distintas, cada persona puede seguir pasos diferentes.",
       "validated": true
     },
     {
       "id": "OPE1-04",
-      "text": "El procedimiento de cambios incluye una ruta urgente: quién autoriza la excepción, qué se registra y en qué plazo se completa el expediente.",
+      "text": "Se examinó el procedimiento de cambios: incluye una ruta urgente que dice quién autoriza, qué se registra y en qué plazo se completa el expediente.",
       "answer": "conformidad",
       "difficulty": 2,
-      "why": "Una instrucción útil prevé las situaciones excepcionales con pasos concretos, de modo que la persona que libera sepa cómo actuar sin improvisar.",
+      "why": "El criterio espera que el procedimiento prevea los casos excepcionales con pasos concretos, para que quien libera no tenga que improvisar.",
       "validated": true
     },
     {
       "id": "OPE1-05",
-      "text": "La regla de SERRANEXO exige revisar cada instrucción operativa una vez al año; la de publicación en producción se revisó por última vez hace tres años.",
+      "text": "La regla de la empresa exige revisar cada instrucción operativa una vez al año; la de publicación en producción se revisó hace tres años.",
       "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "Los procedimientos deben mantenerse actualizados; incumplir la frecuencia de revisión que la propia empresa fijó deja instrucciones posiblemente desfasadas.",
+      "why": "El criterio es la propia regla de la empresa: no se cumplió la frecuencia de revisión y la instrucción puede estar desfasada.",
       "validated": true
     },
     {
       "id": "OPE1-06",
-      "text": "La política general de seguridad la aprueba Gerencia y se comunica una vez al año a todo el personal de SERRANEXO.",
+      "text": "Se mostró la política general de seguridad: la aprueba Gerencia y se comunica una vez al año a todo el personal.",
       "answer": "no_aplica",
       "difficulty": 2,
-      "why": "Es un asunto de políticas de seguridad (A.5.1, Gerencia General), no de los procedimientos operativos que usa Operaciones para liberar cambios.",
+      "why": "Eso corresponde a las políticas de seguridad, no a los procedimientos operativos que usa Operaciones; este criterio no lo evalúa.",
       "validated": true
     },
     {
       "id": "OPE1-07",
-      "text": "Cuando cambió la persona responsable de la instrucción de publicación, el documento anotó al nuevo titular y la fecha del traspaso.",
+      "text": "En el historial de la instrucción de publicación consta que, al cambiar su responsable, se anotó al nuevo titular y la fecha del traspaso.",
       "answer": "conformidad",
       "difficulty": 2,
-      "why": "Mantener nombrado a quien responde por el procedimiento evita que quede huérfano y sin actualización.",
+      "why": "El criterio pide un responsable identificado; anotar el traspaso evita que el procedimiento quede sin dueño y sin actualizar.",
       "validated": true
     },
     {
       "id": "OPE1-08",
-      "text": "Para un cambio urgente, la instrucción vigente solo dice «consultar con Gerencia»: no indica a quién, cómo se registra ni qué se completa después.",
+      "text": "Para un cambio urgente, la instrucción vigente solo dice «consultar con Gerencia»: no indica a quién, qué se registra ni qué se completa después.",
       "answer": "no_conformidad",
       "difficulty": 3,
-      "why": "Aunque el documento exista y esté vigente, no orienta la excepción: la persona que libera no puede aplicar una ruta que no está descrita (R-02, R-04).",
+      "why": "Aunque el documento exista y esté vigente, no cumple el criterio: no describe la ruta urgente y quien libera no puede aplicarla.",
       "validated": true
     },
     {
       "id": "OPE1-09",
-      "text": "La portada del manual de publicación nombra a su propietario y a un suplente que lo actualiza cuando el titular está ausente.",
+      "text": "La portada del manual de publicación nombra a su propietario y a un suplente que lo actualiza cuando el titular no está.",
       "answer": "conformidad",
       "difficulty": 3,
-      "why": "Nombrar suplente asegura que el documento siga mantenido y que haya a quién consultar; cumple la idea de propietario y punto de consulta.",
+      "why": "El criterio pide un propietario y alguien a quien consultar; con suplente, el manual sigue mantenido aunque el titular falte.",
       "validated": true
     }
   ]

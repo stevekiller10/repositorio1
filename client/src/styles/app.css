@@ -1166,8 +1166,8 @@ ul {
 }
 .option-btn {
   display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto auto;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto;
   column-gap: 14px;
   align-items: center;
   text-align: left;
@@ -1181,14 +1181,8 @@ ul {
 .option-btn:hover:not(:disabled) {
   border-color: var(--color-time);
 }
-.option-id {
-  font-family: var(--font-title);
-  font-size: 14px;
-  color: var(--color-tecnologia);
-  grid-row: 1 / span 2;
-}
 .option-title {
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.2;
 }
 .option-btn .answer-key {
@@ -1820,11 +1814,6 @@ ul {
   background: var(--color-time);
   color: var(--color-shadow);
   border-color: var(--color-shadow);
-}
-.matrix-opt .opt-id {
-  font-family: var(--font-title);
-  font-size: 10px;
-  flex: none;
 }
 .matrix-opt .opt-title {
   font-size: 16px;

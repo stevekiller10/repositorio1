@@ -41,7 +41,7 @@ describe('pausa', () => {
     const ids = joinAndStart(room);
     room.enterDepartment(ids[0]!, 'seguridad');
 
-    advance(360_000);
+    advance(180_000);
     room.tick();
     expect(room.publicState().incident).not.toBeNull();
     const req = room.taskRequest(ids[0]!, 'seg-01-gafetes-autoridad');

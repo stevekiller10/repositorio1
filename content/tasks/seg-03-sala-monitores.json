@@ -5,121 +5,121 @@
   "template": "hotspots",
   "title": "Sala de monitores",
   "order": 3,
-  "npcLine": "Camila: «Mira la sala de monitoreo. Marca lo que un auditor no dejaría pasar: eventos sin vigilar o alertas sin decisión.»",
+  "npcLine": "Camila: «Esta es la sala de monitoreo. Marca lo que no aceptarías como evidencia de vigilancia: eventos sin vigilar o alertas sin decisión.»",
   "evidences": [
     {
       "id": "SEG3-01",
-      "text": "Turno de la mañana vigilando producción (ACT-06). Marca lo que un auditor no dejaría pasar.",
+      "text": "Revisas la vigilancia de producción del turno de la mañana. Marca lo que no aceptarías como evidencia de que se vigila.",
       "answer": "s2",
       "spots": [
-        { "id": "s1", "kind": "screen", "name": "Panel de eventos", "detail": "Muestra las publicaciones de las últimas 24 h, actualizado hace 2 minutos" },
+        { "id": "s1", "kind": "screen", "name": "Panel de eventos", "detail": "Publicaciones de las últimas 24 horas; actualizado hace 2 minutos" },
         { "id": "s2", "kind": "screen", "name": "Panel de alertas", "detail": "Apagado desde el viernes; nadie avisó a Seguridad" },
-        { "id": "s3", "kind": "paper", "name": "Pauta de revisión", "detail": "Indica quién revisa, cada cuánto y dónde se anota la decisión" },
-        { "id": "s4", "kind": "laptop", "name": "Portátil de guardia", "detail": "Registro de revisión del día completo y firmado por la persona de turno" }
+        { "id": "s3", "kind": "paper", "name": "Pauta de revisión", "detail": "Dice quién revisa, cada cuánto y dónde anota su decisión" },
+        { "id": "s4", "kind": "laptop", "name": "Portátil de guardia", "detail": "Registro del día completo y firmado por quien estuvo de turno" }
       ],
       "difficulty": 1,
-      "why": "Con el panel de alertas apagado nadie detecta publicaciones fuera del flujo ni cambios de privilegios (R-02, R-03). Lo demás evidencia monitoreo en marcha.",
+      "why": "Criterio: la actividad anómala debe detectarse. Con el panel de alertas apagado nadie detecta publicaciones fuera del flujo ni cambios de permisos; lo demás muestra vigilancia en marcha.",
       "validated": true
     },
     {
       "id": "SEG3-02",
-      "text": "Alertas de privilegios del repositorio (ACT-01) revisadas el lunes. Marca lo que un auditor no dejaría pasar.",
+      "text": "Revisas las alertas de cambios de permisos del repositorio del código, atendidas el lunes. Marca lo que no aceptarías como evidencia.",
       "answer": "s1",
       "spots": [
-        { "id": "s1", "kind": "screen", "name": "Alerta A-31", "detail": "dev-04 pasó a administrador del repositorio; no hay decisión de seguimiento anotada" },
-        { "id": "s2", "kind": "screen", "name": "Alerta A-32", "detail": "Cambio de permiso de rev-02, anotado como esperado con enlace al ticket de acceso" },
-        { "id": "s3", "kind": "paper", "name": "Bitácora de revisión", "detail": "Fechada cada día, con la decisión de seguimiento de cada alerta ya cerrada" },
+        { "id": "s1", "kind": "screen", "name": "Primera alerta", "detail": "Ana, desarrolladora, pasó a administradora; sin decisión anotada" },
+        { "id": "s2", "kind": "screen", "name": "Segunda alerta", "detail": "Cambio de Luis, revisor, anotado como esperado y con su solicitud" },
+        { "id": "s3", "kind": "paper", "name": "Bitácora de revisión", "detail": "Fechada cada día; cada alerta cerrada tiene su decisión de seguimiento" },
         { "id": "s4", "kind": "cabinet", "name": "Archivador de bitácoras", "detail": "Guarda las bitácoras del trimestre, ordenadas por fecha" }
       ],
       "difficulty": 1,
-      "why": "Una alerta de cambio de privilegios sin decisión de seguimiento deja un riesgo abierto (R-01, R-03). La A-32 sí tiene su justificación y su ticket.",
+      "why": "Criterio: cada alerta debe terminar con una decisión de seguimiento. El cambio de permisos de Ana sin decisión deja un riesgo abierto; el de Luis sí está justificado.",
       "validated": true
     },
     {
       "id": "SEG3-03",
-      "text": "Publicaciones de la semana en la línea de despliegues. Marca lo que un auditor no dejaría pasar.",
+      "text": "Revisas las publicaciones de la semana en la línea de despliegues. Marca lo que no aceptarías como evidencia.",
       "answer": "s2,s3",
       "spots": [
-        { "id": "s1", "kind": "screen", "name": "Línea de despliegues", "detail": "Tres despliegues, cada uno con ticket aprobado y versión coincidente" },
-        { "id": "s2", "kind": "screen", "name": "Despliegue D-208", "detail": "Hecho un sábado por ops-01, sin ticket ni aprobación; nadie lo ha revisado" },
-        { "id": "s3", "kind": "note", "name": "Nota del turno", "detail": "Dice «D-208 raro» desde el sábado, sin responsable ni acción" },
-        { "id": "s4", "kind": "paper", "name": "Calendario de ventanas", "detail": "Ventanas de publicación autorizadas de la semana, firmado por Operaciones" }
+        { "id": "s1", "kind": "screen", "name": "Línea de despliegues", "detail": "Tres publicaciones, cada una con cambio aprobado y versión probada" },
+        { "id": "s2", "kind": "screen", "name": "Publicación del sábado", "detail": "La hizo Sergio, operador, sin cambio aprobado; nadie la ha revisado" },
+        { "id": "s3", "kind": "note", "name": "Nota del turno", "detail": "Dice «publicación rara» desde el sábado, sin responsable ni acción" },
+        { "id": "s4", "kind": "paper", "name": "Calendario de ventanas", "detail": "Ventanas de publicación autorizadas, firmadas por Operaciones" }
       ],
       "difficulty": 1,
-      "why": "D-208 es una publicación fuera del flujo (R-02) y la nota la detectó, pero sin decisión de seguimiento no se actuó sobre ella.",
+      "why": "Criterio: lo que ocurre fuera del flujo debe detectarse y recibir una decisión. La publicación sin aprobación es el problema, y la nota la detectó pero nadie actuó.",
       "validated": true
     },
     {
       "id": "SEG3-04",
-      "text": "Cobertura de eventos de la sala de monitoreo. Marca lo que un auditor no dejaría pasar.",
+      "text": "Revisas si la vigilancia cubre todos los sistemas del proyecto. Marca lo que no aceptarías como evidencia.",
       "answer": "s2",
       "spots": [
         { "id": "s1", "kind": "server", "name": "Servidor de registros", "detail": "Recibe eventos del repositorio y de producción; sin huecos esta semana" },
-        { "id": "s2", "kind": "server", "name": "Recolector del CI/CD", "detail": "Dejó de enviar eventos hace 9 días y nadie lo notó" },
+        { "id": "s2", "kind": "server", "name": "Recolector del despliegue automático", "detail": "Dejó de enviar eventos hace 9 días y nadie lo notó" },
         { "id": "s3", "kind": "screen", "name": "Panel de revisión", "detail": "Revisión semanal hecha y registrada por Seguridad" },
-        { "id": "s4", "kind": "paper", "name": "Contacto de escalamiento", "detail": "Nombre y suplente de quien decide ante una alerta, vigente este mes" },
+        { "id": "s4", "kind": "paper", "name": "Contacto de escalamiento", "detail": "Nombre y suplente de quien decide ante una alerta, vigentes este mes" },
         { "id": "s5", "kind": "laptop", "name": "Portátil de guardia", "detail": "La persona de turno firmó el inicio de su guardia" }
       ],
       "difficulty": 2,
-      "why": "Un recolector caído deja a ciegas la vigilancia de publicaciones sin que nadie lo sepa; el resto muestra cobertura y revisión.",
+      "why": "Criterio: la vigilancia debe cubrir los sistemas que importan. Un recolector caído deja a ciegas las publicaciones sin que nadie lo sepa; el resto muestra cobertura y revisión.",
       "validated": true
     },
     {
       "id": "SEG3-05",
-      "text": "Revisión mensual de privilegios y publicaciones. Marca lo que un auditor no dejaría pasar.",
+      "text": "Revisas la revisión mensual de permisos y publicaciones. Marca lo que no aceptarías como evidencia.",
       "answer": "s2,s4",
       "spots": [
-        { "id": "s1", "kind": "screen", "name": "Reporte de privilegios", "detail": "Cuatro cambios del mes; los cuatro con decisión y fecha de seguimiento" },
-        { "id": "s2", "kind": "paper", "name": "Acta de revisión", "detail": "Firmada hace seis semanas; la pauta exige revisión cada mes" },
+        { "id": "s1", "kind": "screen", "name": "Reporte de permisos", "detail": "Cuatro cambios del mes; los cuatro con decisión y fecha de seguimiento" },
+        { "id": "s2", "kind": "paper", "name": "Acta de revisión", "detail": "Firmada hace seis semanas; la pauta exige revisar cada mes" },
         { "id": "s3", "kind": "laptop", "name": "Consola de monitoreo", "detail": "Alertas de publicación fuera de ventana activadas" },
-        { "id": "s4", "kind": "note", "name": "Nota de la consola", "detail": "Dice «silenciar alertas de rama de liberación», sin autor ni fecha" },
+        { "id": "s4", "kind": "note", "name": "Nota de la consola", "detail": "Dice «silenciar alertas de la rama de liberación», sin autor ni fecha" },
         { "id": "s5", "kind": "cabinet", "name": "Archivador", "detail": "Actas anteriores completas y ordenadas por fecha" }
       ],
       "difficulty": 2,
-      "why": "La revisión pasó la frecuencia que fija la pauta, y silenciar alertas sin autor ni autorización quita vigilancia sobre la rama de liberación (R-02).",
+      "why": "Criterio: la revisión respeta la frecuencia de la pauta y las alertas no se silencian sin autorización. Aquí la revisión se pasó de plazo y alguien silenció alertas sin autor ni permiso.",
       "validated": true
     },
     {
       "id": "SEG3-06",
-      "text": "Excepciones del mes en la sala de monitores. Marca solo lo que un auditor no dejaría pasar.",
+      "text": "Revisas las excepciones del mes en la sala de monitores. Marca solo lo que no aceptarías como evidencia.",
       "answer": "s3",
       "spots": [
-        { "id": "s1", "kind": "screen", "name": "Alerta de urgencia", "detail": "Despliegue del martes fuera de ventana; ticket urgente aprobado por ger-01 antes de publicar y revisión posterior anotada" },
-        { "id": "s2", "kind": "screen", "name": "Alerta de privilegio", "detail": "ops-03 con lectura temporal en producción, aprobada por adm-01 y con vencimiento en 48 h" },
-        { "id": "s3", "kind": "paper", "name": "Registro de seguimiento", "detail": "Una alerta de escritura en el repositorio sigue «abierta» desde hace 20 días, sin responsable" },
+        { "id": "s1", "kind": "screen", "name": "Alerta de urgencia", "detail": "Urgencia fuera de ventana: aprobada antes y revisada después" },
+        { "id": "s2", "kind": "screen", "name": "Alerta de permiso", "detail": "Lectura temporal para Sergio, aprobada; vence en 48 horas" },
+        { "id": "s3", "kind": "paper", "name": "Registro de seguimiento", "detail": "Una alerta de escritura sigue «abierta» hace 20 días, sin responsable" },
         { "id": "s4", "kind": "laptop", "name": "Portátil de revisión", "detail": "Revisión semanal en curso; Seguridad anota una decisión por alerta" }
       ],
       "difficulty": 2,
-      "why": "Una excepción autorizada y documentada (s1, s2) es una alerta bien gestionada. Lo que falla es la alerta sin responsable ni decisión.",
+      "why": "Criterio: cada alerta tiene decisión y responsable. Las excepciones autorizadas y documentadas están bien gestionadas; la alerta abierta 20 días sin responsable no.",
       "validated": true
     },
     {
       "id": "SEG3-07",
-      "text": "Reglas y pautas de monitoreo del proyecto. Marca lo que un auditor no dejaría pasar.",
+      "text": "Revisas las reglas y pautas de monitoreo del proyecto. Marca lo que no aceptarías como evidencia.",
       "answer": "s2,s3",
       "spots": [
-        { "id": "s1", "kind": "screen", "name": "Regla R-12", "detail": "Alerta si alguien publica en producción sin ticket aprobado; probada el mes pasado" },
-        { "id": "s2", "kind": "screen", "name": "Regla R-13", "detail": "Alerta de cambios de privilegios solo en pruebas; no cubre repositorio ni producción" },
-        { "id": "s3", "kind": "paper", "name": "Pauta manual", "detail": "Se revisa «si alguien tiene tiempo»; no fija frecuencia ni responsable" },
-        { "id": "s4", "kind": "server", "name": "Registros del repositorio", "detail": "Conservan eventos de acceso y cambios de rol durante 12 meses" },
+        { "id": "s1", "kind": "screen", "name": "Regla de publicación", "detail": "Alerta si se publica sin cambio aprobado; probada el mes pasado" },
+        { "id": "s2", "kind": "screen", "name": "Regla de permisos", "detail": "Vigila permisos solo en pruebas; no cubre repositorio ni producción" },
+        { "id": "s3", "kind": "paper", "name": "Pauta manual", "detail": "Se revisa «si alguien tiene tiempo»; sin frecuencia ni responsable" },
+        { "id": "s4", "kind": "server", "name": "Registros del repositorio", "detail": "Guardan accesos y cambios de rol durante 12 meses" },
         { "id": "s5", "kind": "note", "name": "Aviso de contacto", "detail": "Seguridad y su suplente reciben las alertas por el canal acordado" }
       ],
       "difficulty": 3,
-      "why": "R-13 deja sin vigilancia donde está el riesgo (ACT-01 y ACT-06), y una pauta sin frecuencia ni responsable no asegura que alguien revise ni decida.",
+      "why": "Criterio: la vigilancia debe cubrir donde está el riesgo y tener frecuencia y responsable. La regla de permisos deja fuera repositorio y producción, y la pauta manual no asegura que alguien revise.",
       "validated": true
     },
     {
       "id": "SEG3-08",
-      "text": "Monitoreo de producción tras un día movido. Marca solo lo que un auditor no dejaría pasar.",
+      "text": "Revisas el monitoreo de producción tras un día movido. Marca solo lo que no aceptarías como evidencia.",
       "answer": "s2",
       "spots": [
-        { "id": "s1", "kind": "screen", "name": "Panel de producción", "detail": "En mantenimiento autorizado de 2 h, con ticket y aviso previo a Seguridad; se reactiva al terminar" },
-        { "id": "s2", "kind": "screen", "name": "Alerta A-47", "detail": "Cambio de dev-06 a publicador; cerrada como «sin acción»: nadie anotó quién decidió ni por qué" },
+        { "id": "s1", "kind": "screen", "name": "Panel de producción", "detail": "Mantenimiento autorizado de 2 horas, con aviso previo a Seguridad" },
+        { "id": "s2", "kind": "screen", "name": "Alerta de cambio de rol", "detail": "Iván, desarrollador, pasó a publicador; cerrada sin responsable" },
         { "id": "s3", "kind": "paper", "name": "Registro de revisión", "detail": "Cada revisión semanal lleva fecha, responsable y decisión" },
-        { "id": "s4", "kind": "server", "name": "Servidor de eventos", "detail": "Reloj sincronizado; los eventos del repositorio llegan con zona horaria" }
+        { "id": "s4", "kind": "server", "name": "Servidor de eventos", "detail": "Reloj sincronizado; eventos del repositorio con zona horaria" }
       ],
       "difficulty": 3,
-      "why": "Un monitoreo pausado con autorización y aviso es válido (s1). Cerrar una alerta de privilegios sin responsable ni motivo no documenta la decisión de seguimiento (R-03).",
+      "why": "Criterio: toda alerta se cierra con una decisión documentada. Pausar el monitoreo con autorización y aviso es válido; cerrar una alerta de permisos sin responsable ni motivo no.",
       "validated": true
     }
   ]

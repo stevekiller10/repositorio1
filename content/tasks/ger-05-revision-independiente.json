@@ -5,145 +5,145 @@
   "template": "matrix",
   "title": "Revisión independiente",
   "order": 5,
-  "npcLine": "Marta: «Cada tanto alguien de fuera mira cómo lo hacemos. Une cada situación con su control.»",
+  "npcLine": "Marta: «Cada tanto alguien de fuera mira cómo lo hacemos. Une cada observación con el control que evalúa.»",
   "evidences": [
     {
       "id": "GER5-01",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.5.35;b:A.5.31;c:A.5.4",
       "options": ["A.5.35", "A.5.31", "A.5.4"],
       "rows": [
-        { "id": "a", "label": "Una auditora externa, sin relación con el equipo, revisó el enfoque de seguridad y entregó su informe a la Gerencia." },
-        { "id": "b", "label": "El contrato del cliente exige conservar 5 años los registros de aprobación; se anotó con un responsable en el registro de requisitos." },
-        { "id": "c", "label": "La Gerencia comunicó por escrito a cada rol lo que espera de él en seguridad y le exigió aplicarlo." }
+        { "id": "a", "label": "Una auditora externa revisó la seguridad e informó a la Gerencia" },
+        { "id": "b", "label": "Se anotó la exigencia del cliente de guardar 5 años, con responsable" },
+        { "id": "c", "label": "La Gerencia comunicó por escrito a cada rol lo que espera de él" }
       ],
       "controlId": "A.5.35",
       "difficulty": 1,
-      "why": "A.5.35 es la revisión hecha por alguien independiente; A.5.31 registra el requisito del cliente con responsable; A.5.4 es la dirección exigiendo y comunicando.",
+      "why": "Quien revisa desde fuera hace la revisión independiente; lo que exige el cliente, registrado con responsable, es un requisito contractual. Comunicar lo que se espera de cada rol es responsabilidad de la dirección.",
       "validated": true
     },
     {
       "id": "GER5-02",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.5.36;b:A.5.35;c:A.5.4",
       "options": ["A.5.35", "A.5.36", "A.5.4"],
       "rows": [
-        { "id": "a", "label": "El líder de Operaciones comprueba cada mes, con una lista, que su equipo sigue la ruta de excepción urgente." },
-        { "id": "b", "label": "Una persona ajena al proyecto revisa cada año el enfoque de seguridad, según el plan de la Gerencia." },
-        { "id": "c", "label": "La Gerencia exige al personal nuevo firmar el compromiso de seguridad en su primera semana." }
+        { "id": "a", "label": "El líder de Operaciones revisa cada mes, con lista, a su propio equipo" },
+        { "id": "b", "label": "Alguien ajeno al proyecto revisa cada año la seguridad, según el plan" },
+        { "id": "c", "label": "La Gerencia exige al personal nuevo firmar su compromiso de seguridad" }
       ],
       "controlId": "A.5.35",
       "difficulty": 1,
-      "why": "Quien comprueba su propia área aplica A.5.36; quien revisa de forma independiente y planificada aplica A.5.35; exigir el compromiso es A.5.4.",
+      "why": "Revisar al propio equipo es comprobar el cumplimiento de las políticas; revisar desde fuera y con plan es revisión independiente. Exigir el compromiso es responsabilidad de la dirección.",
       "validated": true
     },
     {
       "id": "GER5-03",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.5.31;b:A.5.35;c:A.5.36;d:A.5.4",
       "options": ["A.5.35", "A.5.31", "A.5.4", "A.5.36"],
       "rows": [
-        { "id": "a", "label": "Cuando el cliente cambió su contrato, la Gerencia actualizó el requisito de conservación y asignó quién lo cumple." },
-        { "id": "b", "label": "Tras cambiar de proveedor de alojamiento, un revisor independiente evaluó de nuevo la seguridad del servicio." },
-        { "id": "c", "label": "La responsable de Seguridad comprobó con su lista que su área registra cada acceso al repositorio; anotó un desvío y lo corrigió." },
-        { "id": "d", "label": "La Gerencia exigió a todo el personal aplicar la política y lo dejó dicho en el compromiso que firma cada persona." }
+        { "id": "a", "label": "Se actualizó el requisito del cliente tras cambiar su contrato" },
+        { "id": "b", "label": "Tras cambiar de proveedor, un revisor ajeno evaluó la seguridad" },
+        { "id": "c", "label": "La responsable de Seguridad revisó su área y corrigió un desvío" },
+        { "id": "d", "label": "La Gerencia exigió por escrito a todos aplicar la política" }
       ],
       "controlId": "A.5.31",
       "difficulty": 2,
-      "why": "Actualizar el requisito contractual es A.5.31; revisar de forma independiente ante un cambio significativo es A.5.35; la comprobación del área es A.5.36; exigir a todos es A.5.4.",
+      "why": "Actualizar lo que dice el contrato es gestionar requisitos contractuales; revisar ante un cambio significativo con alguien ajeno es revisión independiente. La revisión del propio área comprueba el cumplimiento, y exigir a todos es responsabilidad de la dirección.",
       "validated": true
     },
     {
       "id": "GER5-04",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.5.35;b:A.5.36;c:A.5.31",
       "options": ["A.5.35", "A.5.36", "A.5.31"],
       "rows": [
-        { "id": "a", "label": "La auditoría interna, formada por personal de otra área, revisó el enfoque de seguridad y la Gerencia aprobó un plan de acciones con responsables." },
-        { "id": "b", "label": "El jefe de Operaciones repasa cada trimestre si su área aplica el procedimiento de liberación y registra los incumplimientos." },
-        { "id": "c", "label": "El registro de requisitos incluye la exigencia del cliente de autorizar cada liberación con dos firmas, y quién la vigila." }
+        { "id": "a", "label": "Personal de otra área auditó la seguridad; la Gerencia aprobó acciones" },
+        { "id": "b", "label": "Cada trimestre el jefe de Operaciones revisa su propia área" },
+        { "id": "c", "label": "Se anotó la exigencia del cliente de dos firmas, con responsable" }
       ],
       "controlId": "A.5.35",
       "difficulty": 2,
-      "why": "La revisión por personal ajeno al área con acciones de la dirección es A.5.35; el repaso del propio jefe es A.5.36; la exigencia del cliente registrada es A.5.31.",
+      "why": "Personal ajeno al área revisando, con acciones de la dirección, es revisión independiente; el jefe revisando su área es comprobar el cumplimiento. La exigencia del cliente anotada con responsable es un requisito contractual.",
       "validated": true
     },
     {
       "id": "GER5-05",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.5.4;b:A.5.31;c:A.5.36",
       "options": ["A.5.31", "A.5.4", "A.5.36"],
       "rows": [
-        { "id": "a", "label": "La Gerencia asignó horas del plan anual a las medidas de seguridad que aprobó, para que el personal pueda aplicarlas." },
-        { "id": "b", "label": "Un abogado externo informó de una nueva obligación legal sobre los datos del cliente y quedó en el registro con un responsable." },
-        { "id": "c", "label": "El responsable de Tecnología revisó este mes si su equipo cumple la directriz de acceso al código y cerró los hallazgos." }
+        { "id": "a", "label": "La Gerencia asignó horas del plan anual a las medidas de seguridad" },
+        { "id": "b", "label": "Una obligación legal nueva sobre datos se registró con su responsable" },
+        { "id": "c", "label": "El líder de Tecnología revisó este mes a su equipo y cerró hallazgos" }
       ],
       "controlId": "A.5.4",
       "difficulty": 2,
-      "why": "Dar recursos para aplicar la seguridad es parte de las responsabilidades de la dirección (A.5.4); registrar la obligación es A.5.31; la revisión del área es A.5.36.",
+      "why": "Dar tiempo y recursos para aplicar la seguridad es responsabilidad de la dirección; registrar una obligación legal es gestionar requisitos legales. La revisión del equipo por su líder es comprobar el cumplimiento.",
       "validated": true
     },
     {
       "id": "GER5-06",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.5.35;b:A.5.31;c:A.5.4;d:A.5.36",
       "options": ["A.5.35", "A.5.31", "A.5.4", "A.5.36"],
       "rows": [
-        { "id": "a", "label": "Una persona sin vínculo con el área de publicación evaluó si la ruta de liberación sigue la política y dio sus conclusiones a la Gerencia." },
-        { "id": "b", "label": "El cliente pide por contrato conservar el historial de despliegues; la Gerencia lo registró y nombró un responsable." },
-        { "id": "c", "label": "La Gerencia explicó a los publicadores qué espera de ellos en seguridad y les exigió aplicarlo en cada liberación." },
-        { "id": "d", "label": "Cada trimestre, el responsable de cada área firma una lista que confirma que su equipo sigue las reglas de seguridad." }
+        { "id": "a", "label": "Alguien ajeno a Publicación evaluó su ruta de liberación e informó" },
+        { "id": "b", "label": "Se anotó, con responsable, la exigencia del cliente sobre el historial" },
+        { "id": "c", "label": "La Gerencia explicó a los publicadores qué espera de ellos" },
+        { "id": "d", "label": "Cada trimestre cada responsable firma que su equipo sigue las reglas" }
       ],
       "controlId": "A.5.35",
       "difficulty": 2,
-      "why": "La revisión de alguien ajeno al área con conclusiones para la dirección es A.5.35; el requisito contractual es A.5.31; comunicar y exigir es A.5.4; la lista firmada por el responsable del área es A.5.36.",
+      "why": "Quien no pertenece al área y concluye ante la dirección hace la revisión independiente; la exigencia del cliente registrada es un requisito contractual. Comunicar lo que se espera es responsabilidad de la dirección, y la firma de cada responsable comprueba el cumplimiento.",
       "validated": true
     },
     {
       "id": "GER5-07",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.5.36;b:A.5.35;c:A.5.31;d:A.5.4",
       "options": ["A.5.35", "A.5.31", "A.5.4", "A.5.36"],
       "rows": [
-        { "id": "a", "label": "Cada trimestre, el jefe de Operaciones revisa su propia área contra el procedimiento y anota los desvíos; es la comprobación habitual de su equipo." },
-        { "id": "b", "label": "Cada año una consultora distinta del equipo evalúa si el enfoque de seguridad sigue siendo adecuado, y la Gerencia atiende sus recomendaciones." },
-        { "id": "c", "label": "Una exigencia del cliente sobre quién autoriza las liberaciones se registró y se tradujo en una regla interna." },
-        { "id": "d", "label": "La Gerencia fijó qué espera de los operadores ante un cambio urgente y exigió que lo cumplan." }
+        { "id": "a", "label": "Cada trimestre el jefe de Operaciones revisa su propia área con lista" },
+        { "id": "b", "label": "Cada año una consultora externa evalúa la seguridad; la Gerencia actúa" },
+        { "id": "c", "label": "Se registró la exigencia del cliente sobre quién autoriza liberaciones" },
+        { "id": "d", "label": "La Gerencia fijó qué espera de los operadores ante un cambio urgente" }
       ],
       "controlId": "A.5.35",
       "difficulty": 3,
-      "why": "La diferencia clave es quién revisa: el jefe de su propia área (A.5.36) frente a un tercero independiente con seguimiento de la dirección (A.5.35).",
+      "why": "La diferencia clave es quién revisa: el jefe de su propia área comprueba el cumplimiento, mientras que un tercero con seguimiento de la dirección hace la revisión independiente. Registrar lo que exige el cliente es un requisito contractual, y fijar lo que se espera de cada rol es responsabilidad de la dirección.",
       "validated": true
     },
     {
       "id": "GER5-08",
-      "text": "Une cada situación con el control que le corresponde.",
+      "text": "Une cada observación de la auditoría con el control que evalúa.",
       "answer": "a:A.5.35;b:A.5.36;c:A.5.4",
       "options": ["A.5.35", "A.5.36", "A.5.31", "A.5.4"],
       "rows": [
-        { "id": "a", "label": "Se rediseñó el flujo de aprobación de cambios; antes de ponerlo en marcha, un revisor ajeno al proyecto evaluó su seguridad." },
-        { "id": "b", "label": "El jefe de Tecnología hizo la revisión mensual de su equipo, detectó dos permisos sobrantes y se retiraron." },
-        { "id": "c", "label": "La Gerencia exigió al personal de soporte aplicar la política y le explicó por escrito sus deberes." }
+        { "id": "a", "label": "Un revisor ajeno evaluó el nuevo flujo de aprobación antes de usarlo" },
+        { "id": "b", "label": "El jefe de Tecnología revisó su equipo y retiró dos permisos sobrantes" },
+        { "id": "c", "label": "La Gerencia comunicó por escrito sus deberes al personal de soporte" }
       ],
       "controlId": "A.5.35",
       "difficulty": 3,
-      "why": "Un rediseño importante es un cambio significativo que motiva una revisión independiente (A.5.35); la revisión mensual del propio jefe es A.5.36; A.5.31 sobra, no hay requisito legal ni contractual aquí.",
+      "why": "Un rediseño importante es un cambio significativo que motiva una revisión independiente; el jefe revisando su equipo comprueba el cumplimiento. Comunicar deberes es responsabilidad de la dirección, y aquí no hay requisito legal ni contractual.",
       "validated": true
     },
     {
       "id": "GER5-09",
-      "text": "Estos son hallazgos de una revisión. Une cada uno con el control que no se está cumpliendo.",
+      "text": "Estos son hallazgos de una auditoría. Une cada uno con el control que no se está cumpliendo.",
       "answer": "a:A.5.31;b:A.5.35;c:A.5.36;d:A.5.4",
       "options": ["A.5.35", "A.5.31", "A.5.4", "A.5.36"],
       "rows": [
-        { "id": "a", "label": "El contrato del cliente subió a 5 años el plazo de conservación, pero el registro de requisitos sigue anotando 2." },
-        { "id": "b", "label": "La última revisión independiente de la seguridad fue hace cuatro años, aunque el plan la fija cada año." },
-        { "id": "c", "label": "El líder de Operaciones nunca comprobó si su equipo sigue la ruta de excepción urgente: no hay lista ni registro." },
-        { "id": "d", "label": "Los operadores dicen que nadie les explicó qué espera la Gerencia de ellos en seguridad." }
+        { "id": "a", "label": "El contrato exige 5 años de conservación; el registro dice 2 años" },
+        { "id": "b", "label": "Última revisión independiente hace 4 años; el plan la fija cada año" },
+        { "id": "c", "label": "El líder de Operaciones nunca revisó a su equipo; no hay registro" },
+        { "id": "d", "label": "Los operadores no saben qué espera la Gerencia de ellos en seguridad" }
       ],
       "controlId": "A.5.35",
       "difficulty": 3,
-      "why": "Cada hallazgo rompe un control distinto: requisito contractual sin actualizar (A.5.31), revisión independiente vencida (A.5.35), comprobación de área inexistente (A.5.36), expectativas no comunicadas (A.5.4).",
+      "why": "Cada hallazgo rompe un control distinto: requisito contractual sin actualizar, revisión independiente vencida, comprobación del área inexistente y expectativas de la dirección no comunicadas.",
       "validated": true
     }
   ]

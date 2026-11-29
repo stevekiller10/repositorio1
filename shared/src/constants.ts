@@ -67,8 +67,8 @@ export const TEMPLATE_PROFILES = {
 
 export const PRACTICE = { n: 2, seconds: 30, level: 1 } as const;
 
-// Incidentes cooperativos
-export const INCIDENT_STARTS_SEC = [360, 780];
+// Incidentes de emergencia: aparecen cada INCIDENT_EVERY_SEC durante toda la partida, sea cual sea su duración.
+export const INCIDENT_EVERY_SEC = 180;
 export const INCIDENT_WINDOW_SEC = 90;
 export const INCIDENT_PLAYERS_NEEDED = 3;
 export const INCIDENT_POINTS = 150;

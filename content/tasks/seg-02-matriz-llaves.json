@@ -5,146 +5,146 @@
   "template": "table_review",
   "title": "Matriz de llaves",
   "order": 2,
-  "npcLine": "Camila: «Esta es la matriz de llaves de SERRANEXO. Marca las filas que rompen la regla: permisos incompatibles o excepciones sin aprobador.»",
+  "npcLine": "Camila: «Esta es la matriz de llaves de SERRANEXO. Como auditor, marca las filas que rompen la regla: permisos incompatibles o excepciones sin aprobador.»",
   "evidences": [
     {
       "id": "SEG2-01",
-      "text": "Regla en Git: solo el publicador escribe en la rama de liberación; el revisor lee y comenta. Marca lo que la incumple.",
+      "text": "Revisas los accesos a Git. Regla de la empresa: solo el publicador escribe en la rama de liberación. Marca las filas que la incumplen.",
       "answer": "t3",
       "table": {
         "columns": ["Rol", "Recurso", "Operación", "Excepción aprobada por"],
         "rows": [
-          { "id": "t1", "cells": ["Desarrollador", "Git, ramas de trabajo", "Leer y escribir", "— (perfil estándar)"] },
-          { "id": "t2", "cells": ["Revisor", "Git, solicitudes de revisión", "Leer y comentar", "— (perfil estándar)"] },
-          { "id": "t3", "cells": ["Revisor", "Git, rama de liberación", "Leer y escribir", "— (perfil estándar)"] },
-          { "id": "t4", "cells": ["Publicador", "Git, rama de liberación", "Leer y escribir", "— (perfil estándar)"] }
+          { "id": "t1", "cells": ["Desarrollador", "Git, ramas de trabajo", "Leer y escribir", "No necesita"] },
+          { "id": "t2", "cells": ["Revisor", "Git, solicitudes de revisión", "Leer y comentar", "No necesita"] },
+          { "id": "t3", "cells": ["Revisor", "Git, rama de liberación", "Leer y escribir", "No necesita"] },
+          { "id": "t4", "cells": ["Publicador", "Git, rama de liberación", "Leer y escribir", "No necesita"] }
         ]
       },
       "difficulty": 1,
-      "why": "Escribir en la rama de liberación no corresponde al revisor según la regla; se le dio una llave de más (R-01, R-03).",
+      "why": "Criterio: cada rol tiene solo el acceso que necesita. Escribir en la rama de liberación no le corresponde al revisor.",
       "validated": true
     },
     {
       "id": "SEG2-02",
-      "text": "Regla en pruebas (ACT-05): Desarrollo y Revisión operan; el enlace del cliente solo consulta resultados. Marca lo que la incumple.",
+      "text": "Revisas el ambiente de pruebas. Regla: Desarrollo y Revisión operan; el enlace del cliente solo consulta resultados. Marca las filas que la incumplen.",
       "answer": "t4",
       "table": {
         "columns": ["Rol", "Recurso", "Operación", "Excepción aprobada por"],
         "rows": [
-          { "id": "t1", "cells": ["Desarrollador", "Ambiente de pruebas", "Desplegar versión candidata", "— (perfil estándar)"] },
-          { "id": "t2", "cells": ["Revisor", "Ambiente de pruebas", "Ejecutar casos y leer resultados", "— (perfil estándar)"] },
-          { "id": "t3", "cells": ["Enlace del cliente", "Ambiente de pruebas", "Consultar resultados", "— (perfil estándar)"] },
-          { "id": "t4", "cells": ["Enlace del cliente", "Ambiente de pruebas", "Desplegar versión candidata", "— (perfil estándar)"] }
+          { "id": "t1", "cells": ["Desarrollador", "Ambiente de pruebas", "Subir la versión a probar", "No necesita"] },
+          { "id": "t2", "cells": ["Revisor", "Ambiente de pruebas", "Ejecutar casos y leer resultados", "No necesita"] },
+          { "id": "t3", "cells": ["Enlace del cliente", "Ambiente de pruebas", "Consultar resultados", "No necesita"] },
+          { "id": "t4", "cells": ["Enlace del cliente", "Ambiente de pruebas", "Subir la versión a probar", "No necesita"] }
         ]
       },
       "difficulty": 1,
-      "why": "El enlace del cliente solo necesita consultar; desplegar excede su necesidad y la regla no prevé excepción para él.",
+      "why": "Criterio: el acceso sigue la necesidad del rol. El enlace del cliente solo necesita consultar; subir versiones excede su necesidad y no tiene excepción.",
       "validated": true
     },
     {
       "id": "SEG2-03",
-      "text": "Regla en producción: Desarrollo no escribe en producción, salvo excepción con aprobador nombrado. Marca lo que la incumple.",
+      "text": "Revisas los accesos a producción. Regla: Desarrollo no escribe, salvo excepción con aprobador. Marca las filas que la incumplen.",
       "answer": "t4",
       "table": {
         "columns": ["Rol", "Recurso", "Operación", "Excepción aprobada por"],
         "rows": [
-          { "id": "t1", "cells": ["Desarrollador", "Producción", "Leer registros", "— (perfil estándar)"] },
-          { "id": "t2", "cells": ["Desarrollador", "Producción", "Escribir (arreglo urgente)", "ger-01"] },
-          { "id": "t3", "cells": ["Operador", "Producción", "Publicar versión aprobada", "— (perfil estándar)"] },
-          { "id": "t4", "cells": ["Desarrollador", "Producción", "Modificar configuración", "Sin aprobador"] }
+          { "id": "t1", "cells": ["Desarrollador", "Producción", "Leer registros", "No necesita"] },
+          { "id": "t2", "cells": ["Desarrollador", "Producción", "Escribir (arreglo urgente)", "Gerencia"] },
+          { "id": "t3", "cells": ["Operador", "Producción", "Publicar versión aprobada", "No necesita"] },
+          { "id": "t4", "cells": ["Desarrollador", "Producción", "Modificar la configuración", "Sin aprobador"] }
         ]
       },
       "difficulty": 1,
-      "why": "La escritura de Desarrollo en producción solo cabe como excepción aprobada; la fila t4 no tiene aprobador. La t2 sí lo tiene.",
+      "why": "Criterio: la escritura de Desarrollo en producción solo cabe como excepción con aprobador. Modificar la configuración no lo tiene; el arreglo urgente sí.",
       "validated": true
     },
     {
       "id": "SEG2-04",
-      "text": "Regla: nadie reúne escribir en Git y publicar en producción, salvo excepción con aprobador nombrado. Marca lo que la incumple.",
+      "text": "Revisas quién reúne acceso a Git y a producción. Regla: nadie escribe código y lo publica, salvo excepción con aprobador. Marca las filas que la incumplen.",
       "answer": "t5",
       "table": {
         "columns": ["Rol", "En Git", "En producción", "Excepción aprobada por"],
         "rows": [
-          { "id": "t1", "cells": ["Desarrollador", "Escribir", "Ninguno", "— (perfil estándar)"] },
-          { "id": "t2", "cells": ["Revisor", "Leer y aprobar", "Ninguno", "— (perfil estándar)"] },
-          { "id": "t3", "cells": ["Publicador", "Solo leer", "Publicar versión aprobada", "— (perfil estándar)"] },
-          { "id": "t4", "cells": ["Administrador de TI", "Escribir", "Publicar versión", "ger-01"] },
+          { "id": "t1", "cells": ["Desarrollador", "Escribir", "Ninguno", "No necesita"] },
+          { "id": "t2", "cells": ["Revisor", "Leer y aprobar", "Ninguno", "No necesita"] },
+          { "id": "t3", "cells": ["Publicador", "Solo leer", "Publicar versión aprobada", "No necesita"] },
+          { "id": "t4", "cells": ["Administrador de TI", "Escribir", "Publicar versión", "Gerencia"] },
           { "id": "t5", "cells": ["Operador", "Escribir", "Publicar versión", "Sin aprobador"] }
         ]
       },
       "difficulty": 2,
-      "why": "Escribir código y publicarlo es una combinación incompatible; solo se tolera con aprobador (t4). El operador la tiene sin aprobador (R-03).",
+      "why": "Criterio: escribir código y publicarlo no se reúne en un rol, salvo excepción aprobada, como la del administrador de TI. El operador lo tiene sin aprobador.",
       "validated": true
     },
     {
       "id": "SEG2-05",
-      "text": "Regla: Atención al Cliente y Operación solo leen en producción; toda escritura es excepción y exige aprobador. Marca lo que la incumple.",
+      "text": "Regla: Atención al Cliente y Operación solo leen en producción; escribir exige excepción con aprobador. Marca las filas que la incumplen.",
       "answer": "t3",
       "table": {
         "columns": ["Rol", "Recurso", "Operación", "Excepción aprobada por"],
         "rows": [
-          { "id": "t1", "cells": ["Atención al Cliente", "Producción", "Leer estado de pedidos", "— (perfil estándar)"] },
-          { "id": "t2", "cells": ["Operador", "Producción", "Leer registros", "— (perfil estándar)"] },
+          { "id": "t1", "cells": ["Atención al Cliente", "Producción", "Leer estado de pedidos", "No necesita"] },
+          { "id": "t2", "cells": ["Operador", "Producción", "Leer registros", "No necesita"] },
           { "id": "t3", "cells": ["Atención al Cliente", "Producción", "Corregir inventario a mano", "Sin aprobador"] },
-          { "id": "t4", "cells": ["Operador", "Producción", "Corregir inventario a mano", "ger-01"] }
+          { "id": "t4", "cells": ["Operador", "Producción", "Corregir inventario a mano", "Gerencia"] }
         ]
       },
       "difficulty": 2,
-      "why": "La corrección manual es una escritura, es decir, una excepción. La t4 tiene aprobador; la t3 no, y concede una llave no justificada.",
+      "why": "Criterio: toda escritura en producción es una excepción con aprobador. La corrección del operador la aprobó Gerencia; la de Atención al Cliente no tiene aprobador.",
       "validated": true
     },
     {
       "id": "SEG2-06",
-      "text": "Regla: solo el administrador de TI administra colaboradores de Git; para otro rol es excepción con aprobador. Marca lo que la incumple.",
+      "text": "Regla: solo el administrador de TI da y quita accesos a Git; para otro rol es excepción con aprobador. Marca las filas que la incumplen.",
       "answer": "t3",
       "table": {
         "columns": ["Rol", "Recurso", "Operación", "Excepción aprobada por"],
         "rows": [
-          { "id": "t1", "cells": ["Administrador de TI", "Git", "Administrar colaboradores", "— (perfil estándar)"] },
-          { "id": "t2", "cells": ["Desarrollador", "Git, ramas de trabajo", "Leer y escribir", "— (perfil estándar)"] },
-          { "id": "t3", "cells": ["Revisor", "Git", "Administrar colaboradores", "Sin aprobador"] },
-          { "id": "t4", "cells": ["Publicador", "Git", "Administrar colaboradores", "adm-01"] },
-          { "id": "t5", "cells": ["Operador", "Git", "Sin acceso", "— (perfil estándar)"] }
+          { "id": "t1", "cells": ["Administrador de TI", "Git", "Dar y quitar accesos", "No necesita"] },
+          { "id": "t2", "cells": ["Desarrollador", "Git, ramas de trabajo", "Leer y escribir", "No necesita"] },
+          { "id": "t3", "cells": ["Revisor", "Git", "Dar y quitar accesos", "Sin aprobador"] },
+          { "id": "t4", "cells": ["Publicador", "Git", "Dar y quitar accesos", "Seguridad"] },
+          { "id": "t5", "cells": ["Operador", "Git", "Sin acceso", "No necesita"] }
         ]
       },
       "difficulty": 2,
-      "why": "Administrar colaboradores fuera del rol del administrador de TI solo se admite con aprobador. La t4 lo tiene y la t3 no.",
+      "why": "Criterio: dar y quitar accesos fuera del rol del administrador de TI solo se admite con aprobador. El publicador lo tiene; el revisor no.",
       "validated": true
     },
     {
       "id": "SEG2-07",
-      "text": "Regla: quien escribe código no publica, ni con excepción. Cualquier otro acceso fuera de su perfil es excepción y necesita aprobador.",
+      "text": "Regla: quien escribe código no publica, ni con excepción; cualquier otro acceso fuera de su perfil exige aprobador. Marca las filas que la incumplen.",
       "answer": "t3,t5",
       "table": {
         "columns": ["Rol", "Recurso", "Operación", "Excepción aprobada por"],
         "rows": [
-          { "id": "t1", "cells": ["Desarrollador", "Git, ramas de trabajo", "Escribir", "— (perfil estándar)"] },
-          { "id": "t2", "cells": ["Desarrollador", "Producción", "Leer registros", "ger-01"] },
-          { "id": "t3", "cells": ["Desarrollador", "Producción", "Publicar versión", "ger-01"] },
-          { "id": "t4", "cells": ["Publicador", "Producción", "Publicar versión aprobada", "— (perfil estándar)"] },
+          { "id": "t1", "cells": ["Desarrollador", "Git, ramas de trabajo", "Escribir", "No necesita"] },
+          { "id": "t2", "cells": ["Desarrollador", "Producción", "Leer registros", "Gerencia"] },
+          { "id": "t3", "cells": ["Desarrollador", "Producción", "Publicar versión", "Gerencia"] },
+          { "id": "t4", "cells": ["Publicador", "Producción", "Publicar versión aprobada", "No necesita"] },
           { "id": "t5", "cells": ["Revisor", "Producción", "Leer registros", "Sin aprobador"] }
         ]
       },
       "difficulty": 3,
-      "why": "t3 es una combinación incompatible que la regla no permite ni con aprobador. t5 es una excepción sin aprobador. La t2 es una excepción válida.",
+      "why": "Criterio: quien escribe código no publica, ni con excepción, y toda otra excepción necesita aprobador. Fallan la publicación de Desarrollo y la lectura del revisor sin aprobador.",
       "validated": true
     },
     {
       "id": "SEG2-08",
-      "text": "Regla: la cuenta del CI/CD solo lee Git y publica versiones aprobadas; cualquier otra operación es excepción y exige aprobador.",
+      "text": "Regla: la cuenta de despliegue automático solo lee Git y publica versiones aprobadas; lo demás exige aprobador. Marca las filas que la incumplen.",
       "answer": "t3,t5",
       "table": {
         "columns": ["Rol", "Recurso", "Operación", "Excepción aprobada por"],
         "rows": [
-          { "id": "t1", "cells": ["Cuenta CI/CD", "Git", "Leer código", "— (perfil estándar)"] },
-          { "id": "t2", "cells": ["Cuenta CI/CD", "Producción", "Publicar versión aprobada", "— (perfil estándar)"] },
-          { "id": "t3", "cells": ["Cuenta CI/CD", "Git, rama de liberación", "Escribir", "Sin aprobador"] },
-          { "id": "t4", "cells": ["Cuenta CI/CD", "Ambiente de pruebas", "Crear datos de prueba", "adm-01"] },
-          { "id": "t5", "cells": ["Cuenta CI/CD", "Producción", "Cambiar configuración", "Sin aprobador"] }
+          { "id": "t1", "cells": ["Cuenta de despliegue", "Git", "Leer código", "No necesita"] },
+          { "id": "t2", "cells": ["Cuenta de despliegue", "Producción", "Publicar versión aprobada", "No necesita"] },
+          { "id": "t3", "cells": ["Cuenta de despliegue", "Git, rama de liberación", "Escribir", "Sin aprobador"] },
+          { "id": "t4", "cells": ["Cuenta de despliegue", "Ambiente de pruebas", "Crear datos de prueba", "Gerencia"] },
+          { "id": "t5", "cells": ["Cuenta de despliegue", "Producción", "Cambiar la configuración", "Sin aprobador"] }
         ]
       },
       "difficulty": 3,
-      "why": "Las cuentas técnicas también necesitan reglas de acceso. Escribir en la rama de liberación y cambiar la configuración son excepciones sin aprobador; la t4 sí lo tiene.",
+      "why": "Criterio: las cuentas automáticas también tienen reglas de acceso. Escribir en la rama de liberación y cambiar la configuración no tienen aprobador; crear datos de prueba sí.",
       "validated": true
     }
   ]

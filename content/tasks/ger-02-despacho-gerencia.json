@@ -9,92 +9,92 @@
   "evidences": [
     {
       "id": "GER2-01",
-      "text": "Regla de SERRANEXO: la Gerencia exige a cada persona firmar el compromiso de seguridad en su primera semana. Marca los casos que no lo cumplen.",
+      "text": "Criterio (regla de la empresa): toda persona firma el compromiso de seguridad en su primera semana. Marca los registros que lo incumplen.",
       "answer": "t3",
       "table": {
-        "columns": ["Persona", "Rol", "Ingreso", "Compromiso de seguridad"],
+        "columns": ["Persona", "Rol", "Compromiso de seguridad"],
         "rows": [
-          { "id": "t1", "cells": ["dev-04", "Desarrollador", "03/02", "Firmado el 05/02"] },
-          { "id": "t2", "cells": ["rev-02", "Revisor", "03/02", "Firmado el 06/02"] },
-          { "id": "t3", "cells": ["ope-03", "Operador", "03/02", "Pendiente al 28/02"] },
-          { "id": "t4", "cells": ["pub-01", "Publicador", "17/02", "Firmado el 19/02"] }
+          { "id": "t1", "cells": ["Ana", "Desarrolladora", "Firmado a los 2 días"] },
+          { "id": "t2", "cells": ["Luis", "Revisor", "Firmado a los 3 días"] },
+          { "id": "t3", "cells": ["Hugo", "Operador", "Sin firmar tras 25 días"] },
+          { "id": "t4", "cells": ["Paula", "Publicadora", "Firmado a los 2 días"] }
         ]
       },
       "difficulty": 1,
-      "why": "La dirección debe exigir al personal aplicar la seguridad; ope-03 lleva casi un mes sin comprometerse y nadie lo reclamó.",
+      "why": "Criterio: la dirección exige al personal aplicar la seguridad, y el compromiso firmado lo demuestra. Hugo lleva casi un mes sin firmar y nadie lo reclamó.",
       "validated": true
     },
     {
       "id": "GER2-02",
-      "text": "Regla: la Gerencia comunica por escrito y con fecha a cada rol lo que espera de él en seguridad. Marca los roles sin esa comunicación.",
+      "text": "Criterio (regla de la empresa): la Gerencia comunica por escrito y con fecha a cada rol lo que espera de él. Marca los roles sin esa constancia.",
       "answer": "t3",
       "table": {
-        "columns": ["Rol", "Lo que se espera", "Medio", "Fecha"],
+        "columns": ["Rol", "Lo que se espera", "Cómo se comunicó"],
         "rows": [
-          { "id": "t1", "cells": ["Revisor", "No aprobar cambios propios", "Memorando GG-12", "10/01"] },
-          { "id": "t2", "cells": ["Publicador", "Publicar solo versiones aprobadas", "Memorando GG-12", "10/01"] },
-          { "id": "t3", "cells": ["Desarrollador", "Proteger el acceso al repositorio", "Comentario verbal", "Sin acta"] },
-          { "id": "t4", "cells": ["Operador", "Registrar toda excepción urgente", "Memorando GG-13", "12/01"] }
+          { "id": "t1", "cells": ["Revisor", "No aprobar cambios propios", "Memorando con fecha"] },
+          { "id": "t2", "cells": ["Publicador", "Publicar solo versiones aprobadas", "Memorando con fecha"] },
+          { "id": "t3", "cells": ["Desarrollador", "Proteger el acceso al repositorio", "Comentario verbal, sin acta"] },
+          { "id": "t4", "cells": ["Operador", "Registrar toda excepción urgente", "Memorando con fecha"] }
         ]
       },
       "difficulty": 1,
-      "why": "Comunicar las expectativas de cada rol incluye dejar constancia; un comentario verbal sin acta no permite demostrarlo.",
+      "why": "Criterio: comunicar lo que se espera de cada rol incluye dejar constancia. Un comentario verbal sin acta no permite demostrarlo.",
       "validated": true
     },
     {
       "id": "GER2-03",
-      "text": "Regla: cada trimestre la Gerencia verifica y firma que cada área aplica la política. Marca las áreas sin verificación firmada.",
+      "text": "Criterio (regla de la empresa): cada trimestre la Gerencia verifica y firma que cada área aplica la política. Marca las áreas sin verificación firmada.",
       "answer": "t2,t4",
       "table": {
-        "columns": ["Área", "Trimestre", "Verificación de la Gerencia", "Fecha"],
+        "columns": ["Área", "Verificación del trimestre", "Firma de la Gerencia"],
         "rows": [
-          { "id": "t1", "cells": ["Tecnología y TI", "1T", "Realizada y firmada", "14/04"] },
-          { "id": "t2", "cells": ["Operaciones", "1T", "Realizada, sin firma", "15/04"] },
-          { "id": "t3", "cells": ["Seguridad de la Información", "1T", "Realizada y firmada", "16/04"] },
-          { "id": "t4", "cells": ["Atención al Cliente", "1T", "Pendiente", "—"] }
+          { "id": "t1", "cells": ["Tecnología y TI", "Realizada", "Firmada"] },
+          { "id": "t2", "cells": ["Operaciones", "Realizada", "Sin firma"] },
+          { "id": "t3", "cells": ["Seguridad de la Información", "Realizada", "Firmada"] },
+          { "id": "t4", "cells": ["Atención al Cliente", "Pendiente", "—"] }
         ]
       },
       "difficulty": 2,
-      "why": "La dirección debe comprobar que se cumple; sin firma o sin verificación no queda constancia de esa comprobación.",
+      "why": "Criterio: la dirección comprueba que se cumple lo que exige. Sin verificación o sin firma no queda constancia de esa comprobación.",
       "validated": true
     },
     {
       "id": "GER2-04",
-      "text": "Regla: antes de conceder acceso al repositorio (ACT-01), la persona debe haber aceptado la directriz de acceso. Marca los casos que la incumplen.",
+      "text": "Criterio (regla de la empresa): antes de recibir acceso al repositorio del código, la persona acepta la directriz de acceso. Marca los casos que la incumplen.",
       "answer": "t2,t4",
       "table": {
-        "columns": ["Cuenta", "Acceso desde", "Aceptó la directriz", "Fecha de aceptación"],
+        "columns": ["Persona", "Aceptó la directriz", "Momento"],
         "rows": [
-          { "id": "t1", "cells": ["dev-05", "02/03", "Sí", "01/03"] },
-          { "id": "t2", "cells": ["dev-06", "09/03", "Sí", "11/03"] },
-          { "id": "t3", "cells": ["rev-03", "09/03", "Sí", "08/03"] },
-          { "id": "t4", "cells": ["ope-04", "16/03", "No", "—"] }
+          { "id": "t1", "cells": ["Ana, desarrolladora", "Sí", "Antes del acceso"] },
+          { "id": "t2", "cells": ["Diego, desarrollador", "Sí", "Después del acceso"] },
+          { "id": "t3", "cells": ["Luis, revisor", "Sí", "Antes del acceso"] },
+          { "id": "t4", "cells": ["Hugo, operador", "No", "Nunca"] }
         ]
       },
       "difficulty": 2,
-      "why": "La dirección debe asegurar que el personal conoce sus responsabilidades antes del acceso: dev-06 aceptó después y ope-04 no aceptó (R-01).",
+      "why": "Criterio: el personal debe conocer sus responsabilidades antes de actuar. Diego aceptó la directriz después de tener acceso y Hugo nunca la aceptó.",
       "validated": true
     },
     {
       "id": "GER2-05",
-      "text": "Regla de SERRANEXO: la Gerencia exige capacitación anual de seguridad a todo el personal de cada rol. Marca los roles que no la cumplen.",
+      "text": "Criterio (regla de la empresa): todo el personal de cada rol recibe capacitación anual de seguridad. Marca los roles que no lo cumplen.",
       "answer": "t3",
       "table": {
-        "columns": ["Rol", "Personas", "Capacitadas este año", "Constancia"],
+        "columns": ["Rol", "Capacitados este año", "Constancia"],
         "rows": [
-          { "id": "t1", "cells": ["Desarrollador", "8", "8", "Lista firmada"] },
-          { "id": "t2", "cells": ["Revisor", "3", "3", "Lista firmada"] },
-          { "id": "t3", "cells": ["Publicador", "2", "1", "Lista firmada"] },
-          { "id": "t4", "cells": ["Operador", "4", "4", "Lista firmada"] }
+          { "id": "t1", "cells": ["Desarrolladores", "8 de 8", "Lista firmada"] },
+          { "id": "t2", "cells": ["Revisores", "3 de 3", "Lista firmada"] },
+          { "id": "t3", "cells": ["Publicadores", "1 de 2", "Lista firmada"] },
+          { "id": "t4", "cells": ["Operadores", "4 de 4", "Lista firmada"] }
         ]
       },
       "difficulty": 2,
-      "why": "Exigir la seguridad a todo el personal incluye mantener sus competencias; un publicador sin capacitar rompe la exigencia que la Gerencia fijó.",
+      "why": "Criterio: exigir la seguridad a todo el personal incluye mantener sus competencias. Solo 1 de 2 publicadores se capacitó, y la regla pide a todos.",
       "validated": true
     },
     {
       "id": "GER2-06",
-      "text": "Regla: toda medida de seguridad que la Gerencia aprueba debe tener horas asignadas en el plan anual. Marca las medidas que la incumplen.",
+      "text": "Criterio (regla de la empresa): toda medida de seguridad aprobada por la Gerencia tiene horas asignadas en el plan anual. Marca las que no lo cumplen.",
       "answer": "t2,t4",
       "table": {
         "columns": ["Medida aprobada", "Responsable", "Horas en el plan", "Estado"],
@@ -106,41 +106,41 @@
         ]
       },
       "difficulty": 2,
-      "why": "Para que el personal pueda aplicar la seguridad, la dirección debe darle recursos y tiempo; las medidas sin horas quedaron atrasadas.",
+      "why": "Criterio: la dirección debe dar recursos y tiempo para aplicar la seguridad. Las dos medidas sin horas quedaron atrasadas.",
       "validated": true
     },
     {
       "id": "GER2-07",
-      "text": "Regla de SERRANEXO: toda comunicación de un incumplimiento recibe respuesta de la Gerencia en 5 días hábiles. Marca las que no la cumplen (cierre el 31/03).",
+      "text": "Criterio (regla de la empresa): la Gerencia responde toda comunicación de un incumplimiento en 5 días hábiles. Marca los reportes que no lo cumplen.",
       "answer": "t2,t4",
       "table": {
-        "columns": ["Reporte", "Recibido", "Respuesta de la Gerencia", "Acción"],
+        "columns": ["Reporte de incumplimiento", "Respuesta de la Gerencia", "Acción tomada"],
         "rows": [
-          { "id": "t1", "cells": ["REP-01", "03/03", "05/03", "Se corrigió un permiso"] },
-          { "id": "t2", "cells": ["REP-02", "10/03", "24/03", "Se reasignó una revisión"] },
-          { "id": "t3", "cells": ["REP-03", "12/03", "13/03", "Se reforzó una directriz"] },
-          { "id": "t4", "cells": ["REP-04", "20/03", "Sin respuesta al 31/03", "—"] }
+          { "id": "t1", "cells": ["Permiso de más", "En 2 días hábiles", "Se corrigió el permiso"] },
+          { "id": "t2", "cells": ["Revisión omitida", "En 10 días hábiles", "Se reasignó la revisión"] },
+          { "id": "t3", "cells": ["Directriz confusa", "En 1 día hábil", "Se reforzó la directriz"] },
+          { "id": "t4", "cells": ["Acceso compartido", "Sin respuesta tras 8 días hábiles", "—"] }
         ]
       },
       "difficulty": 3,
-      "why": "La dirección debe ofrecer un canal para comunicar incumplimientos y atenderlo; REP-02 tardó 10 días hábiles y REP-04 sigue sin respuesta.",
+      "why": "Criterio: la dirección ofrece un canal para comunicar incumplimientos y lo atiende a tiempo. Una respuesta a los 10 días y otra que nunca llegó superan el plazo.",
       "validated": true
     },
     {
       "id": "GER2-08",
-      "text": "Regla: cada contrato de trabajo vigente incluye la cláusula de seguridad y la Gerencia verifica su firma. Marca los contratos que incumplen alguna de las dos condiciones.",
+      "text": "Criterio (regla de la empresa): cada contrato incluye la cláusula de seguridad y la Gerencia verifica su firma. Marca los que incumplen alguna de las dos.",
       "answer": "t3,t4",
       "table": {
-        "columns": ["Contrato", "Rol", "Cláusula de seguridad", "Firma verificada"],
+        "columns": ["Contrato de", "Cláusula de seguridad", "Firma verificada"],
         "rows": [
-          { "id": "t1", "cells": ["C-11", "Desarrollador", "Incluida", "Sí"] },
-          { "id": "t2", "cells": ["C-12", "Revisor", "Incluida", "Sí"] },
-          { "id": "t3", "cells": ["C-13", "Operador", "Incluida", "No verificada"] },
-          { "id": "t4", "cells": ["C-14", "Publicador", "No incluida", "Sí"] }
+          { "id": "t1", "cells": ["Ana, desarrolladora", "Incluida", "Sí"] },
+          { "id": "t2", "cells": ["Luis, revisor", "Incluida", "Sí"] },
+          { "id": "t3", "cells": ["Hugo, operador", "Incluida", "No verificada"] },
+          { "id": "t4", "cells": ["Paula, publicadora", "No incluida", "Sí"] }
         ]
       },
       "difficulty": 3,
-      "why": "Quedan dos fallos distintos: C-13 tiene la cláusula pero la dirección no comprobó su firma, y C-14 no exige la seguridad en su contrato.",
+      "why": "Son dos fallos distintos: el contrato de Hugo tiene la cláusula pero nadie comprobó su firma, y el de Paula no exige la seguridad.",
       "validated": true
     }
   ]

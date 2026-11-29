@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { defaultGameSettings, gameSettingsSchema } from '@auditas/shared';
+import { defaultGameSettings, gameSettingsSchema, incidentSchedule } from '@auditas/shared';
 import type { GameSettings } from '@auditas/shared';
 import { loadContent } from '../src/content/loader';
 import type { Content } from '../src/content/loader';
@@ -42,7 +42,7 @@ const custom = (): GameSettings => {
   s.tasksPerPlayer = 4;
   s.levels[1] = { n: 2, seconds: 40 };
   s.levelThresholds = { advanced: 2, critical: 5 };
-  s.incidents = { startsSec: [60], windowSec: 45, playersNeeded: 2, points: 300 };
+  s.incidents = { everySec: 60, windowSec: 45, playersNeeded: 2, points: 300 };
   return s;
 };
 
@@ -52,7 +52,10 @@ describe('validación de la configuración', () => {
     expect(gameSettingsSchema.safeParse(d).success).toBe(true);
     expect(d.matchSeconds).toBe(1200);
     expect(d.levels[1]).toEqual({ n: 3, seconds: 54 });
-    expect(d.incidents.startsSec).toEqual([360, 780]);
+    expect(d.incidents.everySec).toBe(180);
+    expect(incidentSchedule(d.incidents.everySec, d.matchSeconds)).toEqual([
+      180, 360, 540, 720, 900, 1080,
+    ]);
   });
 
   it.each([
@@ -65,12 +68,12 @@ describe('validación de la configuración', () => {
       'nivel 3 antes que el 2',
       (s: GameSettings) => (s.levelThresholds = { advanced: 6, critical: 6 }),
     ],
-    ['incidentes desordenados', (s: GameSettings) => (s.incidents.startsSec = [500, 100])],
-    ['incidente fuera de la partida', (s: GameSettings) => (s.incidents.startsSec = [1195])],
+    ['incidentes demasiado seguidos', (s: GameSettings) => (s.incidents.everySec = 30)],
     [
-      'demasiados incidentes',
-      (s: GameSettings) => (s.incidents.startsSec = [30, 60, 90, 120, 150]),
+      'incidentes más seguidos que su ventana',
+      (s: GameSettings) => ((s.incidents.everySec = 60), (s.incidents.windowSec = 90)),
     ],
+    ['frecuencia decimal', (s: GameSettings) => (s.incidents.everySec = 90.5)],
     ['valor no numérico', (s: GameSettings) => (s.maxPlayers = NaN)],
   ])('rechaza: %s', (_name, mutate) => {
     const s = defaultGameSettings();
@@ -81,8 +84,9 @@ describe('validación de la configuración', () => {
 
   it('permite una partida sin incidentes', () => {
     const s = defaultGameSettings();
-    s.incidents.startsSec = [];
+    s.incidents.everySec = 0;
     expect(gameSettingsSchema.safeParse(s).success).toBe(true);
+    expect(incidentSchedule(0, 1200)).toEqual([]);
   });
 });
 
@@ -160,12 +164,12 @@ describe('la configuración gobierna la partida', () => {
     const { room } = makeRoom();
     join(room, 2);
     room.updateSettings(custom());
-    expect(room.session.incidents).toHaveLength(1);
+    expect(room.session.incidents).toHaveLength(4); // cada minuto en una partida de 5
     room.facilitatorAction('start');
     room.facilitatorAction('end');
     room.facilitatorAction('reset');
     expect(room.getSettings().matchSeconds).toBe(300);
-    expect(room.session.incidents).toHaveLength(1);
+    expect(room.session.incidents).toHaveLength(4);
     expect(room.session.incidents[0]!.startsAtSec).toBe(60);
   });
 

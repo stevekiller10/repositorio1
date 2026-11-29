@@ -2,7 +2,7 @@ import { z } from 'zod';
 import {
   INCIDENT_PLAYERS_NEEDED,
   INCIDENT_POINTS,
-  INCIDENT_STARTS_SEC,
+  INCIDENT_EVERY_SEC,
   INCIDENT_WINDOW_SEC,
   LEVELS,
   LEVEL_THRESHOLDS,
@@ -22,8 +22,8 @@ export const SETTINGS_LIMITS = {
   levelN: { min: 1, max: 15 },
   levelSeconds: { min: 10, max: 300 },
   threshold: { min: 1, max: 50 },
-  incidentMax: 4,
-  incidentStartMin: 5,
+  /** Cada cuántos segundos aparece un incidente (0 = sin incidentes). */
+  incidentEverySec: { min: 60, max: 3600 },
   incidentEndMargin: 10,
   windowSec: { min: 10, max: 600 },
   playersNeeded: { min: 1, max: 30 },
@@ -42,7 +42,7 @@ export function defaultGameSettings(): GameSettings {
     },
     levelThresholds: { ...LEVEL_THRESHOLDS },
     incidents: {
-      startsSec: [...INCIDENT_STARTS_SEC],
+      everySec: INCIDENT_EVERY_SEC,
       windowSec: INCIDENT_WINDOW_SEC,
       playersNeeded: INCIDENT_PLAYERS_NEEDED,
       points: INCIDENT_POINTS,
@@ -79,9 +79,17 @@ export const gameSettingsSchema = z
       critical: int('Tareas para el nivel 3', L.threshold.min, L.threshold.max),
     }),
     incidents: z.object({
-      startsSec: z
-        .array(int('Inicio de incidente (segundos)', L.incidentStartMin, 7200))
-        .max(L.incidentMax, `Como máximo ${L.incidentMax} incidentes.`),
+      everySec: z.union(
+        [
+          z.literal(0),
+          int(
+            'Frecuencia de los incidentes (segundos)',
+            L.incidentEverySec.min,
+            L.incidentEverySec.max,
+          ),
+        ],
+        { error: 'Frecuencia de los incidentes: escribe un número.' },
+      ),
       windowSec: int('Ventana del incidente (segundos)', L.windowSec.min, L.windowSec.max),
       playersNeeded: int(
         'Jugadores necesarios por incidente',
@@ -99,24 +107,26 @@ export const gameSettingsSchema = z
         message: 'El nivel 3 debe pedir más tareas que el nivel 2.',
       });
     }
-    const starts = s.incidents.startsSec;
-    for (let i = 0; i < starts.length; i++) {
-      const at = starts[i]!;
-      if (i > 0 && at <= starts[i - 1]!) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['incidents', 'startsSec'],
-          message: 'Los incidentes deben ir en orden creciente de tiempo.',
-        });
-        break;
-      }
-      if (at > s.matchSeconds - L.incidentEndMargin) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['incidents', 'startsSec'],
-          message: 'Los incidentes deben empezar antes de que termine la partida.',
-        });
-        break;
-      }
+    // Un incidente debe poder resolverse (o agotarse) antes de que llegue el siguiente.
+    if (
+      s.incidents.everySec > 0 &&
+      s.incidents.everySec < s.incidents.windowSec + L.incidentEndMargin
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['incidents', 'everySec'],
+        message: 'Los incidentes deben aparecer con más separación que el tiempo para resolverlos.',
+      });
     }
   });
+
+/**
+ * Momentos (segundos desde el inicio) en que aparecen los incidentes: uno cada `everySec`, de forma
+ * recurrente durante toda la partida y sin importar su duración. El último debe empezar antes del final.
+ */
+export function incidentSchedule(everySec: number, matchSeconds: number): number[] {
+  if (!Number.isFinite(everySec) || everySec <= 0) return [];
+  const out: number[] = [];
+  for (let t = everySec; t <= matchSeconds - L.incidentEndMargin; t += everySec) out.push(t);
+  return out;
+}

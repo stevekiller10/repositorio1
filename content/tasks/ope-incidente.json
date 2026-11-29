@@ -7,7 +7,7 @@
   "template": "classify",
   "title": "Publicación sin aprobación",
   "isIncident": true,
-  "npcLine": "Tomás: «¡Alerta! Hay una versión en producción sin aprobación. Decidan cómo responde el equipo.»",
+  "npcLine": "Tomás: «¡Alerta! Hay una versión en producción sin aprobación. Decidan si la respuesta del equipo cumple.»",
   "categories": [
     "conformidad",
     "no_conformidad"
@@ -15,74 +15,74 @@
   "evidences": [
     {
       "id": "INC-01",
-      "text": "El equipo avisa al responsable de Operaciones y congela nuevas publicaciones mientras se revisa la versión.",
+      "text": "Al detectar la publicación sin aprobar, el equipo avisó al responsable de Operaciones y frenó nuevas publicaciones.",
       "answer": "conformidad",
       "difficulty": 1,
-      "why": "Contener el problema evita que se sigan liberando cambios sin control mientras se aclara qué ocurrió (R-02).",
+      "why": "Los cambios deben seguir un proceso controlado. Frenar nuevas publicaciones evita más cambios sin control mientras se aclara el caso.",
       "validated": true
     },
     {
       "id": "INC-02",
-      "text": "El equipo deja la versión en producción y no anota nada «para no alarmar al cliente».",
+      "text": "El responsable explicó que la versión se dejó en producción y no se anotó nada «para no alarmar al cliente».",
       "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Un cambio sin aprobación debe contenerse y registrarse; ocultarlo impide tratarlo y aprender de él.",
+      "why": "Un cambio sin autorizar debe quedar registrado y tratarse. Ocultarlo impide corregirlo y aprender de él.",
       "validated": true
     },
     {
       "id": "INC-03",
-      "text": "Antes de señalar a nadie, el equipo busca en el ticket si había una aprobación o una excepción urgente documentada.",
+      "text": "Al investigar, el equipo buscó primero en la solicitud del cambio si había una aprobación o una excepción urgente documentada.",
       "answer": "conformidad",
       "difficulty": 1,
-      "why": "Primero se comprueba si el cambio estaba autorizado: una excepción documentada y autorizada es una vía válida.",
+      "why": "Los cambios urgentes también se documentan y autorizan. Antes de concluir hay que verificar si hubo autorización.",
       "validated": true
     },
     {
       "id": "INC-04",
-      "text": "Aparece un ticket de excepción creado un día después de la publicación y el equipo lo da por válido.",
+      "text": "Se mostró una excepción urgente registrada un día después de publicar, y el equipo la dio por válida.",
       "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "La excepción debe autorizarse antes de publicar; un ticket posterior no demuestra autorización previa.",
+      "why": "La autorización de un cambio urgente debe existir antes de publicarlo. Un registro posterior no prueba que se autorizó.",
       "validated": true
     },
     {
       "id": "INC-05",
-      "text": "El equipo reconstruye la cadena con ticket, revisión, prueba y registro de despliegue, y comprueba que la versión es la misma en todos.",
+      "text": "El equipo reconstruyó el caso con la solicitud, la revisión, la prueba y el registro de publicación, y confirmó que eran de la misma versión.",
       "answer": "conformidad",
       "difficulty": 2,
-      "why": "La trazabilidad solicitud-revisión-prueba-publicación por versión muestra qué eslabón falta (R-04).",
+      "why": "El cambio debe poder seguirse desde la solicitud hasta la publicación, y la versión aprobada debe ser la publicada. Así se ve qué paso falta.",
       "validated": true
     },
     {
       "id": "INC-06",
-      "text": "Para reconstruir el caso, el equipo solo confía en lo que recuerda quien publicó, sin consultar los registros.",
+      "text": "Para reconstruir el caso, el equipo se basó solo en lo que recordaba quien publicó y no consultó los registros.",
       "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "La memoria no sustituye a los registros: la reconstrucción debe apoyarse en evidencia verificable.",
+      "why": "Una conclusión necesita evidencia verificable y fiable. El recuerdo de una persona no sustituye a los registros.",
       "validated": true
     },
     {
       "id": "INC-07",
-      "text": "El hallazgo queda anotado con la versión, el actor, la hora y la contención aplicada.",
+      "text": "El hallazgo se registró con la versión afectada, quién publicó, la hora y la medida de contención aplicada.",
       "answer": "conformidad",
       "difficulty": 2,
-      "why": "Registrar el hallazgo con esos datos permite tratarlo, hacer seguimiento y demostrar la respuesta.",
+      "why": "Para tratar un hallazgo y darle seguimiento hace falta registrarlo con datos concretos. Así también se demuestra cómo se respondió.",
       "validated": true
     },
     {
       "id": "INC-08",
-      "text": "Para cerrar el expediente, alguien aprueba la versión hoy con fecha de ayer.",
+      "text": "Para cerrar el caso, alguien aprobó la versión hoy y puso en el registro la fecha de ayer.",
       "answer": "no_conformidad",
       "difficulty": 3,
-      "why": "Retroceder la fecha oculta que la aprobación fue posterior y falsea el registro; el hallazgo debe quedar tal como ocurrió.",
+      "why": "La autorización debe ser anterior a la publicación y los registros no se alteran. Cambiar la fecha falsea la evidencia.",
       "validated": true
     },
     {
       "id": "INC-09",
-      "text": "Tras corregir el fallo, el equipo programa revisar una muestra de las próximas publicaciones para confirmar que ya llevan aprobación previa.",
+      "text": "Tras corregir el fallo, se programó revisar una muestra de las próximas publicaciones para confirmar que llevan aprobación previa.",
       "answer": "conformidad",
       "difficulty": 3,
-      "why": "Una muestra posterior comprueba que la corrección funciona y que la causa no se repite.",
+      "why": "El seguimiento comprueba que la corrección funciona. Una muestra posterior confirma que la causa no se repite.",
       "validated": true
     }
   ]

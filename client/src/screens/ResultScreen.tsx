@@ -20,7 +20,6 @@ function answerLabel(value: string | null, template: string): string {
 export function ResultScreen() {
   const result = useGame((s) => s.result);
   const state = useGame((s) => s.state);
-  const catalog = useGame((s) => s.catalog);
   const closeResult = useGame((s) => s.closeResult);
 
   if (!result) return null;
@@ -32,7 +31,6 @@ export function ResultScreen() {
       : es.result.title;
   const ended = state?.state === 'ENDED';
   const levelName = result.levelAfter > result.levelBefore ? es.levels[result.levelAfter] : null;
-  const isRecognize = result.template === 'recognize';
 
   return (
     <div className="screen result-screen">
@@ -92,12 +90,6 @@ export function ResultScreen() {
                 <p className="result-why">
                   <b>{es.result.why}:</b> {item.why}
                 </p>
-                {isRecognize && item.answer && (
-                  <p className="result-why">
-                    <b>{item.answer}</b> ·{' '}
-                    {catalog?.controls.find((c) => c.id === item.answer)?.title}
-                  </p>
-                )}
               </div>
             </li>
           ))}

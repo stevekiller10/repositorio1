@@ -1,300 +1,132 @@
 {
   "id": "tec-03-puertas-flujo",
   "department": "tecnologia",
-  "controlIds": [
-    "A.8.25"
-  ],
-  "template": "sequence",
-  "title": "Puertas del flujo",
+  "controlIds": ["A.8.25"],
+  "template": "hotspots",
+  "title": "Expediente del desarrollo seguro",
   "order": 3,
-  "npcLine": "Ivana: «Cada puerta del flujo debe dejar una decisión antes de abrir la siguiente. Ponlas en orden.»",
+  "npcLine": "Ivana: «Aquí tienes los expedientes de varios cambios. Marca lo que un auditor no aceptaría como evidencia del desarrollo seguro.»",
   "evidences": [
     {
       "id": "TEC3-01",
-      "text": "Ordena las puertas de un cambio normal: cada paso deja una decisión identificable antes del siguiente.",
-      "answer": "p1>p2>p3>p4>p5>p6>p7",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "Se registra el ticket de cambio con su impacto en seguridad"
-        },
-        {
-          "id": "p2",
-          "label": "El responsable acepta la solicitud y fija el criterio de aceptación"
-        },
-        {
-          "id": "p3",
-          "label": "El desarrollador implementa el cambio y lo sube al repositorio"
-        },
-        {
-          "id": "p4",
-          "label": "Un revisor distinto aprueba o devuelve el código"
-        },
-        {
-          "id": "p5",
-          "label": "Se prueba la versión candidata en el ambiente de pruebas (ACT-05)"
-        },
-        {
-          "id": "p6",
-          "label": "El aceptante registra su decisión sobre el resultado de la prueba"
-        },
-        {
-          "id": "p7",
-          "label": "Se libera la versión aceptada a producción (ACT-06)"
-        }
+      "text": "Expediente del cambio del pago con tarjeta. Marca lo que un auditor no aceptaría como evidencia de que el desarrollo seguro se cumple.",
+      "answer": "s4",
+      "spots": [
+        { "id": "s1", "kind": "screen", "name": "Solicitud del cambio", "detail": "Describe el cambio y declara su impacto en seguridad" },
+        { "id": "s2", "kind": "paper", "name": "Aceptación de la solicitud", "detail": "Firmada por la responsable, con el criterio de aceptación" },
+        { "id": "s3", "kind": "laptop", "name": "Revisión del código", "detail": "Luis, revisor, aprobó el código que escribió Ana" },
+        { "id": "s4", "kind": "note", "name": "Nota pegada en el monitor", "detail": "Dice «ya está probado, publiquen»; sin fecha, autor ni resultado" },
+        { "id": "s5", "kind": "server", "name": "Ambiente de pruebas", "detail": "Guarda la prueba de la versión a publicar, con su resultado" }
       ],
       "difficulty": 1,
-      "why": "La aceptación y el criterio se deciden antes de escribir código; la revisión precede a la prueba y la decisión de aceptación a la liberación.",
+      "why": "El criterio es que cada etapa deje una decisión identificable. Una nota sin fecha, autor ni resultado no demuestra que alguien probara ni decidiera nada.",
       "validated": true
     },
     {
       "id": "TEC3-02",
-      "text": "Una observación de seguridad devuelve el cambio en revisión. Ordena cómo se resuelve antes de seguir.",
-      "answer": "p1>p2>p3>p4>p5",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "El revisor devuelve el cambio con una observación de seguridad"
-        },
-        {
-          "id": "p2",
-          "label": "El desarrollador corrige y sube un commit enlazado a la observación"
-        },
-        {
-          "id": "p3",
-          "label": "El revisor verifica el commit y cierra la observación"
-        },
-        {
-          "id": "p4",
-          "label": "Se prueba la versión candidata corregida"
-        },
-        {
-          "id": "p5",
-          "label": "El aceptante autoriza continuar hacia la liberación"
-        }
+      "text": "Una observación de seguridad devolvió el cambio del inventario a revisión. Marca lo que un auditor no aceptaría como prueba de que se resolvió.",
+      "answer": "s3",
+      "spots": [
+        { "id": "s1", "kind": "screen", "name": "Observación del revisor", "detail": "Pide validar lo que se escribe en el campo de búsqueda" },
+        { "id": "s2", "kind": "paper", "name": "Registro de devolución", "detail": "El revisor devolvió el cambio con su observación, con fecha" },
+        { "id": "s3", "kind": "screen", "name": "Cierre de la observación", "detail": "Marcada como cerrada sin cambio nuevo ni verificación del revisor" },
+        { "id": "s4", "kind": "server", "name": "Ambiente de pruebas", "detail": "Guarda pruebas de otros cambios, ya archivadas" }
       ],
       "difficulty": 1,
-      "why": "La observación se cierra con un commit verificado antes de probar, y la prueba de la versión corregida precede a la autorización.",
+      "why": "El criterio es que una observación de seguridad se cierre con una corrección verificada. Cerrarla sin cambio nuevo ni verificación no prueba que se resolviera.",
       "validated": true
     },
     {
       "id": "TEC3-03",
-      "text": "Un cambio añade una regla de validación de pedidos. Ordena sus puertas, desde el requisito hasta la prueba.",
-      "answer": "p1>p2>p3>p4>p5",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "El ticket declara el requisito de validación de pedidos"
-        },
-        {
-          "id": "p2",
-          "label": "Se define el criterio de aceptación de ese requisito"
-        },
-        {
-          "id": "p3",
-          "label": "El desarrollador implementa la validación"
-        },
-        {
-          "id": "p4",
-          "label": "El revisor contrasta el código con el requisito"
-        },
-        {
-          "id": "p5",
-          "label": "Se prueba con pedidos válidos e inválidos en el ambiente de pruebas"
-        }
+      "text": "Cambio que añade la validación de pedidos. Marca lo que un auditor no aceptaría como evidencia de que el requisito se definió y se probó.",
+      "answer": "s2",
+      "spots": [
+        { "id": "s1", "kind": "screen", "name": "Solicitud", "detail": "Declara el requisito: rechazar pedidos con cantidades inválidas" },
+        { "id": "s2", "kind": "paper", "name": "Criterio de aceptación", "detail": "Vacío; solo dice «que funcione bien»" },
+        { "id": "s3", "kind": "laptop", "name": "Revisión del código", "detail": "Luis contrastó el código con el requisito y lo aprobó" },
+        { "id": "s4", "kind": "server", "name": "Ambiente de pruebas", "detail": "Probado con pedidos válidos e inválidos; resultado anotado" },
+        { "id": "s5", "kind": "note", "name": "Nota de Ana", "detail": "Pidió la revisión al terminar de programar" }
       ],
       "difficulty": 1,
-      "why": "El requisito y su criterio van antes de codificar; la revisión contrasta con el requisito y la prueba verifica el criterio.",
+      "why": "El criterio es que el requisito y su criterio de aceptación se definan antes de programar. Un criterio vacío impide comprobar después si se cumplió.",
       "validated": true
     },
     {
       "id": "TEC3-04",
-      "text": "Un cambio modifica permisos de la aplicación. Ordena el flujo, que debe fijar el requisito antes de desarrollar.",
-      "answer": "p1>p2>p3>p4>p5>p6>p7",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "El ticket declara que el cambio afecta permisos"
-        },
-        {
-          "id": "p2",
-          "label": "Seguridad fija el requisito y el criterio, y se designa a quien aceptará"
-        },
-        {
-          "id": "p3",
-          "label": "El desarrollador implementa el cambio"
-        },
-        {
-          "id": "p4",
-          "label": "Un revisor distinto contrasta el código con el requisito"
-        },
-        {
-          "id": "p5",
-          "label": "Se ejecuta la prueba de autorización sobre la versión candidata"
-        },
-        {
-          "id": "p6",
-          "label": "El aceptante registra su decisión"
-        },
-        {
-          "id": "p7",
-          "label": "Se libera la versión aceptada"
-        }
+      "text": "Cambio que modifica los permisos de la aplicación. Marca lo que un auditor no aceptaría como evidencia de que el requisito se fijó antes de desarrollar.",
+      "answer": "s2",
+      "spots": [
+        { "id": "s1", "kind": "screen", "name": "Solicitud", "detail": "Declara que el cambio afecta los permisos de la aplicación" },
+        { "id": "s2", "kind": "paper", "name": "Requisito de seguridad", "detail": "Redactado por Seguridad dos días después de entregar el código" },
+        { "id": "s3", "kind": "note", "name": "Quién aceptará", "detail": "Nora, gerente, designada por escrito antes de empezar" },
+        { "id": "s4", "kind": "laptop", "name": "Revisión del código", "detail": "Luis, distinto del autor, aprobó el código" },
+        { "id": "s5", "kind": "server", "name": "Ambiente de pruebas", "detail": "Prueba de autorización de la versión a publicar, con resultado" }
       ],
       "difficulty": 2,
-      "why": "Un cambio de permisos exige requisito, criterio y aceptante antes de desarrollar; la prueba de autorización va sobre la candidata y antes de liberar.",
+      "why": "El criterio es que el requisito de seguridad se fije antes de desarrollar. Uno redactado después de entregar el código no pudo guiar el trabajo.",
       "validated": true
     },
     {
       "id": "TEC3-05",
-      "text": "Una falla grave exige una corrección urgente con excepción documentada. Ordena las puertas de esa ruta.",
-      "answer": "p1>p2>p3>p4>p5>p6>p7",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "Se abre un ticket urgente con la falla y su causa probable"
-        },
-        {
-          "id": "p2",
-          "label": "El responsable autoriza por escrito la excepción al flujo normal"
-        },
-        {
-          "id": "p3",
-          "label": "El desarrollador prepara una corrección mínima"
-        },
-        {
-          "id": "p4",
-          "label": "Un revisor distinto aprueba la corrección en una revisión abreviada"
-        },
-        {
-          "id": "p5",
-          "label": "Se prueba la corrección con los casos críticos en el ambiente de pruebas"
-        },
-        {
-          "id": "p6",
-          "label": "Se libera la versión aprobada y se anota la hora en el ticket"
-        },
-        {
-          "id": "p7",
-          "label": "Se cierra el ticket y se agenda la revisión completa pendiente"
-        }
+      "text": "Corrección urgente de una falla grave. Marca lo que un auditor no aceptaría como evidencia de que la excepción al flujo normal se controló.",
+      "answer": "s2,s5",
+      "spots": [
+        { "id": "s1", "kind": "screen", "name": "Aviso de la falla", "detail": "Describe la falla grave y su causa probable" },
+        { "id": "s2", "kind": "note", "name": "Mensaje de chat", "detail": "«Publica ya, luego vemos»; es la única autorización de la excepción" },
+        { "id": "s3", "kind": "laptop", "name": "Revisión abreviada", "detail": "Luis, distinto del autor, aprobó la corrección mínima" },
+        { "id": "s4", "kind": "server", "name": "Ambiente de pruebas", "detail": "Se probó la corrección con los casos críticos antes de publicar" },
+        { "id": "s5", "kind": "paper", "name": "Revisión completa pendiente", "detail": "Anotada hace seis meses, sin fecha ni responsable" }
       ],
       "difficulty": 2,
-      "why": "La excepción debe estar autorizada antes de tocar el código; aun abreviadas, revisión y prueba preceden a liberar, y lo omitido se completa después.",
+      "why": "El criterio es que la excepción se autorice por escrito antes de actuar y que lo omitido se complete después. Un chat informal y una tarea pendiente sin fecha ni responsable no lo demuestran.",
       "validated": true
     },
     {
       "id": "TEC3-06",
-      "text": "La prueba de seguridad de la versión candidata falla. Ordena cómo se vuelve a una versión aceptable.",
-      "answer": "p1>p2>p3>p4>p5>p6>p7",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "La prueba de autorización falla sobre la versión candidata en ACT-05"
-        },
-        {
-          "id": "p2",
-          "label": "Se registra el resultado obtenido y se rechaza esa versión"
-        },
-        {
-          "id": "p3",
-          "label": "El desarrollador corrige y genera una nueva versión candidata"
-        },
-        {
-          "id": "p4",
-          "label": "Un revisor distinto aprueba la corrección"
-        },
-        {
-          "id": "p5",
-          "label": "Se repite la prueba sobre la nueva versión y se registra el resultado"
-        },
-        {
-          "id": "p6",
-          "label": "El aceptante decide aceptar la versión corregida"
-        },
-        {
-          "id": "p7",
-          "label": "Se libera exactamente la versión aceptada"
-        }
+      "text": "La prueba de seguridad falló y el cambio se corrigió. Marca lo que un auditor no aceptaría como evidencia de que se volvió a una versión aceptable.",
+      "answer": "s4",
+      "spots": [
+        { "id": "s1", "kind": "screen", "name": "Informe de la prueba", "detail": "Registra el fallo y rechaza esa versión, con fecha" },
+        { "id": "s2", "kind": "laptop", "name": "Corrección", "detail": "Diego subió una versión nueva y Luis la revisó" },
+        { "id": "s3", "kind": "server", "name": "Nueva prueba", "detail": "Repetida sobre la versión corregida, con resultado anotado" },
+        { "id": "s4", "kind": "paper", "name": "Acta de aceptación", "detail": "Firmada por Nora un día antes de repetir la prueba" },
+        { "id": "s5", "kind": "note", "name": "Aviso al equipo", "detail": "Informa del rechazo y de quién corrige" }
       ],
       "difficulty": 2,
-      "why": "Se rechaza lo que falla antes de corregir; la nueva versión se revisa y se prueba de nuevo, y solo la versión aceptada se libera.",
+      "why": "El criterio es que la aceptación llegue después de repetir la prueba sobre la versión corregida. Un acta firmada antes no se apoya en ningún resultado.",
       "validated": true
     },
     {
       "id": "TEC3-07",
-      "text": "Hay que actualizar una librería de la aplicación. Ordena el flujo, que debe analizar su impacto antes de aprobar.",
-      "answer": "p1>p2>p3>p4>p5>p6>p7",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "Se registra un ticket para actualizar una librería"
-        },
-        {
-          "id": "p2",
-          "label": "Se analiza el impacto de seguridad de la nueva versión de la librería"
-        },
-        {
-          "id": "p3",
-          "label": "El responsable decide aprobar el cambio con el análisis a la vista"
-        },
-        {
-          "id": "p4",
-          "label": "El desarrollador actualiza la librería en una rama del repositorio"
-        },
-        {
-          "id": "p5",
-          "label": "Un revisor distinto aprueba el cambio de dependencia"
-        },
-        {
-          "id": "p6",
-          "label": "Se prueba la versión candidata con casos de regresión y de seguridad"
-        },
-        {
-          "id": "p7",
-          "label": "El aceptante registra la decisión final antes de liberar"
-        }
+      "text": "Actualización de una librería de la aplicación. Marca lo que un auditor no aceptaría como evidencia de que se analizó el impacto y se decidió con criterio.",
+      "answer": "s2,s6",
+      "spots": [
+        { "id": "s1", "kind": "screen", "name": "Solicitud", "detail": "Pide actualizar una librería de la aplicación" },
+        { "id": "s2", "kind": "paper", "name": "Aprobación del cambio", "detail": "Firmada antes de que se hiciera el análisis de impacto" },
+        { "id": "s3", "kind": "screen", "name": "Registro de la librería", "detail": "Anota la versión anterior y la nueva, con fecha" },
+        { "id": "s4", "kind": "laptop", "name": "Rama de trabajo", "detail": "La librería se actualizó en una copia aparte del código principal" },
+        { "id": "s5", "kind": "server", "name": "Pruebas", "detail": "Casos de regresión y de seguridad, con resultado anotado" },
+        { "id": "s6", "kind": "paper", "name": "Aceptación final", "detail": "Casilla marcada sin nombre, fecha ni resultado de prueba" }
       ],
       "difficulty": 3,
-      "why": "La decisión de aprobar se apoya en el análisis de impacto, que por eso va antes. Después siguen desarrollo, revisión, prueba y aceptación.",
+      "why": "El criterio es que el impacto se analice antes de aprobar y que la aceptación deje su decisión registrada. Aprobar antes del análisis y una casilla sin nombre ni resultado no lo cumplen.",
       "validated": true
     },
     {
       "id": "TEC3-08",
-      "text": "El enlace del cliente pide un cambio mediante Atención al Cliente. Ordena el recorrido hasta el cierre.",
-      "answer": "p1>p2>p3>p4>p5>p6>p7",
-      "steps": [
-        {
-          "id": "p1",
-          "label": "El enlace del cliente pide el cambio y Atención al Cliente abre el ticket"
-        },
-        {
-          "id": "p2",
-          "label": "TI analiza el alcance y el impacto en seguridad del cambio pedido"
-        },
-        {
-          "id": "p3",
-          "label": "El responsable acepta o rechaza la solicitud y deja constancia"
-        },
-        {
-          "id": "p4",
-          "label": "Se desarrolla el cambio y un revisor distinto lo aprueba"
-        },
-        {
-          "id": "p5",
-          "label": "Se prueba la versión candidata en el ambiente de pruebas"
-        },
-        {
-          "id": "p6",
-          "label": "El enlace del cliente confirma la aceptación del resultado"
-        },
-        {
-          "id": "p7",
-          "label": "Se libera y el ticket se cierra con las referencias de la versión"
-        }
+      "text": "Cambio pedido por un cliente a través de Atención al Cliente. Marca lo que un auditor no aceptaría como evidencia de que se siguió el desarrollo seguro.",
+      "answer": "s3,s6",
+      "spots": [
+        { "id": "s1", "kind": "screen", "name": "Solicitud del cliente", "detail": "Abierta por Atención al Cliente con el alcance pedido" },
+        { "id": "s2", "kind": "paper", "name": "Análisis de TI", "detail": "Alcance e impacto en seguridad analizados antes de aceptar" },
+        { "id": "s3", "kind": "note", "name": "Respuesta al cliente", "detail": "Acepta el cambio sin dejar constancia de quién lo decidió" },
+        { "id": "s4", "kind": "laptop", "name": "Revisión del código", "detail": "Luis, distinto del autor, aprobó el código" },
+        { "id": "s5", "kind": "server", "name": "Ambiente de pruebas", "detail": "Se probó la versión antes de mostrarla al cliente" },
+        { "id": "s6", "kind": "paper", "name": "Conformidad del cliente", "detail": "Recibida antes de que se hiciera la prueba" },
+        { "id": "s7", "kind": "screen", "name": "Cierre del caso", "detail": "Cerrado con la decisión y la versión entregada anotadas" }
       ],
       "difficulty": 3,
-      "why": "La solicitud se analiza y se decide antes de desarrollar; la aceptación del cliente sigue a la prueba y precede a la liberación y al cierre.",
+      "why": "El criterio es que cada decisión deje constancia de quién la tomó y que la conformidad del cliente siga a la prueba. Aceptar sin constancia y conformar antes de probar rompen esas etapas.",
       "validated": true
     }
   ]

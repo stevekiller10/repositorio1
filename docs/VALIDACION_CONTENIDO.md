@@ -70,3 +70,12 @@ El contenido de SoftCorp descrito arriba fue **sustituido** por el de SERRANEXO 
 - **Reglas de la empresa, no de ISO:** varias tablas y secuencias enuncian reglas propias de SERRANEXO (compromiso firmado en la primera semana, capacitación anual, orden de una ruta urgente, equivalencias de valores). Cada texto lo dice, pero un revisor puede discrepar.
 - **Puntos que los agentes marcaron para revisar:** orden de los pasos de las secuencias (TEC3-05, SEG4-07/08, OPE5-02/07/08), los `no_aplica` de las tareas de clasificar (TEC2-07, TEC4, OPE1, OPE3) y las matrices de Gerencia (GER5, en especial GER5-09).
 - **Límites:** sin el texto oficial de la norma; las evidencias de dificultad 3 son las más expuestas a más de una lectura razonable.
+
+## Ajustes de claridad y enfoque de auditoría
+
+Los 189 casos se reescribieron una vez más (agentes de IA, con comprobación automática del cargador y una relectura del asistente):
+
+- **Sin códigos.** Ningún texto visible lleva tickets, cuentas, versiones, huellas, códigos de activo o riesgo ni números de control; el cargador lo exige (`npm run check-tasks` y `npm run validate:content` lo rechazan).
+- **Enfoque de auditoría.** Cada caso es una observación o una tarea de auditoría frente a un criterio. El marco es la medida de cada control (ISO/IEC 27002:2022), la cláusula 9.2 de ISO/IEC 27001 y la práctica de ISO 19011 e ISO/IEC 27007. No se copió texto de las normas.
+- **Dos tareas cambiaron de plantilla:** `tec-03` (ahora `hotspots`) y `ope-05` (ahora `matrix`); sus evidencias son nuevas y no tienen revisión previa.
+- **Puntos que los agentes marcaron para revisar:** en `ope-05`, la fila que distingue una versión distinta de la probada (gestión de cambios) de unos valores de configuración distintos (gestión de la configuración); en `ope-03`, la zona horaria única como conformidad (roza la sincronización de relojes); en `seg-04`, situaciones de muestreo, informe y seguimiento que se defienden más por la práctica de auditoría que por la formación; en `ger-02`, la cifra de «8 días hábiles», calculada a partir de fechas que se eliminaron; y que la revisión independiente pueda ser de otra área o de un tercero. **Nadie con formación en ISO 27001 lo ha revisado.**

@@ -1,75 +1,81 @@
 {
   "id": "practica",
   "department": "gerencia",
-  "controlIds": ["A.5.1"],
+  "controlIds": [
+    "A.5.1"
+  ],
   "template": "classify",
   "title": "Práctica",
   "npcLine": "Marta: «Tranquilo, esto es un ensayo. Lee cada frase y decide.»",
-  "categories": ["conformidad", "no_conformidad", "no_aplica"],
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ],
   "isPractice": true,
   "evidences": [
     {
       "id": "PRA-01",
-      "text": "La política de seguridad de SERRANEXO está aprobada por la Gerencia General.",
+      "text": "Al revisar la política de seguridad, se vio que está aprobada por la Gerencia General.",
       "answer": "conformidad",
       "difficulty": 1,
-      "why": "La política debe estar aprobada por la dirección; aquí lo está.",
+      "why": "La política de seguridad debe estar aprobada por la dirección. Aquí lo está.",
       "validated": true
     },
     {
       "id": "PRA-02",
-      "text": "La directriz de publicación nunca fue aprobada por la Gerencia.",
+      "text": "Al revisar la regla de publicación de cambios, se vio que la Gerencia nunca la aprobó.",
       "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Una directriz sin aprobación de la dirección no cumple la política.",
+      "why": "Las reglas específicas de seguridad también deben estar aprobadas por la dirección. Sin esa aprobación, no se cumple.",
       "validated": true
     },
     {
       "id": "PRA-03",
-      "text": "Un desarrollador compartió su clave de acceso con un compañero.",
+      "text": "En una entrevista se supo que un desarrollador compartió su clave de acceso con un compañero.",
       "answer": "no_aplica",
       "difficulty": 1,
-      "why": "Es un tema de información de autenticación (A.5.17), no de la política en sí.",
+      "why": "Eso se evalúa en otro control (la información de autenticación). No dice nada sobre si la política está aprobada, comunicada o revisada.",
       "validated": true
     },
     {
       "id": "PRA-04",
-      "text": "Cada rol recibió la política por correo y quedó registro del envío.",
+      "text": "Se mostró que cada rol recibió la política por correo y que hay registro del envío.",
       "answer": "conformidad",
       "difficulty": 2,
-      "why": "La política se comunicó a quienes les aplica y hay constancia.",
+      "why": "La política debe comunicarse a quienes les aplica. Aquí se comunicó y hay constancia.",
       "validated": true
     },
     {
       "id": "PRA-05",
-      "text": "La política debe revisarse cada año, pero lleva cuatro sin revisarse.",
+      "text": "La regla de la empresa pide revisar la política cada año, pero la última revisión fue hace cuatro años.",
       "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "La revisión planificada no se hizo.",
+      "why": "La política debe revisarse en los plazos que la empresa planificó. Aquí la revisión anual no se hizo.",
       "validated": true
     },
     {
       "id": "PRA-06",
-      "text": "Al cambiar la arquitectura de la aplicación, la Gerencia revisó la política y aprobó una versión nueva.",
+      "text": "Tras un cambio grande en la aplicación, la Gerencia revisó la política y aprobó una versión nueva.",
       "answer": "conformidad",
       "difficulty": 2,
-      "why": "La política se revisa ante cambios importantes, y la versión nueva quedó aprobada.",
+      "why": "La política se revisa también cuando hay cambios importantes. Aquí se revisó y la versión nueva quedó aprobada.",
       "validated": true
     },
     {
       "id": "PRA-07",
-      "text": "Los revisores no conocen la directriz de aprobación de cambios porque nadie se la comunicó.",
+      "text": "En la entrevista, los revisores dijeron no conocer la regla de aprobación de cambios porque nadie se la comunicó.",
       "answer": "no_conformidad",
       "difficulty": 3,
-      "why": "Una directriz que no llega al rol que debe aplicarla incumple la comunicación exigida.",
+      "why": "Las reglas deben comunicarse a quienes tienen que aplicarlas. Aquí no llegó a los revisores.",
       "validated": true
     },
     {
       "id": "PRA-08",
-      "text": "Se publicó un cambio en producción sin que existiera ticket de solicitud.",
+      "text": "Se observó un cambio publicado en producción sin ninguna solicitud previa.",
       "answer": "no_aplica",
       "difficulty": 3,
-      "why": "Es un asunto de gestión de cambios (A.8.32), no de la política de seguridad.",
+      "why": "Eso se evalúa en el control de gestión de cambios, no en el de políticas. Aquí solo se juzga la aprobación, la comunicación y la revisión de la política.",
       "validated": true
     }
   ]

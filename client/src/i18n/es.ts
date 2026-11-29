@@ -325,8 +325,7 @@ export const es = {
     levelsNote:
       'Las plantillas con evidencias pesadas (matriz, tabla, objetos, secuencia) muestran menos evidencias y dan más tiempo en proporción.',
     incidents: 'Incidentes cooperativos',
-    incidentStarts: 'Minutos en que empiezan (separados por comas)',
-    noIncidents: 'Vacío = sin incidentes',
+    incidentEvery: 'Aparece un incidente cada (0 = sin incidentes)',
     window: 'Tiempo para resolverlos',
     needed: 'Jugadores necesarios',
     points: 'Puntos por participar',

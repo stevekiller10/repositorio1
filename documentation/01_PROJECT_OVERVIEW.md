@@ -58,7 +58,7 @@ El panel del facilitador muestra en vivo: jugadores conectados, jugando, tareas 
 - 3 departamentos y 13 controles con banco de evidencias (ver `02_GAME_DESIGN.md`).
 - Plantillas de minijuego `classify` (obligatoria) y `recognize`.
 - Tutorial corto y tarea de práctica de 30 segundos.
-- 2 eventos cooperativos de incidente.
+- Eventos cooperativos de incidente recurrentes (cada 3 minutos).
 - Puntuación, ranking, podio, reconocimientos y medalla del equipo.
 - Exportación a Excel (todos los resultados o solo el podio).
 - Efectos de sonido de 8 bits con botón para silenciar.

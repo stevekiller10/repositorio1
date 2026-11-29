@@ -294,7 +294,8 @@ export interface GameSettings {
   tasksPerPlayer: number;
   levels: Record<Level, { n: number; seconds: number }>;
   levelThresholds: { advanced: number; critical: number };
-  incidents: { startsSec: number[]; windowSec: number; playersNeeded: number; points: number };
+  /** everySec: cada cuántos segundos aparece un incidente (0 = sin incidentes). */
+  incidents: { everySec: number; windowSec: number; playersNeeded: number; points: number };
 }
 
 export interface FacilitatorState {
