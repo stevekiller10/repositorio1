@@ -80,7 +80,8 @@ export function checkEvidences(task: TaskDef, where: string, errors: string[]): 
 
   for (const ev of task.evidences) {
     if (hasDuplicates(ev.records.map((r) => r.id))) bad(ev, 'ids de registro repetidos');
-    if (hasDuplicates(ev.criteria.map((c) => c.id))) bad(ev, 'ids de criterio repetidos');
+    const options = [ev.finding, ...ev.distractors].map((t) => t.trim().toLowerCase());
+    if (hasDuplicates(options)) bad(ev, 'las 4 opciones de hallazgo deben ser distintas');
     // El jugador puede consultar RECORD_QUERY_LIMIT registros: los clave deben caber en ese límite.
     const keys = ev.records.filter((r) => r.key).length;
     if (keys < 1) bad(ev, 'debe haber al menos un registro "key": true (el que aporta el hecho decisivo)');

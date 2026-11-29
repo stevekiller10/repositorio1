@@ -12,7 +12,7 @@ import { ProjectionScreen } from './screens/ProjectionScreen';
 import { ReportView } from './screens/ReportView';
 import { ResultScreen } from './screens/ResultScreen';
 import { TaskScreen } from './screens/TaskScreen';
-import { ReadyScreen, TutorialScreen } from './screens/TutorialScreen';
+import { MissedScreen, ReadyScreen, TutorialScreen } from './screens/TutorialScreen';
 
 function roleFromPath(): Role {
   const p = window.location.pathname.replace(/\/+$/, '');
@@ -34,13 +34,11 @@ function LevelUpToast() {
 }
 
 function PauseOverlay() {
-  const resume = useGame((s) => s.resumeAudit);
   return (
     <div className="overlay pause-overlay" role="alert">
       <div className="panel pause-box">
         <h2 className="screen-title">{es.map.paused}</h2>
         <p className="help-text">{es.map.pausedText}</p>
-        <Button onClick={() => void resume()}>{es.buttons.resume}</Button>
       </div>
     </div>
   );
@@ -62,6 +60,7 @@ function PlayerFlow() {
   const result = useGame((s) => s.result);
   const view = useGame((s) => s.view);
   const report = useGame((s) => s.report);
+  const phase = useGame((s) => s.match?.phase);
 
   if (!self || !state) return <EntryScreen />;
   // La etapa pública (cambia con la acción del facilitador) manda sobre la copia local.
@@ -72,6 +71,10 @@ function PlayerFlow() {
     return report ? <ReportView report={report} actions={<NewAuditButton />} /> : null;
   }
   if (resultOpen) return <ResultScreen />;
+  // El docente cerró la partida y esta persona nunca llegó a jugar.
+  if (phase === 'ENDED' && state.state !== 'PLAYING' && state.state !== 'PAUSED') {
+    return <MissedScreen />;
+  }
 
   switch (stage) {
     case 'lobby':

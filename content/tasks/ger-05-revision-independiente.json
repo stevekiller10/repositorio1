@@ -1,108 +1,200 @@
 {
   "id": "ger-05-revision-independiente",
   "department": "gerencia",
-  "controlIds": ["A.5.35"],
+  "controlIds": [
+    "A.5.35"
+  ],
   "template": "case",
   "title": "Revisión independiente",
   "npcLine": "Marta: «Yo no puedo juzgarme sola. Revisa si alguien independiente mira nuestro enfoque de seguridad y si yo hago caso de lo que dice.»",
   "evidences": [
     {
       "id": "GER5-01",
-      "text": "Marta dice que la gestión de seguridad de SERRANEXO la revisa alguien ajeno a las áreas revisadas. ¿Se sostiene?",
+      "text": "Revisa si la gestión de seguridad de SERRANEXO es revisada de forma periódica por alguien ajeno a las áreas revisadas.",
       "answer": "conformidad",
       "difficulty": 1,
       "why": "A.5.35 pide una revisión independiente a intervalos planificados. Hay plan con frecuencia, una revisora externa sin función en la empresa y un informe entregado a la dirección.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica el plan anual de revisión y que la ejecuta una consultora externa." },
-        { "id": "c2", "text": "Cita el informe reciente entregado a la Gerente General." },
-        { "id": "c3", "text": "Recomienda mantener el plan y las revisiones extraordinarias ante cambios significativos." }
+      "finding": "Un plan anual de revisión lo ejecuta una consultora sin función en la empresa y entrega el informe a la Gerente General. Mantener el plan.",
+      "distractors": [
+        "La revisión anual la hace una consultora independiente, pero su informe nunca llegó a la Gerencia. Exigir que se entregue y se presente en el comité de seguridad.",
+        "La revisión anual la hace el área de TI sobre sus propios controles, sin intervención externa. Encargarla a una persona o entidad ajena al área revisada.",
+        "La revisión es independiente y periódica. Se cumple; pedir que la consultora delegue en el área de TI la revisión de sus controles para ganar tiempo."
       ],
-      "model": "Conformidad: SERRANEXO tiene un plan de revisión independiente anual, ejecutado por una consultora sin función en la empresa; la última, de hace 5 meses, cubrió la gestión de cambios y se entregó a la Gerente General con 4 observaciones. Recomiendo mantener el plan y añadir revisiones ante cambios significativos.",
       "records": [
-        { "id": "r1", "name": "Plan de revisión independiente", "detail": "Frecuencia: anual y ante cambios significativos. Ejecuta: consultora externa sin función en SERRANEXO. Última revisión: hace 5 meses. Próxima: dentro de 7 meses.", "key": true },
-        { "id": "r2", "name": "Informe de revisión independiente", "detail": "Emitido hace 5 meses por una revisora de la consultora. Alcance: gestión de cambios (ACT-01 a ACT-07). 4 observaciones. Entregado a la Gerente General.", "key": true },
-        { "id": "r3", "name": "Contrato con la consultora", "detail": "Incluye cláusulas de independencia y de confidencialidad." },
-        { "id": "r4", "name": "Calendario de comités", "detail": "Comité de seguridad el primer lunes de cada mes." }
+        {
+          "id": "r1",
+          "name": "Plan de revisión independiente",
+          "detail": "Frecuencia: anual y ante cambios significativos. Ejecuta: consultora externa sin función en SERRANEXO. Última revisión: hace 5 meses. Próxima: dentro de 7 meses.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Informe de revisión independiente",
+          "detail": "Emitido hace 5 meses por una revisora de la consultora. Alcance: gestión de cambios (ACT-01 a ACT-07). 4 observaciones. Entregado a la Gerente General.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Contrato con la consultora",
+          "detail": "Incluye cláusulas de independencia y de confidencialidad."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de comités",
+          "detail": "Comité de seguridad el primer lunes de cada mes."
+        }
       ],
       "validated": true
     },
     {
       "id": "GER5-02",
-      "text": "Tecnología y TI presenta un informe anual de revisión de la seguridad de su área. Marta quiere saber si sirve como revisión independiente.",
+      "text": "Revisa si el informe anual de seguridad que presenta Tecnología y TI puede considerarse una revisión independiente.",
       "answer": "no_conformidad",
       "difficulty": 1,
       "why": "A.5.35 exige que quien revisa sea independiente de lo revisado. Aquí quien administra los controles se revisó a sí mismo y nadie ajeno validó el resultado.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que el informe lo elaboró adm-01, administrador de los controles revisados." },
-        { "id": "c2", "text": "Explica que una autorevisión no cumple la independencia, aunque diga «sin observaciones»." },
-        { "id": "c3", "text": "Recomienda encargar la revisión a una persona independiente del área." }
+      "finding": "El administrador revisó sus propios controles, sin otra firma: es una autorevisión, no independiente. Encargarla a alguien ajeno al área.",
+      "distractors": [
+        "El informe de TI es una revisión independiente porque lo firma el administrador, que conoce bien los controles. Se cumple; repetirlo cada año igual.",
+        "El informe de TI lo elaboró una consultora externa, pero sin firma de la Gerencia. Pedir que la Gerente General lo firme y lo apruebe formalmente.",
+        "El informe de TI es una autorevisión. Pedir a otro administrador del mismo equipo que lo firme como revisor y darlo por independiente en el plan."
       ],
-      "model": "Hallazgo: el informe anual de TI lo elaboró adm-01, quien administra las cuentas y permisos (ACT-07) que revisó, sin otra firma. Es una autorevisión, no una revisión independiente. Recomiendo encargarla a una persona o entidad ajena al área revisada y entregar los resultados a la Gerencia.",
       "records": [
-        { "id": "r1", "name": "Informe anual de seguridad de TI", "detail": "Autor: adm-01, administrador de TI. Revisó los controles de acceso y entornos que él mismo administra. Resultado: sin observaciones. Sin otra firma.", "key": true },
-        { "id": "r2", "name": "Organigrama y funciones", "detail": "adm-01 es responsable de las cuentas, roles y permisos (ACT-07) que revisó. El plan de revisión no prevé a nadie ajeno al área.", "key": true },
-        { "id": "r3", "name": "Plan anual de la Gerencia", "detail": "Revisión independiente anual: «cubierta con el informe de TI»." },
-        { "id": "r4", "name": "Calendario de comités", "detail": "Comité de seguridad el primer lunes de cada mes." }
+        {
+          "id": "r1",
+          "name": "Informe anual de seguridad de TI",
+          "detail": "Autor: adm-01, administrador de TI. Revisó los controles de acceso y entornos que él mismo administra. Resultado: sin observaciones. Sin otra firma.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Organigrama y funciones",
+          "detail": "adm-01 es responsable de las cuentas, roles y permisos (ACT-07) que revisó. El plan de revisión no prevé a nadie ajeno al área.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Plan anual de la Gerencia",
+          "detail": "Revisión independiente anual: «cubierta con el informe de TI»."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de comités",
+          "detail": "Comité de seguridad el primer lunes de cada mes."
+        }
       ],
       "validated": true
     },
     {
       "id": "GER5-03",
-      "text": "En los últimos meses SERRANEXO cambió la forma de publicar sus versiones. Marta quiere saber si su enfoque de seguridad se volvió a revisar de forma independiente.",
+      "text": "Revisa si, tras los cambios recientes en la forma de publicar versiones, se volvió a revisar el enfoque de seguridad de forma independiente.",
       "answer": "no_conformidad",
       "difficulty": 2,
       "why": "A.5.35 pide la revisión a intervalos planificados y ante cambios significativos. Aquí no hay intervalo fijado y los cambios recientes no provocaron ninguna revisión independiente.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica los cambios significativos: la adopción de CI/CD y el segundo cliente en producción." },
-        { "id": "c2", "text": "Señala que la única revisión independiente tiene 26 meses y no hay intervalo planificado." },
-        { "id": "c3", "text": "Recomienda fijar un intervalo y hacer una revisión extraordinaria por esos cambios." }
+      "finding": "Hubo cambios significativos y la única revisión independiente tiene más de dos años, sin intervalo planificado. Fijar frecuencia y revisar ahora.",
+      "distractors": [
+        "La revisión independiente está al día, pues se hizo hace dos años según el plan de la Gerencia. Se cumple; mantener ese calendario de revisiones.",
+        "No hay revisión independiente reciente porque los cambios en la publicación no son significativos. Esperar a la próxima revisión prevista en el plan anual.",
+        "La revisión independiente es antigua y no hay intervalo. Encargar la revisión extraordinaria a TI, que conoce mejor los cambios, y no fijar frecuencia."
       ],
-      "model": "Hallazgo: hace 4 meses se adoptó CI/CD (ACT-04) y se abrió producción a un segundo cliente, pero la única revisión independiente tiene 26 meses, no hay intervalo planificado ni revisión extraordinaria. Recomiendo fijar una frecuencia anual y encargar ya una revisión por los cambios.",
       "records": [
-        { "id": "r1", "name": "Registro de cambios significativos", "detail": "Hace 4 meses se adoptó CI/CD (ACT-04) y se abrió producción a un segundo cliente (ACT-06).", "key": true },
-        { "id": "r2", "name": "Historial de revisiones independientes", "detail": "Una sola: hace 26 meses, por un revisor externo. Sin plan que fije el intervalo. Sin revisión extraordinaria tras los cambios recientes.", "key": true },
-        { "id": "r3", "name": "Informe de la revisión de hace 26 meses", "detail": "Entre sus recomendaciones: fijar una revisión independiente cada año." },
-        { "id": "r4", "name": "Calendario de comités", "detail": "Comité de seguridad el primer lunes de cada mes." }
+        {
+          "id": "r1",
+          "name": "Registro de cambios significativos",
+          "detail": "Hace 4 meses se adoptó CI/CD (ACT-04) y se abrió producción a un segundo cliente (ACT-06).",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Historial de revisiones independientes",
+          "detail": "Una sola: hace 26 meses, por un revisor externo. Sin plan que fije el intervalo. Sin revisión extraordinaria tras los cambios recientes.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Informe de la revisión de hace 26 meses",
+          "detail": "Entre sus recomendaciones: fijar una revisión independiente cada año."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de comités",
+          "detail": "Comité de seguridad el primer lunes de cada mes."
+        }
       ],
       "validated": true
     },
     {
       "id": "GER5-04",
-      "text": "La última revisión independiente dejó varias observaciones. Marta pide ver qué hizo la Gerencia con ellas.",
+      "text": "Revisa qué decidió la Gerencia a partir de las observaciones que dejó la última revisión independiente.",
       "answer": "no_conformidad",
       "difficulty": 2,
       "why": "La dirección debe atender los resultados de la revisión independiente y corregir las deficiencias que halla. Recibir el informe sin decidir acciones, responsables ni plazos deja todo abierto.",
-      "criteria": [
-        { "id": "c1", "text": "Cita que el informe trae 5 observaciones, 2 de ellas de prioridad alta." },
-        { "id": "c2", "text": "Señala que el acta solo «da por recibido» el informe, sin acciones, responsables ni plazos." },
-        { "id": "c3", "text": "Recomienda un plan de acción con responsable y fecha para cada observación y su seguimiento." }
+      "finding": "El acta solo da por recibido el informe, sin acciones, responsables ni plazos, y las observaciones siguen abiertas. Aprobar un plan de acción.",
+      "distractors": [
+        "La Gerencia aprobó un plan de acción con responsables y plazos para cada observación y las cerró. Se cumple; mantener el seguimiento en el comité.",
+        "El informe no llegó a la Gerencia, por eso no hay acciones sobre las observaciones. Pedir a la revisora que lo reenvíe a la Gerente General cuanto antes.",
+        "Las observaciones siguen abiertas sin plan. Atender solo la observación menos costosa y dejar el resto para la siguiente revisión independiente."
       ],
-      "model": "Hallazgo: el informe independiente de hace 8 meses dejó 5 observaciones (2 altas, entre ellas que quien aprueba también publica en urgencias), pero el acta GG-15 solo lo da por recibido y las 5 siguen abiertas. Recomiendo un plan de acción con responsable y fecha por observación, con seguimiento de la Gerencia.",
       "records": [
-        { "id": "r1", "name": "Informe de revisión independiente", "detail": "Emitido hace 8 meses por un revisor externo. 5 observaciones, 2 de prioridad alta: (1) la misma persona aprueba y publica en urgencias; (2) no hay revisión periódica de permisos. Entregado a la Gerente General.", "key": true },
-        { "id": "r2", "name": "Acta GG-15 y plan de acción", "detail": "Acta: la Gerencia «da por recibido» el informe. Sin decisiones, responsables ni plazos. Plan de acción: vacío. Estado de las 5 observaciones: abiertas.", "key": true },
-        { "id": "r3", "name": "Calendario de comités", "detail": "Comité de seguridad el primer lunes de cada mes." },
-        { "id": "r4", "name": "Tablón de políticas", "detail": "Política general v2.0 y directriz de acceso v3, vigentes." }
+        {
+          "id": "r1",
+          "name": "Informe de revisión independiente",
+          "detail": "Emitido hace 8 meses por un revisor externo. 5 observaciones, 2 de prioridad alta: (1) la misma persona aprueba y publica en urgencias; (2) no hay revisión periódica de permisos. Entregado a la Gerente General.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Acta GG-15 y plan de acción",
+          "detail": "Acta: la Gerencia «da por recibido» el informe. Sin decisiones, responsables ni plazos. Plan de acción: vacío. Estado de las 5 observaciones: abiertas.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Calendario de comités",
+          "detail": "Comité de seguridad el primer lunes de cada mes."
+        },
+        {
+          "id": "r4",
+          "name": "Tablón de políticas",
+          "detail": "Política general v2.0 y directriz de acceso v3, vigentes."
+        }
       ],
       "validated": true
     },
     {
       "id": "GER5-05",
-      "text": "La revisión independiente de este año la hizo una persona de SERRANEXO, no una consultora externa. ¿Qué concluirías?",
+      "text": "Revisa si una revisión independiente hecha por una persona interna de SERRANEXO puede considerarse realmente independiente.",
       "answer": "conformidad",
       "difficulty": 3,
       "why": "La independencia consiste en no estar involucrado en lo revisado. Una persona interna sin funciones ni dependencia en esas áreas puede cumplirla si la designa la dirección y reporta a ella.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que ate-02 no participa ni depende de las áreas revisadas." },
-        { "id": "c2", "text": "Cita su designación por la Gerente General y la entrega de resultados a ella." },
-        { "id": "c3", "text": "Concluye que cumple la independencia y recomienda documentar siempre ese criterio al designar al revisor." }
+      "finding": "La revisora interna no participa ni depende de las áreas revisadas y fue designada por la Gerente General. Documentar el criterio al designar.",
+      "distractors": [
+        "Una persona interna nunca puede ser independiente, por formación que tenga. Incumple; contratar a una consultora externa para repetir la revisión.",
+        "La revisora interna depende de Operaciones, una de las áreas revisadas, y no es independiente. Designar a otra persona del área de TI para repetirla.",
+        "La revisora interna es independiente. Se cumple; en adelante, que la revisora elija su propio alcance sin informar a la Gerente General del resultado."
       ],
-      "model": "Conformidad: la revisora ate-02 (Atención al Cliente) no participa ni depende de desarrollo, revisión, publicación u operación, fue designada por la Gerente General y le entregó los resultados hace 3 meses, dentro del plan anual. Aunque es interna, es independiente de lo revisado. Recomiendo documentar ese criterio en cada designación.",
       "records": [
-        { "id": "r1", "name": "Designación del revisor independiente", "detail": "Revisora: ate-02, de Atención al Cliente, designada por la Gerente General. No participa en desarrollo, revisión, publicación ni operación y no depende de TI ni de Operaciones. Formación como auditora interna.", "key": true },
-        { "id": "r2", "name": "Informe de revisión y plan", "detail": "Alcance: gestión de cambios. Realizada hace 3 meses; resultados entregados a la Gerente General. Plan: revisión anual y ante cambios significativos.", "key": true },
-        { "id": "r3", "name": "Informe de la revisión de hace 2 años", "detail": "Hecha por una consultora externa." },
-        { "id": "r4", "name": "Directorio del personal", "detail": "17 personas en 5 áreas." }
+        {
+          "id": "r1",
+          "name": "Designación del revisor independiente",
+          "detail": "Revisora: ate-02, de Atención al Cliente, designada por la Gerente General. No participa en desarrollo, revisión, publicación ni operación y no depende de TI ni de Operaciones. Formación como auditora interna.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Informe de revisión y plan",
+          "detail": "Alcance: gestión de cambios. Realizada hace 3 meses; resultados entregados a la Gerente General. Plan: revisión anual y ante cambios significativos.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Informe de la revisión de hace 2 años",
+          "detail": "Hecha por una consultora externa."
+        },
+        {
+          "id": "r4",
+          "name": "Directorio del personal",
+          "detail": "17 personas en 5 áreas."
+        }
       ],
       "validated": true
     }

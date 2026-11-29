@@ -1,108 +1,200 @@
 {
   "id": "ger-01-tablon-politicas",
   "department": "gerencia",
-  "controlIds": ["A.5.1"],
+  "controlIds": [
+    "A.5.1"
+  ],
   "template": "case",
   "title": "Tablón de políticas",
   "npcLine": "Marta: «Aquí cuelgo las políticas de SERRANEXO. Revisa lo que hay en el tablón y dime qué encuentras.»",
   "evidences": [
     {
       "id": "GER1-01",
-      "text": "Los operadores ya aplican una directriz para atender cambios urgentes. Marta quiere saber si la Gerencia respalda esa regla. ¿Qué concluirías?",
+      "text": "Revisa si la regla que usan los operadores para atender cambios urgentes cuenta con el respaldo formal de la Gerencia.",
       "answer": "no_conformidad",
       "difficulty": 1,
       "why": "Una directriz específica debe estar aprobada por la dirección antes de aplicarse. Si es solo un borrador sin aprobar, no cumple A.5.1 y la regla de excepción queda sin respaldo (R-02).",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que la directriz de excepciones urgentes sigue en estado de borrador, sin aprobación." },
-        { "id": "c2", "text": "Cita que las actas de la Gerencia no la incluyen entre lo aprobado." },
-        { "id": "c3", "text": "Recomienda que la Gerencia la revise, la apruebe y la comunique con su versión vigente." }
+      "finding": "La directriz de excepciones urgentes sigue en borrador y las actas de la Gerencia no la mencionan, aunque ya se aplica. La Gerencia debe aprobarla.",
+      "distractors": [
+        "La directriz de excepciones urgentes está aprobada por la Gerencia y vigente, así que se cumple. Mantener la nota «en uso» junto a la hoja del tablón.",
+        "La directriz de excepciones urgentes es un borrador porque Operaciones tardó en redactarla. Exigir a Operaciones que termine el texto y lo publique en el tablón.",
+        "La directriz de excepciones urgentes es un borrador sin aprobar. Prohibir su uso y sancionar a Operaciones, sin pasarla por la aprobación de la Gerencia."
       ],
-      "model": "Hallazgo: la directriz de excepciones urgentes (v0.4) es un borrador sin campo de aprobación y las actas de la Gerencia no la mencionan, pero los operadores ya la aplican. Sin aprobación de la dirección, la regla carece de respaldo (R-02). Recomiendo que la Gerencia la revise, la apruebe y la comunique como versión vigente.",
       "records": [
-        { "id": "r1", "name": "Directriz de excepciones urgentes (DIR-EXC)", "detail": "v0.4 · Estado: borrador · Elaborada por Operaciones · Campo «Aprobada por»: vacío · Sin fecha de aprobación.", "key": true },
-        { "id": "r2", "name": "Actas del comité de Gerencia (último año)", "detail": "Se aprobaron la política general v2.0 y la directriz de acceso al código v3. La directriz de excepciones urgentes no figura en ningún punto de las actas.", "key": true },
-        { "id": "r3", "name": "Tablón de políticas (copia impresa)", "detail": "Exhibe la política general v2.0 y la directriz de acceso v3. Junto a la hoja de excepciones hay una nota a mano: «en uso por Operaciones»." },
-        { "id": "r4", "name": "Calendario de comités de la Gerencia", "detail": "Comité de seguridad el primer lunes de cada mes." }
+        {
+          "id": "r1",
+          "name": "Directriz de excepciones urgentes (DIR-EXC)",
+          "detail": "v0.4 · Estado: borrador · Elaborada por Operaciones · Campo «Aprobada por»: vacío · Sin fecha de aprobación.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Actas del comité de Gerencia (último año)",
+          "detail": "Se aprobaron la política general v2.0 y la directriz de acceso al código v3. La directriz de excepciones urgentes no figura en ningún punto de las actas.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Tablón de políticas (copia impresa)",
+          "detail": "Exhibe la política general v2.0 y la directriz de acceso v3. Junto a la hoja de excepciones hay una nota a mano: «en uso por Operaciones»."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de comités de la Gerencia",
+          "detail": "Comité de seguridad el primer lunes de cada mes."
+        }
       ],
       "validated": true
     },
     {
       "id": "GER1-02",
-      "text": "El tablón muestra dos hojas de la directriz de acceso al código. Marta pregunta si queda claro cuál es la regla vigente y si la respalda la Gerencia.",
+      "text": "Revisa si en el tablón se distingue con claridad cuál versión de la directriz de acceso al código está vigente y respaldada.",
       "answer": "conformidad",
       "difficulty": 1,
       "why": "A.5.1 pide directrices aprobadas por la dirección y vigentes. Aquí la versión actual está aprobada y la anterior queda identificada como reemplazada, así nadie aplica una regla superada.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que la v3 está aprobada por la Gerente General y es la vigente." },
-        { "id": "c2", "text": "Señala que la v2 figura con sello de reemplazo y retirada del uso." },
-        { "id": "c3", "text": "Recomienda mantener el sello y el control de versiones en cada directriz que se actualice." }
+      "finding": "La directriz vigente está aprobada por la Gerente General y la anterior figura retirada con sello de reemplazo. Mantener ese control de versiones.",
+      "distractors": [
+        "Dos versiones de la directriz de acceso conviven en el tablón sin distinción y no se sabe cuál rige. Retirar ambas y publicar una sola con la fecha de hoy.",
+        "La directriz de acceso vigente no tiene aprobación de la Gerencia: solo la firma de Operaciones. Pedir a la Gerente General que la apruebe mediante un acta.",
+        "La versión vigente está aprobada y la anterior figura reemplazada. Se cumple; destruir las hojas anteriores y borrar su historial de cambios del repositorio."
       ],
-      "model": "Conformidad: la directriz de acceso al código v3 está aprobada por la Gerente General (acta GG-21) y la v2 aparece retirada con sello de reemplazo, por lo que la versión vigente se identifica sin duda. Recomiendo mantener ese control de versiones y sellos en cada directriz que se actualice.",
       "records": [
-        { "id": "r1", "name": "Tablón: directriz de acceso al código", "detail": "Hoja v3 · Aprobada por la Gerente General · vigente desde hace 5 meses. Hoja v2 con sello «REEMPLAZADA por v3» y su fecha.", "key": true },
-        { "id": "r2", "name": "Acta GG-21 de la Gerencia", "detail": "La Gerencia aprueba la v3 de la directriz de acceso al código y ordena retirar la v2 del uso. Firma de la Gerente General.", "key": true },
-        { "id": "r3", "name": "Historial de cambios de la directriz v3", "detail": "Añade la revisión trimestral de colaboradores del repositorio (ACT-01)." },
-        { "id": "r4", "name": "Calendario de capacitaciones", "detail": "Taller de Git el próximo trimestre." }
+        {
+          "id": "r1",
+          "name": "Tablón: directriz de acceso al código",
+          "detail": "Hoja v3 · Aprobada por la Gerente General · vigente desde hace 5 meses. Hoja v2 con sello «REEMPLAZADA por v3» y su fecha.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Acta GG-21 de la Gerencia",
+          "detail": "La Gerencia aprueba la v3 de la directriz de acceso al código y ordena retirar la v2 del uso. Firma de la Gerente General.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Historial de cambios de la directriz v3",
+          "detail": "Añade la revisión trimestral de colaboradores del repositorio (ACT-01)."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de capacitaciones",
+          "detail": "Taller de Git el próximo trimestre."
+        }
       ],
       "validated": true
     },
     {
       "id": "GER1-03",
-      "text": "La política general de seguridad de SERRANEXO fija una revisión periódica. Marta quiere saber si esa revisión se ha hecho cuando correspondía.",
+      "text": "Revisa si la política general de seguridad se ha revisado con la periodicidad que la propia Gerencia estableció.",
       "answer": "no_conformidad",
       "difficulty": 2,
       "why": "A.5.1 exige revisar la política a intervalos planificados. El intervalo existe en el plan, pero lleva tres años sin cumplirse y no hay constancia de ninguna revisión.",
-      "criteria": [
-        { "id": "c1", "text": "Cita que el plan de la Gerencia fija la revisión de la política cada 12 meses." },
-        { "id": "c2", "text": "Señala que la política sigue en v1.0, aprobada hace 3 años, sin actas de revisión." },
-        { "id": "c3", "text": "Recomienda revisarla ya, dejar acta y programar la próxima fecha con responsable." }
+      "finding": "La política debía revisarse cada año, pero sigue en su primera versión de hace tres años sin actas de revisión. Revisarla ya y programar la siguiente.",
+      "distractors": [
+        "La política general se revisa cada año y consta en el historial de versiones. Se cumple; basta con mantener la firma de la Gerente General en el tablón.",
+        "La política general lleva tres años sin revisarse porque el plan no fija intervalo. Definir una periodicidad en el plan anual y esperar a la próxima fecha.",
+        "La política general lleva tres años sin revisarse pese al plan. Sancionar al responsable del plan y dejar la política tal cual hasta el siguiente ciclo."
       ],
-      "model": "Hallazgo: el plan de la Gerencia fija revisar la política general cada 12 meses, pero sigue en la v1.0 aprobada hace tres años y no existen actas de revisión posteriores. El intervalo planificado no se cumple. Recomiendo revisarla de inmediato, dejar acta firmada y programar la siguiente revisión con responsable.",
       "records": [
-        { "id": "r1", "name": "Plan anual de la Gerencia", "detail": "Política general de seguridad: revisión cada 12 meses · Responsable: Gerente General.", "key": true },
-        { "id": "r2", "name": "Historial de versiones de la política", "detail": "v1.0 aprobada hace 3 años. Sin versiones ni actas de revisión posteriores.", "key": true },
-        { "id": "r3", "name": "Tablón de políticas", "detail": "La política v1.0 sigue expuesta, con la firma de la Gerente General." },
-        { "id": "r4", "name": "Registro de capacitaciones", "detail": "Charla de bienvenida de seguridad: 17 de 17 personas." }
+        {
+          "id": "r1",
+          "name": "Plan anual de la Gerencia",
+          "detail": "Política general de seguridad: revisión cada 12 meses · Responsable: Gerente General.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Historial de versiones de la política",
+          "detail": "v1.0 aprobada hace 3 años. Sin versiones ni actas de revisión posteriores.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Tablón de políticas",
+          "detail": "La política v1.0 sigue expuesta, con la firma de la Gerente General."
+        },
+        {
+          "id": "r4",
+          "name": "Registro de capacitaciones",
+          "detail": "Charla de bienvenida de seguridad: 17 de 17 personas."
+        }
       ],
       "validated": true
     },
     {
       "id": "GER1-04",
-      "text": "Marta recibe un aviso: un desarrollador puede modificar directamente la rama de liberación del repositorio. Quiere saber si es un fallo de sus políticas de seguridad.",
+      "text": "Revisa si un permiso de escritura inesperado sobre la rama de liberación indica una falla en las políticas de seguridad de la Gerencia.",
       "answer": "no_aplica",
       "difficulty": 2,
       "why": "La directriz existe, está aprobada, vigente y comunicada, así que A.5.1 se cumple. Un permiso de escritura que no corresponde al perfil es un asunto de acceso al código fuente (A.8.4) y de derechos de acceso (A.5.18).",
-      "criteria": [
-        { "id": "c1", "text": "Reconoce que la directriz de acceso existe, está aprobada y fue comunicada con acuse." },
-        { "id": "c2", "text": "Identifica que el problema es la escritura de dev-09 en la rama de liberación, fuera de su perfil." },
-        { "id": "c3", "text": "Lo deriva a A.8.4 o A.5.18 y recomienda retirar el permiso." }
+      "finding": "La directriz de acceso está aprobada y comunicada, así que A.5.1 se cumple. El permiso de escritura sobrante es un tema de acceso al código (A.8.4); retirarlo.",
+      "distractors": [
+        "La directriz de acceso no cubre la rama de liberación, lo que incumple A.5.1. Pedir a la Gerencia que reescriba la directriz y la apruebe de nuevo.",
+        "El desarrollador escribe en la rama por una excepción autorizada, por lo que no hay fallo en ningún control. Archivar la excepción y cerrar el caso.",
+        "La directriz está aprobada, así que A.5.1 se cumple; el permiso sobrante es un tema de acceso (A.8.4). Mantener el permiso y repetir la comunicación de la directriz."
       ],
-      "model": "No aplica a A.5.1: la directriz de acceso v3 está aprobada y dev-09 la recibió con acuse. El hallazgo real es que dev-09 tiene escritura en la rama de liberación sin excepción, lo que corresponde a acceso al código fuente (A.8.4) y derechos de acceso (A.5.18). Recomiendo retirar el permiso y tratarlo en esos controles.",
       "records": [
-        { "id": "r1", "name": "Lista de colaboradores del repositorio", "detail": "dev-09 · Escritura sobre la rama de liberación · perfil: Desarrollador · alta hace 6 meses · sin excepción autorizada registrada.", "key": true },
-        { "id": "r2", "name": "Directriz de acceso al código v3", "detail": "Aprobada por la Gerente General hace 5 meses. Escritura en la rama de liberación solo para el publicador. Comunicada a los desarrolladores con acuse, incluido dev-09 (hace 4 meses).", "key": true },
-        { "id": "r3", "name": "Calendario de revisión de permisos", "detail": "Próxima revisión de permisos del repositorio en 3 semanas." },
-        { "id": "r4", "name": "Directorio de roles", "detail": "Desarrolladores: 8 · Revisores: 3 · Publicadores: 2 · Operadores: 4." }
+        {
+          "id": "r1",
+          "name": "Lista de colaboradores del repositorio",
+          "detail": "dev-09 · Escritura sobre la rama de liberación · perfil: Desarrollador · alta hace 6 meses · sin excepción autorizada registrada.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Directriz de acceso al código v3",
+          "detail": "Aprobada por la Gerente General hace 5 meses. Escritura en la rama de liberación solo para el publicador. Comunicada a los desarrolladores con acuse, incluido dev-09 (hace 4 meses).",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Calendario de revisión de permisos",
+          "detail": "Próxima revisión de permisos del repositorio en 3 semanas."
+        },
+        {
+          "id": "r4",
+          "name": "Directorio de roles",
+          "detail": "Desarrolladores: 8 · Revisores: 3 · Publicadores: 2 · Operadores: 4."
+        }
       ],
       "validated": true
     },
     {
       "id": "GER1-05",
-      "text": "SERRANEXO activó hace poco una herramienta de integración continua, pero la política general sigue sin cambios. Marta pregunta si la Gerencia reaccionó ante ese cambio.",
+      "text": "Revisa si la Gerencia reaccionó ante un cambio reciente en la forma de integrar y publicar el software de SERRANEXO.",
       "answer": "conformidad",
       "difficulty": 3,
       "why": "A.5.1 pide revisar las políticas también ante cambios significativos. Aunque la política general no cambió y su revisión anual no vence, la directriz afectada se revisó y aprobó tras el cambio.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica el cambio significativo: la activación del pipeline CI/CD (CHG-131)." },
-        { "id": "c2", "text": "Cita que la directriz de publicación pasó a v2.0 y la aprobó la Gerente General." },
-        { "id": "c3", "text": "Concluye que la revisión ante el cambio se hizo y recomienda seguir ligando cambios y revisión de directrices." }
+      "finding": "Tras activar la integración continua, la Gerencia revisó y aprobó una nueva versión de la directriz de publicación. Mantener ese vínculo.",
+      "distractors": [
+        "Se activó la integración continua, pero la directriz de publicación quedó sin cambios y no hay revisión posterior. Revisarla y aprobarla de nuevo cuanto antes.",
+        "La Gerencia no reaccionó: la política general sigue igual que antes del cambio. Exigir que la política general se reescriba cada vez que cambie una herramienta.",
+        "La Gerencia revisó la directriz de publicación tras el cambio. Se cumple; retirar la nueva directriz hasta que pase la revisión anual de la política general."
       ],
-      "model": "Conformidad: tras activar el pipeline CI/CD (CHG-131), la Gerencia revisó la directriz de publicación y aprobó la v2.0, con acuse de publicadores y operadores. La política general no cambió, pero su revisión anual aún no vence. Recomiendo seguir vinculando cada cambio relevante con la revisión de las directrices que lo afectan.",
       "records": [
-        { "id": "r1", "name": "Ticket CHG-131 (alta del pipeline CI/CD)", "detail": "Hace 5 semanas se activa la integración continua (ACT-04). Impacto: la publicación pasa a ser parcialmente automática.", "key": true },
-        { "id": "r2", "name": "Historial de la directriz de publicación", "detail": "v1.3 pasa a v2.0 hace 3 semanas, a raíz de CHG-131: añade la ejecución automática y la revisión previa obligatoria. Aprobada por la Gerente General. Acuses de publicadores y operadores.", "key": true },
-        { "id": "r3", "name": "Plan anual de la Gerencia", "detail": "Revisión de la política general: anual · última hace 5 meses · próxima dentro de 7 meses." },
-        { "id": "r4", "name": "Política general de seguridad", "detail": "v2.0 sin cambios. Su alcance ya cubre la gestión de cambios y los activos ACT-01 a ACT-07." }
+        {
+          "id": "r1",
+          "name": "Ticket CHG-131 (alta del pipeline CI/CD)",
+          "detail": "Hace 5 semanas se activa la integración continua (ACT-04). Impacto: la publicación pasa a ser parcialmente automática.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Historial de la directriz de publicación",
+          "detail": "v1.3 pasa a v2.0 hace 3 semanas, a raíz de CHG-131: añade la ejecución automática y la revisión previa obligatoria. Aprobada por la Gerente General. Acuses de publicadores y operadores.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Plan anual de la Gerencia",
+          "detail": "Revisión de la política general: anual · última hace 5 meses · próxima dentro de 7 meses."
+        },
+        {
+          "id": "r4",
+          "name": "Política general de seguridad",
+          "detail": "v2.0 sin cambios. Su alcance ya cubre la gestión de cambios y los activos ACT-01 a ACT-07."
+        }
       ],
       "validated": true
     }

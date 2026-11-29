@@ -14,7 +14,8 @@ import type {
 export const es = {
   gameName: GAME_NAME,
   tagline: 'Auditoría interna de SERRANEXO Software',
-  context: 'Audita SERRANEXO tú solo antes de que se acabe el tiempo.',
+  context:
+    'Todos auditan SERRANEXO a la vez: gana quien razona mejor antes de que se acabe el tiempo.',
   pixels: 'PTS',
 
   buttons: {
@@ -25,15 +26,17 @@ export const es = {
     continue: 'CONTINUAR',
     backToMap: 'VOLVER AL MAPA',
     goToIncident: 'IR A OPERACIONES',
-    confirmAssess: 'CONFIRMAR AUTOEVALUACIÓN',
     endAudit: 'TERMINAR AUDITORÍA',
     endAll: 'TERMINAR TODAS',
     clearAll: 'BORRAR RESULTADOS',
     here: 'ESTÁS AQUÍ',
     start: 'EMPEZAR',
     doIt: 'HACER',
-    startAudit: 'INICIAR AUDITORÍA',
-    resume: 'REANUDAR',
+    startMatch: 'INICIAR PARTIDA',
+    pauseMatch: 'PAUSAR',
+    resumeMatch: 'REANUDAR',
+    endMatch: 'TERMINAR PARTIDA',
+    newMatch: 'NUEVA PARTIDA',
     downloadAll: 'DESCARGAR RESULTADOS EN EXCEL',
     downloadExcel: 'DESCARGAR EXCEL',
     newAudit: 'EMPEZAR OTRA AUDITORÍA',
@@ -61,9 +64,9 @@ export const es = {
       {
         title: 'Cómo se juega',
         lines: [
-          'Auditas SERRANEXO tú solo. Elige libremente cualquiera de los 4 departamentos y la tarea que quieras; cada tarea se hace una sola vez.',
-          'Cada tarea trae casos: lee la situación, investiga pidiendo registros de la empresa (hay un máximo por caso), decide y redacta tu hallazgo.',
-          'Tu avance queda guardado: lo que ya hiciste no se puede repetir. Cubre las 20 tareas antes de que se acabe el tiempo.',
+          'Todos auditan SERRANEXO a la vez: el docente da la salida y el reloj corre para todos. Tu avance es tuyo.',
+          'Elige libremente cualquiera de los 4 departamentos y la tarea que quieras; cada tarea se hace una sola vez.',
+          'Cada tarea trae casos: lee la situación, investiga pidiendo registros de la empresa (hay un máximo por caso), decide y elige el hallazgo correcto.',
         ],
       },
       {
@@ -77,9 +80,9 @@ export const es = {
       {
         title: 'Tu hallazgo',
         lines: [
-          'Con tus palabras: qué encontraste, por qué importa y qué recomendarías.',
-          'Al terminar la tarea verás un hallazgo modelo y unos criterios: marca los que tu hallazgo cumplió y ganas puntos de razonamiento.',
-          'La decisión se califica sola; el razonamiento depende de tu honestidad. Aquí se aprende razonando.',
+          'Además de decidir, elige entre 4 opciones el hallazgo que registrarías: qué se encontró y qué se recomienda.',
+          'Solo hay una correcta: lee bien los registros que pediste para descartar las demás.',
+          'Acertar la decisión y el hallazgo da puntos de razonamiento extra. En pantalla ves el marcador de todos.',
         ],
       },
       {
@@ -95,7 +98,7 @@ export const es = {
     practiceTag: 'PRÁCTICA, SIN PUNTOS',
     readyTitle: 'Todo listo',
     readyText:
-      'Ya sabes cómo se juega. Cuando pulses el botón empieza tu auditoría y el reloj no se detiene.',
+      'Terminaste la práctica. Espera a que el docente inicie la partida: empezamos todos a la vez.',
   },
 
   answers: {
@@ -125,8 +128,8 @@ export const es = {
     incidentFail: 'El incidente se agotó sin atenderse. No pasa nada grave.',
     noIncident: 'Sin incidentes por ahora',
     tip: 'Elige el departamento que quieras: cada tarea se hace una sola vez.',
-    paused: 'AUDITORÍA EN PAUSA',
-    pausedText: 'El servidor se reinició y tu auditoría quedó en pausa. Tu avance está guardado.',
+    paused: 'PARTIDA EN PAUSA',
+    pausedText: 'El docente pausó la partida. Tu avance está guardado: seguirás cuando la reanude.',
     endConfirm: '¿Terminar tu auditoría ahora? Se calculará tu informe con lo que llevas.',
     levelUp: (name: string) => `Nivel: ${name}`,
     nc: (major: number, minor: number) =>
@@ -165,9 +168,8 @@ export const es = {
     queriesLeft: (left: number, limit: number) => `Consultas: ${left} de ${limit}`,
     request: 'Solicitar',
     decide: 'TU DECISIÓN',
-    noteLabel: 'TU HALLAZGO: ¿QUÉ ENCONTRASTE, POR QUÉ Y QUÉ RECOMIENDAS?',
-    notePlaceholder:
-      'Escribe con tus palabras: qué encontraste, por qué importa y qué recomendarías…',
+    chooseFinding: 'TU HALLAZGO: ELIGE EL CORRECTO',
+    needBoth: 'Decide y elige un hallazgo para continuar.',
     nextCase: 'SIGUIENTE CASO',
     submitTask: 'ENTREGAR TAREA',
     coverageOf: (dept: string) => `COBERTURA ${dept.toUpperCase()}`,
@@ -196,18 +198,17 @@ export const es = {
     levelUp: (name: string) => `¡Subes de nivel! Ahora: ${name}`,
     incidentDone: 'Atendiste el incidente a tiempo.',
     incidentLate: 'Llegaste fuera de la ventana: no cuenta para el incidente.',
-    gameEnded: 'La auditoría terminó mientras revisabas este resultado.',
+    gameEnded: 'La partida terminó mientras revisabas este resultado.',
     yourFinding: 'Tu hallazgo',
-    noFinding: '(no escribiste un hallazgo)',
-    modelFinding: 'Hallazgo modelo',
-    criteriaTitle: 'Autoevaluación: marca lo que tu hallazgo sí cumplió',
+    noFinding: '(no elegiste un hallazgo)',
+    correctFinding: 'Hallazgo correcto',
+    findingOk: 'HALLAZGO ACERTADO',
+    findingWrong: 'HALLAZGO ERRADO',
+    findingVoid: 'El hallazgo solo cuenta si la decisión también es correcta.',
     recordsTitle: 'Registros del caso',
     keyRecord: 'CLAVE',
     consulted: 'CONSULTADO',
-    assessHelp: (max: number) =>
-      `Marca los criterios que cumplió tu hallazgo y confirma: puedes ganar hasta ${max} puntos más.`,
-    assessed: 'Autoevaluación enviada.',
-    reasoningPoints: (n: number) => `incluye +${n} puntos por razonamiento`,
+    reasoningPoints: (n: number, max: number) => `incluye +${n} de ${max} puntos por razonamiento`,
     ncTitle: 'No conformidad',
     nc: {
       none: 'Sin no conformidades en esta tarea.',
@@ -274,7 +275,7 @@ export const es = {
     export: 'Resultados en Excel',
     exportError: 'No se pudo descargar el Excel.',
     exportNone: 'Todavía no hay resultados: nadie ha iniciado su auditoría.',
-    confirmEnd: '¿Terminar todas las auditorías en curso? Cada estudiante verá su informe.',
+    confirmEnd: '¿Terminar la partida ahora? Cada estudiante verá su informe.',
     confirmClear:
       '¿Borrar todos los resultados? Descarga antes el Excel. Quienes estén jugando volverán a la pantalla de entrada.',
     cleanHint:
@@ -282,21 +283,37 @@ export const es = {
     noPlayers: 'Nadie ha entrado todavía.',
     offline: 'desconectado',
     howTo:
-      'Cada estudiante juega solo su auditoría desde su dispositivo, a su ritmo. Aquí ves cómo va cada uno y descargas los resultados.',
+      'Los estudiantes entran a la sala de espera. Cuando estén todos, inicia la partida: empiezan a la vez con el mismo reloj, cada uno con su propio avance. Puedes pausar, terminar y abrir una nueva sala.',
+    phaseLabel: 'PARTIDA',
+    phases: {
+      LOBBY: 'SALA DE ESPERA',
+      PLAYING: 'EN JUEGO',
+      PAUSED: 'EN PAUSA',
+      ENDED: 'TERMINADA',
+    } as Record<string, string>,
+    clock: 'Tiempo restante',
+    inLobby: (n: number, ready: number) =>
+      `${n} en la sala · ${ready} ${ready === 1 ? 'listo' : 'listos'} (práctica terminada)`,
+    startHint:
+      'Inicia cuando los estudiantes hayan entrado: quien llegue tarde jugará el tiempo que quede.',
+    confirmNew:
+      '¿Abrir una sala nueva? Se borran los resultados actuales: descarga antes el Excel.',
+    ready: 'Listo',
+    notReady: 'En tutorial',
     tabPlayers: 'Estudiantes',
     tabSettings: 'Configuración',
   },
 
   settings: {
     intro:
-      'Estas reglas se aplican a las auditorías que empiecen desde ahora. Las que ya están en curso no cambian.',
+      'Estas reglas se aplican a quienes están en la sala de espera y a quienes entren después. Una partida en marcha no cambia.',
     saved: 'Configuración guardada.',
     invalid: 'Hay valores que no son válidos.',
     min: 'min',
     sec: 's',
     match: 'Auditoría',
     duration: 'Duración',
-    maxPlayers: 'Auditorías simultáneas',
+    maxPlayers: 'Jugadores en la partida',
     levels: 'Niveles de dificultad',
     level: (n: number) => `Nivel ${n}`,
     evidences: 'Casos por tarea',
@@ -312,10 +329,25 @@ export const es = {
   },
 
   projection: {
-    joinTitle: 'ENTRA A TU AUDITORÍA',
+    joinTitle: 'ENTRA A LA PARTIDA',
     joinText: 'Escanea el QR o escribe la dirección en tu navegador.',
     waiting: 'Esperando a los auditores…',
     summary: (playing: number, finished: number) => `${playing} auditando · ${finished} terminaron`,
+  },
+
+  lobby: {
+    title: 'SALA DE ESPERA',
+    waitingHost: 'Esperando a que el docente inicie la partida…',
+    inRoom: (n: number) => (n === 1 ? '1 persona en la sala' : `${n} personas en la sala`),
+    ready: 'LISTO',
+    inTutorial: 'EN TUTORIAL',
+    you: 'tú',
+    ranking: 'MARCADOR',
+    top: (n: number) => `Los ${n} primeros`,
+    pts: 'pts',
+    ended: 'LA PARTIDA TERMINÓ',
+    endedText: 'El docente cerró la partida antes de que empezaras a jugar. Espera la siguiente.',
+    finished: 'terminó',
   },
 
   stages: {
@@ -340,15 +372,15 @@ export const es = {
     INVALID_PAYLOAD: 'Los datos enviados no son válidos.',
     RATE_LIMIT: 'Vas demasiado rápido. Espera un momento.',
     NAME_REQUIRED: 'Escribe tu nombre oficial para entrar.',
-    ROOM_FULL: 'El servidor ya tiene el máximo de auditorías en curso. Intenta en unos minutos.',
+    ROOM_FULL: 'La partida ya tiene el máximo de jugadores. Avisa a tu docente.',
     UNKNOWN_TOKEN: 'No se encontró tu partida. Entra de nuevo con tu nombre.',
     NOT_JOINED: 'Primero debes entrar con tu nombre.',
     NOT_AUTHORIZED: 'Esta acción es solo para el facilitador.',
     BAD_PIN: 'El PIN no es correcto.',
     INVALID_ACTION: 'Esa acción no está disponible ahora.',
-    GAME_NOT_PLAYING: 'La auditoría todavía no ha empezado.',
-    GAME_PAUSED: 'La auditoría está en pausa.',
-    GAME_ENDED: 'La auditoría ya terminó.',
+    GAME_NOT_PLAYING: 'La partida todavía no ha empezado.',
+    GAME_PAUSED: 'La partida está en pausa.',
+    GAME_ENDED: 'La partida ya terminó.',
     NOT_IN_TUTORIAL: 'La práctica solo está disponible durante el tutorial.',
     TASK_NOT_FOUND: 'Esa tarea no existe.',
     INCIDENT_NOT_ACTIVE: 'El incidente ya no está activo.',

@@ -20,8 +20,6 @@ import type {
   CoverageInfo,
   DepartmentId,
   Evidence,
-  AssessPayload,
-  AssessResult,
   FacilitatorAction,
   FacilitatorPlayer,
   GameSettings,
@@ -111,6 +109,8 @@ export interface RoomEvents {
   'incident:progress': [IncidentPublic];
   'incident:end': [payload: { id: number; success: boolean }];
   ended: [Report];
+  /** El jugador terminó la práctica y espera (o puede empezar) su auditoría. */
+  ready: [playerId: string];
   reset: [];
 }
 
@@ -269,9 +269,6 @@ export class Room extends EventEmitter<RoomEvents> {
         break;
       case 'start':
         if (s.state !== 'LOBBY' && s.state !== 'TUTORIAL') return fail('INVALID_ACTION');
-        if (this.connectedCount() === 0) {
-          return fail('INVALID_ACTION', 'No hay jugadores conectados para iniciar la auditoría.');
-        }
         this.startMatch();
         break;
       case 'pause':
@@ -318,6 +315,16 @@ export class Room extends EventEmitter<RoomEvents> {
     };
   }
 
+  /** Aplica nuevas reglas a una auditoría que aún no empezó (sala de espera). */
+  reconfigure(next: GameSettings): void {
+    const maxPlayers = this.cfg.maxPlayers;
+    this.loadSettings(next);
+    this.cfg.maxPlayers = maxPlayers;
+    if (this.session.state === 'TUTORIAL' || this.session.state === 'LOBBY') {
+      this.session.incidents = createIncidents(this.cfg.incidentStartsSec);
+    }
+  }
+
   /** Copia los ajustes a la configuración viva (sin tocar la sesión). */
   loadSettings(next: GameSettings): void {
     const c = this.cfg;
@@ -328,6 +335,18 @@ export class Room extends EventEmitter<RoomEvents> {
     c.incidentStartsSec = [...next.incidents.startsSec];
     c.incidentWindowSec = next.incidents.windowSec;
     c.incidentPoints = next.incidents.points;
+  }
+
+  /**
+   * Quien entra con la partida ya en marcha juega solo el tiempo que queda: se recorta la duración
+   * de su auditoría y se adelantan los incidentes que todavía no han ocurrido.
+   */
+  retimeForLateStart(remainingSec: number, elapsedSec: number): void {
+    this.cfg.matchSeconds = Math.max(1, Math.round(remainingSec));
+    this.cfg.incidentStartsSec = this.cfg.incidentStartsSec
+      .map((t) => Math.round(t - elapsedSec))
+      .filter((t) => t > 0 && t < this.cfg.matchSeconds);
+    this.session.incidents = createIncidents(this.cfg.incidentStartsSec);
   }
 
   private startMatch(): void {
@@ -631,6 +650,7 @@ export class Room extends EventEmitter<RoomEvents> {
       rng: this.rng,
     });
     for (const e of evidences) p.seenEvidenceIds.add(e.id);
+    const shown = evidences.map((e) => presentEvidence(e, this.rng));
     const inst: TaskInstance = {
       id: randomUUID(),
       playerId: p.id,
@@ -640,12 +660,11 @@ export class Room extends EventEmitter<RoomEvents> {
       startedAt: this.now(),
       limitMs: seconds * 1000,
       evidences,
-      presented: evidences.map((e) => presentEvidence(e, this.rng)),
+      presented: shown.map((x) => x.view),
+      correctOptions: new Map(evidences.map((e, i) => [e.id, shown[i]!.correctOption])),
       incidentId,
       submitted: false,
       consulted: new Map(),
-      correctIds: null,
-      assessed: false,
     };
     this.instances.set(inst.id, inst);
     p.open = inst;
@@ -745,53 +764,6 @@ export class Room extends EventEmitter<RoomEvents> {
     });
   }
 
-  /**
-   * Autoevaluación de una tarea ya entregada: el jugador marca los criterios que cumplió su hallazgo.
-   * Solo cuentan los casos que decidió bien; los puntos de razonamiento se suman al total.
-   */
-  taskAssess(playerId: string, payload: AssessPayload): Res<AssessResult> {
-    const p = this.session.players.get(playerId);
-    if (!p) return fail('NOT_JOINED');
-    if (this.session.state === 'ENDED') return fail('GAME_ENDED');
-    const inst = this.instances.get(payload.instanceId);
-    if (!inst) return fail('INSTANCE_NOT_FOUND');
-    if (inst.playerId !== p.id) return fail('INSTANCE_NOT_YOURS');
-    if (!inst.submitted || inst.kind !== 'task' || !inst.correctIds) {
-      return fail('INVALID_ACTION', 'Esta tarea no tiene autoevaluación.');
-    }
-    if (inst.assessed)
-      return fail('INVALID_ACTION', 'Ya enviaste tu autoevaluación de esta tarea.');
-    const record = p.answers.find((r) => r.kind === 'task' && r.taskId === inst.taskId);
-    if (!record) return fail('INSTANCE_NOT_FOUND');
-
-    let metTotal = 0;
-    let criteriaAll = 0;
-    for (const item of record.items) {
-      const ev = inst.evidences.find((e) => e.id === item.evidenceId)!;
-      criteriaAll += ev.criteria.length;
-      if (!inst.correctIds.has(ev.id)) continue;
-      const ticked = payload.met.find((m) => m.evidenceId === ev.id)?.criteria ?? [];
-      const valid = new Set(ev.criteria.map((c) => c.id));
-      const met = new Set(ticked.filter((id) => valid.has(id))).size;
-      item.criteriaMet = met;
-      metTotal += met;
-    }
-    const points =
-      criteriaAll > 0 ? Math.round((REASONING_POINTS * inst.level * metTotal) / criteriaAll) : 0;
-    inst.assessed = true;
-    record.reasoningPoints = points;
-    record.pointsAwarded += points;
-    p.points += points;
-    this.emit('self', p.id);
-    this.emit('dirty');
-    return ok({
-      reasoningPoints: points,
-      met: metTotal,
-      total: criteriaAll,
-      totalPoints: p.points,
-    });
-  }
-
   // ---------- Práctica ----------
 
   practiceRequest(playerId: string): Res<TaskInstancePublic> {
@@ -830,6 +802,7 @@ export class Room extends EventEmitter<RoomEvents> {
     p.stage = 'ready';
     this.emit('dirty');
     this.emit('self', p.id);
+    this.emit('ready', p.id);
     return ok(result);
   }
 
@@ -848,7 +821,7 @@ export class Room extends EventEmitter<RoomEvents> {
       submittedAt,
       limitMs: inst.limitMs,
     });
-    const graded = gradeAnswers(inst.evidences, submitted, timing.late);
+    const graded = gradeAnswers(inst.evidences, submitted, inst.correctOptions, timing.late);
     const correct = graded.filter((g) => g.correct).length;
     const rawPts = computePoints({
       level: inst.level,
@@ -870,26 +843,31 @@ export class Room extends EventEmitter<RoomEvents> {
             })),
           )
         : undefined;
-    const awarded = Math.max(0, rawPts.points - (nc ? ncPenalty(nc) : 0));
+    // Razonamiento: puntos por elegir el hallazgo correcto en los casos que decidió bien.
+    const findingsOk = graded.filter((g) => g.findingOk).length;
+    const reasoning =
+      inst.kind === 'task' && graded.length > 0
+        ? Math.round((REASONING_POINTS * inst.level * findingsOk) / graded.length)
+        : 0;
+    const awarded = Math.max(0, rawPts.points + reasoning - (nc ? ncPenalty(nc) : 0));
     const pts = { ...rawPts, points: awarded };
-    const ncLost = rawPts.points - awarded;
+    const ncLost = rawPts.points + reasoning - awarded;
 
     inst.submitted = true;
     p.open = null;
 
-    inst.correctIds = new Set(
-      inst.evidences.filter((_, i) => graded[i]!.correct).map((ev) => ev.id),
-    );
+    const optionText = (ev: Evidence, id: string | null): string | null =>
+      inst.presented.find((v) => v.id === ev.id)?.options.find((o) => o.id === id)?.text ?? null;
     const items: ResultItem[] = inst.evidences.map((ev: Evidence, i) => ({
       evidenceId: ev.id,
       text: ev.text,
       given: graded[i]!.given as ResultItem['given'],
       answer: ev.answer,
-      note: graded[i]!.note,
       correct: graded[i]!.correct,
       why: ev.why,
-      model: ev.model,
-      criteria: ev.criteria,
+      choice: optionText(ev, graded[i]!.choice),
+      finding: ev.finding,
+      findingOk: graded[i]!.findingOk,
       records: ev.records.map((r) => ({
         id: r.id,
         name: r.name,
@@ -920,11 +898,12 @@ export class Room extends EventEmitter<RoomEvents> {
           text: ev.text,
           given: graded[i]!.given,
           answer: ev.answer,
-          note: graded[i]!.note,
           correct: graded[i]!.correct,
-          criteriaTotal: ev.criteria.length,
+          choice: optionText(ev, graded[i]!.choice),
+          findingOk: graded[i]!.findingOk,
         })),
         pointsAwarded: pts.points,
+        ...(reasoning > 0 ? { reasoningPoints: reasoning } : {}),
         ...(nc ? { nc, ncPenalty: ncLost } : {}),
       };
       p.answers.push(record);
@@ -961,6 +940,7 @@ export class Room extends EventEmitter<RoomEvents> {
       levelAfter: p.level,
       totalPoints: p.points,
       tasksCompleted: p.tasksCompleted,
+      reasoningPoints: reasoning,
       reasoningMax: inst.kind === 'task' ? REASONING_POINTS * inst.level : 0,
       ...(nc ? { nc, ncPenalty: ncLost } : {}),
       ...(incidentInfo ? { incident: incidentInfo } : {}),

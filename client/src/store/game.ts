@@ -1,12 +1,12 @@
 import { create } from 'zustand';
 import type {
   Answer,
-  AssessResult,
   Catalog,
   DepartmentId,
   FacilitatorAction,
   FacilitatorState,
   GameSettings,
+  MatchInfo,
   PublicState,
   RecordOpened,
   Report,
@@ -58,11 +58,11 @@ const storage = {
   },
 };
 
-/** Lo que el jugador entrega de cada caso: su decisión y el hallazgo que redactó. */
+/** Lo que el jugador entrega de cada caso: su decisión y la opción de hallazgo que eligió. */
 export interface SubmittedCase {
   evidenceId: string;
   given: Answer | null;
-  note: string;
+  choice: string | null;
 }
 
 interface GameStore {
@@ -78,8 +78,8 @@ interface GameStore {
   result: TaskResult | null;
   /** Registros ya abiertos de la tarea actual, por caso. */
   opened: Record<string, RecordOpened[]>;
-  /** Autoevaluación de la tarea del resultado: enviada o no. */
-  assess: AssessResult | null;
+  /** Sala de espera y marcador de la partida común. */
+  match: MatchInfo | null;
   view: View;
   listDept: DepartmentId | null;
   cards: TaskCard[];
@@ -104,10 +104,6 @@ interface GameStore {
   submitTask: (answers: SubmittedCase[]) => Promise<boolean>;
   /** Solicita un registro del caso (hay un máximo de consultas por caso). */
   inspectRecord: (evidenceId: string, recordId: string) => Promise<void>;
-  /** Envía los criterios que el jugador marcó como cumplidos. */
-  assessTask: (met: { evidenceId: string; criteria: string[] }[]) => Promise<boolean>;
-  startAudit: () => Promise<void>;
-  resumeAudit: () => Promise<void>;
   endAudit: () => Promise<void>;
   /** Olvida la auditoría terminada y vuelve a la pantalla de entrada. */
   newAudit: () => void;
@@ -234,6 +230,7 @@ export const useGame = create<GameStore>((set, get) => {
       sfx('podium');
     });
     s.on('facilitator:state', (facilitator) => set({ facilitator }));
+    s.on('match:update', (match) => set({ match }));
     s.on('audit:cleared', () => {
       // El docente borró los resultados: esta auditoría ya no existe.
       storage.del(TOKEN_KEY);
@@ -245,7 +242,7 @@ export const useGame = create<GameStore>((set, get) => {
         result: null,
         report: null,
         opened: {},
-        assess: null,
+        match: null,
         cards: [],
         listDept: null,
         view: 'map',
@@ -266,7 +263,7 @@ export const useGame = create<GameStore>((set, get) => {
     instanceAt: 0,
     result: null,
     opened: {},
-    assess: null,
+    match: null,
     view: 'map',
     listDept: null,
     cards: [],
@@ -313,7 +310,7 @@ export const useGame = create<GameStore>((set, get) => {
       const res = await request<TaskInstancePublic>('practice:request', {});
       set({ busy: false });
       if (!res.ok) return get().pushToast(errorText(res.error.code, res.error.message), 'bad');
-      set({ instance: res.data, instanceAt: Date.now(), result: null, opened: {}, assess: null });
+      set({ instance: res.data, instanceAt: Date.now(), result: null, opened: {} });
     },
 
     async submitPractice(answers) {
@@ -334,7 +331,7 @@ export const useGame = create<GameStore>((set, get) => {
         }
         return false; // red caída o servidor ocupado: se reintenta
       }
-      set({ instance: null, result: res.data, assess: null });
+      set({ instance: null, result: res.data });
       return true;
     },
 
@@ -370,7 +367,6 @@ export const useGame = create<GameStore>((set, get) => {
         view: 'task',
         result: null,
         opened: {},
-        assess: null,
       });
     },
 
@@ -393,7 +389,7 @@ export const useGame = create<GameStore>((set, get) => {
         return false; // red caída o servidor ocupado: se reintenta
       }
       const r = res.data;
-      set({ instance: null, result: r, view: 'result', assess: null });
+      set({ instance: null, result: r, view: 'result' });
       sfx(r.accuracy >= 0.5 ? 'correct' : 'wrong');
       if (r.levelAfter > r.levelBefore) {
         const name = es.levels[r.levelAfter];
@@ -427,43 +423,6 @@ export const useGame = create<GameStore>((set, get) => {
       });
     },
 
-    async assessTask(met) {
-      const { result } = get();
-      if (!result) return false;
-      // La práctica no suma puntos: la autoevaluación se hace solo para aprender.
-      if (result.kind !== 'task') {
-        set({ assess: { reasoningPoints: 0, met: 0, total: 0, totalPoints: result.totalPoints } });
-        return true;
-      }
-      set({ busy: true });
-      const res = await request<AssessResult>('task:assess', {
-        instanceId: result.instanceId,
-        met,
-      });
-      set({ busy: false });
-      if (!res.ok) {
-        get().pushToast(errorText(res.error.code, res.error.message), 'bad');
-        return false;
-      }
-      sfx('correct');
-      set({ assess: res.data });
-      return true;
-    },
-
-    async startAudit() {
-      if (get().busy) return;
-      set({ busy: true });
-      const res = await request<null>('audit:start', {});
-      set({ busy: false });
-      if (!res.ok) get().pushToast(errorText(res.error.code, res.error.message), 'bad');
-      else sfx('levelup');
-    },
-
-    async resumeAudit() {
-      const res = await request<null>('audit:resume', {});
-      if (!res.ok) get().pushToast(errorText(res.error.code, res.error.message), 'bad');
-    },
-
     newAudit() {
       storage.del(TOKEN_KEY);
       pausedSince = null;
@@ -474,7 +433,7 @@ export const useGame = create<GameStore>((set, get) => {
         result: null,
         report: null,
         opened: {},
-        assess: null,
+        match: null,
         cards: [],
         listDept: null,
         view: 'map',
@@ -488,7 +447,7 @@ export const useGame = create<GameStore>((set, get) => {
     },
 
     closeResult() {
-      set({ result: null, view: 'map', assess: null });
+      set({ result: null, view: 'map' });
     },
 
     backToMap() {

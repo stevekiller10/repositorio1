@@ -1,6 +1,7 @@
 import { INCIDENT_DEPARTMENT } from '@auditas/shared';
 import { Avatar } from '../components/Avatar';
 import { MapBoard } from '../components/MapBoard';
+import { RankingPanel } from '../components/Ranking';
 import { CoveragePanel, IncidentPanel, MatchClock } from '../components/Panels';
 import { Button, Chip, Panel, deptColor } from '../components/ui';
 import { es, formatPoints } from '../i18n/es';
@@ -160,6 +161,7 @@ export function MapScreen() {
 
       <div className="bottom-row">
         <CoveragePanel state={state} />
+        <RankingPanel />
         <IncidentPanel
           state={state}
           joined={joined}

@@ -25,7 +25,7 @@ export function TaskScreen({ practice }: { practice: boolean }) {
 
   const [index, setIndex] = useState(0);
   const [decisions, setDecisions] = useState<Record<string, Answer>>({});
-  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [choices, setChoices] = useState<Record<string, string>>({});
   const [locked, setLocked] = useState(false);
   const submitted = useRef(false);
   const lastTick = useRef<number | null>(null);
@@ -42,21 +42,21 @@ export function TaskScreen({ practice }: { practice: boolean }) {
   useEffect(() => {
     setIndex(0);
     setDecisions({});
-    setNotes({});
+    setChoices({});
     setLocked(false);
     submitted.current = false;
     lastTick.current = null;
   }, [instanceId]);
 
   const submit = useCallback(
-    (d: Record<string, Answer>, n: Record<string, string>) => {
+    (d: Record<string, Answer>, c: Record<string, string>) => {
       if (submitted.current || !instance) return;
       submitted.current = true;
       setLocked(true);
       const payload: SubmittedCase[] = instance.evidences.map((e) => ({
         evidenceId: e.id,
         given: d[e.id] ?? null,
-        note: n[e.id] ?? '',
+        choice: c[e.id] ?? null,
       }));
       const id = instance.instanceId;
       // Si falla por la red, se reintenta mientras la tarea siga abierta.
@@ -79,8 +79,8 @@ export function TaskScreen({ practice }: { practice: boolean }) {
 
   // Se acabó el tiempo: se envía lo respondido hasta ahora.
   useEffect(() => {
-    if (instance && !paused && remaining <= 0) submit(decisions, notes);
-  }, [instance, paused, remaining, decisions, notes, submit]);
+    if (instance && !paused && remaining <= 0) submit(decisions, choices);
+  }, [instance, paused, remaining, decisions, choices, submit]);
 
   // Tictac discreto en los últimos segundos.
   useEffect(() => {
@@ -107,9 +107,10 @@ export function TaskScreen({ practice }: { practice: boolean }) {
   const last = index + 1 >= total;
 
   const onNext = () => {
-    if (locked || submitted.current || !(evidence.id in decisions)) return;
+    if (locked || submitted.current || !(evidence.id in decisions) || !(evidence.id in choices))
+      return;
     sfx('answer');
-    if (last) submit(decisions, notes);
+    if (last) submit(decisions, choices);
     else setIndex(index + 1);
   };
 
@@ -177,11 +178,11 @@ export function TaskScreen({ practice }: { practice: boolean }) {
             queryLimit={instance.queryLimit}
             opened={opened[evidence.id] ?? []}
             decision={decisions[evidence.id] ?? null}
-            note={notes[evidence.id] ?? ''}
+            choice={choices[evidence.id] ?? null}
             locked={locked || busy}
             last={last}
             onDecision={(a) => setDecisions((d) => ({ ...d, [evidence.id]: a }))}
-            onNote={(text) => setNotes((n) => ({ ...n, [evidence.id]: text }))}
+            onChoice={(id) => setChoices((c) => ({ ...c, [evidence.id]: id }))}
             onInspect={(recordId) => void inspectRecord(evidence.id, recordId)}
             onNext={onNext}
           />

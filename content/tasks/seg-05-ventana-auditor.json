@@ -1,108 +1,200 @@
 {
   "id": "seg-05-ventana-auditor",
   "department": "seguridad",
-  "controlIds": ["A.8.34"],
+  "controlIds": [
+    "A.8.34"
+  ],
   "template": "case",
   "title": "Ventana del auditor",
   "npcLine": "Camila: «Hasta la auditoría puede dañar un sistema en vivo. Mira cómo se organizaron las consultas del auditor a nuestros sistemas y dime si el servicio quedó protegido.»",
   "evidences": [
     {
       "id": "SEG5-01",
-      "text": "La auditora necesitaba consultar evidencia directamente en producción (ACT-06). Revisa cómo se organizó su acceso.",
+      "text": "Revisa cómo se organizó el acceso de la auditora para consultar evidencia directamente en producción.",
       "answer": "conformidad",
       "difficulty": 1,
       "why": "La consulta se planificó con el responsable del sistema, con ventana definida y permiso temporal de solo lectura, lo que protege el servicio durante la prueba de auditoría.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica el acuerdo con el custodio con ventana de dos horas." },
-        { "id": "c2", "text": "Verifica que el permiso fue de solo lectura y se retiró al terminar." },
-        { "id": "c3", "text": "Recomienda conservar el acuerdo y el registro de permisos como evidencia." }
+      "finding": "La consulta se acordó con el custodio en una ventana de dos horas, con cuenta temporal de solo lectura retirada después. Se cumple; guardar el acuerdo.",
+      "distractors": [
+        "La auditora consultó producción con una cuenta permanente de lectura y escritura, sin acuerdo con el custodio. No se cumple; acordar ventana y solo lectura.",
+        "La consulta se acordó con el custodio, pero la cuenta siguió activa después de la ventana. No se cumple; retirar la cuenta al terminar cada consulta.",
+        "La consulta se acordó con el custodio, con ventana de dos horas y solo lectura. Se cumple; mover la ventana al pico de pedidos para ver el sistema bajo carga."
       ],
-      "model": "Hallazgo: antes de consultar producción, la auditora acordó con el custodio una ventana jueves 10:00 a 12:00 y recibió una cuenta temporal de solo lectura que se retiró a las 12:05. Se cumple A.8.34. Recomendación: guardar el acuerdo y el registro de permisos entre la evidencia de la auditoría.",
       "records": [
-        { "id": "r1", "name": "Acuerdo de prueba de auditoría", "detail": "Auditora ext-01 y custodio de producción ops-02: ventana jueves 10:00 a 12:00, solo lectura, sin escritura sobre producción.", "key": true },
-        { "id": "r2", "name": "Registro de permisos temporales", "detail": "Cuenta aud-01 · producción · Solo lectura · vigencia 10:00 a 12:00 · retirada a las 12:05.", "key": true },
-        { "id": "r3", "name": "Pedidos por hora", "detail": "Pico de pedidos entre las 11:00 y las 14:00." },
-        { "id": "r4", "name": "Calendario de capacitaciones", "detail": "Taller de Git el próximo trimestre." }
+        {
+          "id": "r1",
+          "name": "Acuerdo de prueba de auditoría",
+          "detail": "Auditora ext-01 y custodio de producción ops-02: ventana jueves 10:00 a 12:00, solo lectura, sin escritura sobre producción.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registro de permisos temporales",
+          "detail": "Cuenta aud-01 · producción · Solo lectura · vigencia 10:00 a 12:00 · retirada a las 12:05.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Pedidos por hora",
+          "detail": "Pico de pedidos entre las 11:00 y las 14:00."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de capacitaciones",
+          "detail": "Taller de Git el próximo trimestre."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG5-02",
-      "text": "El sistema de pedidos se puso lento un día durante una auditoría. Revisa qué relación tuvo con las consultas del auditor.",
+      "text": "Revisa qué relación tuvo con las consultas del auditor la lentitud del sistema de pedidos durante una auditoría.",
       "answer": "no_conformidad",
       "difficulty": 1,
       "why": "Las pruebas de auditoría sobre sistemas operativos deben acordarse con su responsable, con ventana y acceso de solo lectura; aquí no hubo acuerdo, ventana ni límite y el servicio se vio afectado.",
-      "criteria": [
-        { "id": "c1", "text": "Relaciona la lentitud con las consultas de aud-02 en producción." },
-        { "id": "c2", "text": "Señala que no hay acuerdo con el custodio ni ventana, y que el permiso incluía escritura." },
-        { "id": "c3", "text": "Recomienda acordar ventana y solo lectura antes de cada prueba y fuera del horario pico." }
+      "finding": "aud-02 consultó producción en horario de pedidos sin acuerdo con el custodio, sin ventana y con escritura. Acordar ventana y solo lectura antes de cada prueba.",
+      "distractors": [
+        "La lentitud del sistema de pedidos fue ajena a la auditoría y se debió al pico normal de pedidos. Se cumple; registrar la incidencia y seguir.",
+        "aud-02 tenía acuerdo con el custodio y ventana, pero su consulta causó pérdida de datos. Restaurar copias de seguridad y acordar solo lectura.",
+        "aud-02 consultó producción sin acuerdo con el custodio y con escritura, y el sistema se puso lento. Prohibir a los auditores consultar producción en cualquier caso."
       ],
-      "model": "Hallazgo: aud-02 consultó producción en horario de pedidos sin acuerdo con el custodio, sin ventana y con permiso de lectura y escritura sin vigencia; la lentitud de 11:20 a 11:50 coincide con sus consultas. Recomendación: acordar ventana y solo lectura con el custodio y evitar el horario pico.",
       "records": [
-        { "id": "r1", "name": "Registro de incidencias", "detail": "Lentitud en pedidos de 11:20 a 11:50. Coincide con consultas de aud-02 sobre producción. Sin pérdida de datos.", "key": true },
-        { "id": "r2", "name": "Solicitud de acceso de aud-02", "detail": "Permiso: lectura y escritura en producción. Sin ventana ni vigencia. No consta acuerdo con el custodio.", "key": true },
-        { "id": "r3", "name": "Pedidos por hora", "detail": "Pico de pedidos entre las 11:00 y las 14:00." },
-        { "id": "r4", "name": "Correo del auditor", "detail": "«Voy a revisar la configuración de producción hoy por la mañana»." }
+        {
+          "id": "r1",
+          "name": "Registro de incidencias",
+          "detail": "Lentitud en pedidos de 11:20 a 11:50. Coincide con consultas de aud-02 sobre producción. Sin pérdida de datos.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Solicitud de acceso de aud-02",
+          "detail": "Permiso: lectura y escritura en producción. Sin ventana ni vigencia. No consta acuerdo con el custodio.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Pedidos por hora",
+          "detail": "Pico de pedidos entre las 11:00 y las 14:00."
+        },
+        {
+          "id": "r4",
+          "name": "Correo del auditor",
+          "detail": "«Voy a revisar la configuración de producción hoy por la mañana»."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG5-03",
-      "text": "Un equipo auditor quería probar rápido sobre producción. Revisa cómo se resolvió su solicitud.",
+      "text": "Revisa cómo se resolvió la solicitud de un equipo auditor que quería probar rápido sobre producción.",
       "answer": "conformidad",
       "difficulty": 2,
       "why": "El custodio limitó el acceso a lo necesario: rechazó la escritura y ofreció extractos de solo lectura con ventana, de modo que la auditoría avanzó sin poner en riesgo el servicio.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que el custodio rechazó la escritura en producción." },
-        { "id": "c2", "text": "Nota que se ofrecieron extractos de solo lectura con ventana definida." },
-        { "id": "c3", "text": "Recomienda mantener este criterio y registrar los acuerdos de cada prueba." }
+      "finding": "El custodio rechazó la escritura y ofreció extractos de solo lectura con ventana; el equipo aceptó. Se cumple; mantener el criterio y registrar los acuerdos.",
+      "distractors": [
+        "El custodio concedió escritura en producción al equipo auditor para agilizar la prueba. No se cumple; limitar el acceso a solo lectura y con ventana definida.",
+        "El custodio rechazó la escritura, pero no fijó ventana ni cuenta temporal para la consulta. No se cumple; fijar ventana y cuenta temporal antes de la prueba de auditoría.",
+        "El custodio rechazó la escritura y ofreció extractos de solo lectura. Se cumple; ofrecer también escritura fuera del horario pico para agilizar pruebas."
       ],
-      "model": "Hallazgo: el equipo auditor pidió escritura en producción para probar rápido; el custodio ops-02 la rechazó, ofreció extractos de solo lectura y se fijó una ventana el viernes de 09:00 a 10:00 con la cuenta aud-03. Se cumple A.8.34. Recomendación: mantener este criterio y registrar los acuerdos.",
       "records": [
-        { "id": "r1", "name": "Acta de la reunión con el custodio", "detail": "El equipo auditor pidió escritura para probar rápido. ops-02 la rechazó y ofreció extractos de solo lectura de la bitácora de despliegues. El equipo aceptó.", "key": true },
-        { "id": "r2", "name": "Registro de permisos temporales", "detail": "Cuenta aud-03 · producción · Solo lectura · viernes 09:00 a 10:00.", "key": true },
-        { "id": "r3", "name": "Plan de auditoría", "detail": "Revisión de la gestión de cambios de la aplicación de pedidos; entrevistas y muestreo de tickets." },
-        { "id": "r4", "name": "Pedidos por hora", "detail": "Poco volumen los viernes por la mañana." }
+        {
+          "id": "r1",
+          "name": "Acta de la reunión con el custodio",
+          "detail": "El equipo auditor pidió escritura para probar rápido. ops-02 la rechazó y ofreció extractos de solo lectura de la bitácora de despliegues. El equipo aceptó.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registro de permisos temporales",
+          "detail": "Cuenta aud-03 · producción · Solo lectura · viernes 09:00 a 10:00.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Plan de auditoría",
+          "detail": "Revisión de la gestión de cambios de la aplicación de pedidos; entrevistas y muestreo de tickets."
+        },
+        {
+          "id": "r4",
+          "name": "Pedidos por hora",
+          "detail": "Poco volumen los viernes por la mañana."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG5-04",
-      "text": "La auditoría acordó una ventana con el custodio para consultar producción. ¿Qué concluirías sobre cómo quedó protegido el sistema?",
+      "text": "Revisa cómo quedó protegido el sistema cuando la auditoría acordó una ventana con el custodio para consultar producción.",
       "answer": "no_conformidad",
       "difficulty": 2,
       "why": "Aunque la ventana se acordó, el permiso debía ser de solo lectura; una cuenta con escritura sobre producción pone en riesgo el servicio y no cumple la protección durante la prueba.",
-      "criteria": [
-        { "id": "c1", "text": "Reconoce que sí hubo ventana acordada con el custodio." },
-        { "id": "c2", "text": "Identifica que la cuenta aud-04 tenía lectura y escritura en producción." },
-        { "id": "c3", "text": "Recomienda reducir el permiso a solo lectura y revisar cualquier cambio hecho." }
+      "finding": "Hubo ventana, pero aud-04 recibió lectura y escritura en producción e hizo un cambio sin ticket. Reducir a solo lectura y revisar ese cambio.",
+      "distractors": [
+        "Hubo ventana acordada con el custodio y la cuenta aud-04 tuvo vigencia limitada. Se cumple; conservar el acuerdo de prueba y el registro de permisos.",
+        "No hubo ventana acordada con el custodio y aud-04 consultó producción fuera de horario. Acordar una ventana con el custodio antes de cada prueba.",
+        "La cuenta aud-04 tuvo escritura y cambió la configuración sin ticket. Basta con abrir un ticket después y mantener el permiso de escritura."
       ],
-      "model": "Hallazgo: la ventana del martes de 14:00 a 16:00 se acordó con el custodio, pero la cuenta aud-04 recibió lectura y escritura en producción, y el registro muestra un cambio de configuración a las 14:35. Recomendación: limitar el permiso a solo lectura y revisar ese cambio.",
       "records": [
-        { "id": "r1", "name": "Acuerdo de prueba de auditoría", "detail": "Ventana: martes 14:00 a 16:00, acordada con el custodio ops-02. El acuerdo no menciona el tipo de permiso.", "key": true },
-        { "id": "r2", "name": "Registro de permisos temporales", "detail": "Cuenta aud-04 · producción · Lectura y escritura · vigencia martes 14:00 a 16:00.", "key": true },
-        { "id": "r3", "name": "Bitácora de producción", "detail": "Un cambio de configuración desde aud-04 a las 14:35, sin ticket asociado." },
-        { "id": "r4", "name": "Pedidos por hora", "detail": "Volumen medio a esa hora." }
+        {
+          "id": "r1",
+          "name": "Acuerdo de prueba de auditoría",
+          "detail": "Ventana: martes 14:00 a 16:00, acordada con el custodio ops-02. El acuerdo no menciona el tipo de permiso.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registro de permisos temporales",
+          "detail": "Cuenta aud-04 · producción · Lectura y escritura · vigencia martes 14:00 a 16:00.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Bitácora de producción",
+          "detail": "Un cambio de configuración desde aud-04 a las 14:35, sin ticket asociado."
+        },
+        {
+          "id": "r4",
+          "name": "Pedidos por hora",
+          "detail": "Volumen medio a esa hora."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG5-05",
-      "text": "La ventana de consulta de una auditora terminó y su acceso siguió activo un rato más. ¿Qué concluirías?",
+      "text": "Revisa el acceso de una auditora que se mantuvo más allá de su ventana de consulta original.",
       "answer": "conformidad",
       "difficulty": 3,
       "why": "La ampliación fue pedida y aprobada por el custodio antes del vencimiento, quedó documentada y mantuvo el acceso de solo lectura, por lo que no es un uso fuera de lo acordado.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que el custodio aprobó la ampliación antes de que venciera la ventana." },
-        { "id": "c2", "text": "Verifica que quedó documentada y el acceso siguió siendo de solo lectura." },
-        { "id": "c3", "text": "Recomienda anotar siempre las ampliaciones y confirmar que el acceso se retire." }
+      "finding": "La ventana se amplió a 13:00 con aprobación del custodio anotada, y el acceso siguió de solo lectura. Se cumple; documentar las ampliaciones.",
+      "distractors": [
+        "El acceso de aud-05 siguió activo tras vencer la ventana, sin aprobación del custodio. No se cumple; retirar la cuenta al vencer la ventana.",
+        "La ampliación la aprobó el custodio, pero aud-05 pasó a lectura y escritura y la cuenta no se retiró. No se cumple; reducir a solo lectura y retirarla.",
+        "La ventana se amplió con aprobación del custodio y el acceso siguió de solo lectura. Se cumple; dejar la cuenta aud-05 activa de forma permanente."
       ],
-      "model": "Hallazgo: la ventana de 10:00 a 12:00 se amplió hasta las 13:00 con la aprobación de ops-02 a las 11:40, anotada en el acuerdo; aud-05 conservó solo lectura y su cuenta se retiró a las 13:05. Se cumple A.8.34. Recomendación: seguir documentando las ampliaciones y el retiro.",
       "records": [
-        { "id": "r1", "name": "Acuerdo de prueba de auditoría", "detail": "Ventana original 10:00 a 12:00. Ampliación hasta 13:00 aprobada por ops-02 a las 11:40 y anotada en este acuerdo.", "key": true },
-        { "id": "r2", "name": "Registro de permisos temporales", "detail": "Cuenta aud-05 · producción · Solo lectura · vigencia ampliada a 13:00 el mismo día · retirada a las 13:05.", "key": true },
-        { "id": "r3", "name": "Registro de accesos de aud-05", "detail": "Consultas a las 12:20 sobre el registro de despliegues; todas de lectura." },
-        { "id": "r4", "name": "Pedidos por hora", "detail": "Pico de pedidos desde las 11:00; sin lentitud registrada." }
+        {
+          "id": "r1",
+          "name": "Acuerdo de prueba de auditoría",
+          "detail": "Ventana original 10:00 a 12:00. Ampliación hasta 13:00 aprobada por ops-02 a las 11:40 y anotada en este acuerdo.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registro de permisos temporales",
+          "detail": "Cuenta aud-05 · producción · Solo lectura · vigencia ampliada a 13:00 el mismo día · retirada a las 13:05.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Registro de accesos de aud-05",
+          "detail": "Consultas a las 12:20 sobre el registro de despliegues; todas de lectura."
+        },
+        {
+          "id": "r4",
+          "name": "Pedidos por hora",
+          "detail": "Pico de pedidos desde las 11:00; sin lentitud registrada."
+        }
       ],
       "validated": true
     }

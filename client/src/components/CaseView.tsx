@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ANSWERS, NOTE_MAX_LENGTH } from '@auditas/shared';
+import { ANSWERS } from '@auditas/shared';
 import type { Answer, PublicEvidence, RecordOpened } from '@auditas/shared';
 import { es } from '../i18n/es';
 import { AnswerIcon, DocumentIcon } from './Icons';
@@ -18,18 +18,18 @@ interface CaseViewProps {
   queryLimit: number;
   opened: RecordOpened[];
   decision: Answer | null;
-  note: string;
+  choice: string | null;
   locked: boolean;
   last: boolean;
   onDecision: (a: Answer) => void;
-  onNote: (text: string) => void;
+  onChoice: (optionId: string) => void;
   onInspect: (recordId: string) => void;
   onNext: () => void;
 }
 
 /**
- * Un caso: situación, registros que se pueden solicitar (con límite), decisión y hallazgo redactado.
- * La decisión se califica sola; el hallazgo se compara luego con el modelo en la autoevaluación.
+ * Un caso: situación, registros que se pueden solicitar (con límite), decisión y hallazgo elegido
+ * entre 4 opciones. Las dos respuestas se califican solas.
  */
 export function CaseView({
   evidence,
@@ -38,18 +38,18 @@ export function CaseView({
   queryLimit,
   opened,
   decision,
-  note,
+  choice,
   locked,
   last,
   onDecision,
-  onNote,
+  onChoice,
   onInspect,
   onNext,
 }: CaseViewProps) {
   const used = opened.length;
   const left = queryLimit - used;
 
-  // Atajos 1, 2 y 3 para decidir, salvo mientras se escribe el hallazgo.
+  // Atajos 1, 2 y 3 para decidir, salvo si hay un campo de texto activo.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || locked) return;
@@ -130,24 +130,30 @@ export function CaseView({
       </section>
 
       <section className="case-note">
-        <label htmlFor="case-note" className="kicker">
-          {es.task.noteLabel}
-        </label>
-        <textarea
-          id="case-note"
-          className="note-area"
-          rows={2}
-          maxLength={NOTE_MAX_LENGTH}
-          value={note}
-          disabled={locked}
-          placeholder={es.task.notePlaceholder}
-          onChange={(e) => onNote(e.target.value)}
-        />
+        <p className="kicker" id="case-options-label">
+          {es.task.chooseFinding}
+        </p>
+        <div className="options" role="radiogroup" aria-labelledby="case-options-label">
+          {evidence.options.map((o, i) => (
+            <button
+              key={o.id}
+              type="button"
+              role="radio"
+              aria-checked={choice === o.id}
+              className={`option-btn${choice === o.id ? ' chosen' : ''}`}
+              disabled={locked}
+              onClick={() => onChoice(o.id)}
+            >
+              <span className="option-letter" aria-hidden="true">
+                {'ABCD'[i]}
+              </span>
+              <span>{o.text}</span>
+            </button>
+          ))}
+        </div>
         <div className="note-foot">
-          <span className="note-count">
-            {note.length}/{NOTE_MAX_LENGTH}
-          </span>
-          <Button disabled={locked || decision === null} onClick={onNext}>
+          <span className="note-count">{es.task.needBoth}</span>
+          <Button disabled={locked || decision === null || choice === null} onClick={onNext}>
             {last ? es.task.submitTask : es.task.nextCase}
           </Button>
         </div>

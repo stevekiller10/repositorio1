@@ -35,7 +35,8 @@ export const PRACTICE = { n: 2, seconds: 150, level: 1 } as const;
 /** Registros que el jugador puede solicitar por caso antes de decidir. */
 export const RECORD_QUERY_LIMIT = 2;
 /** Largo máximo del hallazgo que redacta el jugador. */
-export const NOTE_MAX_LENGTH = 400;
+/** Hallazgos incorrectos que acompañan al correcto en cada caso (4 opciones en total). */
+export const DISTRACTOR_COUNT = 3;
 
 // Incidentes: un evento con tiempo límite que el jugador atiende solo
 export const INCIDENT_STARTS_SEC = [900, 1900];

@@ -5,7 +5,6 @@ import {
   BACKUP_INTERVAL_MS,
   RATE_LIMIT_PER_SEC,
   STATE_BROADCAST_MS,
-  assessSchema,
   deptEnterSchema,
   emptyPayloadSchema,
   facilitatorActionSchema,
@@ -88,6 +87,14 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
   const dirtyRooms = new Set<Room>();
   let flushTimer: NodeJS.Timeout | null = null;
   let panelDirty = false;
+  let matchDirty = false;
+  let matchTick = 0;
+  /** Sala de espera y marcador: a todos los jugadores conectados. */
+  const sendMatch = () => {
+    matchDirty = false;
+    const info = hub.matchInfo();
+    for (const id of bound.values()) sockets().get(id)?.emit('match:update', info);
+  };
   const flushPanel = () => {
     panelDirty = false;
     if (
@@ -106,6 +113,7 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
     for (const room of dirtyRooms) toOwner(room)?.emit('state:update', room.publicState());
     dirtyRooms.clear();
     if (panelDirty) flushPanel();
+    if (matchDirty) sendMatch();
   };
   const scheduleFlush = () => {
     if (!flushTimer) flushTimer = setTimeout(flush, 120);
@@ -123,6 +131,8 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
     room.on('dirty', () => {
       dirtyRooms.add(room);
       panelDirty = true;
+      // Fuera de la partida en marcha (sala de espera, pausa, fin) el marcador se envía al instante.
+      if (hub.phase !== 'PLAYING') matchDirty = true;
       scheduleFlush();
     });
     room.on('coverage', (cov) =>
@@ -150,6 +160,7 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
   hub.on('created', attachRoom);
   hub.on('dirty', () => {
     panelDirty = true;
+    matchDirty = true;
     scheduleFlush();
   });
   hub.on('cleared', () => {
@@ -171,6 +182,8 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
       if (room.session.state !== 'ENDED') dirtyRooms.add(room);
     }
     panelDirty = true;
+    // Durante el juego el marcador se refresca cada 3 s para no saturar la red.
+    if (++matchTick % 3 === 0) matchDirty = true;
     flush();
   }, STATE_BROADCAST_MS);
   const backups = setInterval(() => {
@@ -257,6 +270,7 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
       attach(room, player);
       reply(ok(welcomeFor(room, player)));
       socket.emit('state:update', room.publicState());
+      socket.emit('match:update', hub.matchInfo());
     });
 
     bind('player:rejoin', rejoinPayloadSchema, ({ token }, reply) => {
@@ -265,6 +279,7 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
       attach(found.room, found.player);
       reply(ok(welcomeFor(found.room, found.player)));
       socket.emit('state:update', found.room.publicState());
+      socket.emit('match:update', hub.matchInfo());
     });
 
     bind('viewer:join', emptyPayloadSchema, (_p, reply) => {
@@ -300,13 +315,31 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
       socket.emit('facilitator:state', hub.facilitatorState());
     });
 
-    // El docente solo termina todas las auditorías en curso o borra los resultados.
+    // El docente controla la partida común: iniciar, pausar, reanudar, terminar o abrir una nueva sala.
     bind('facilitator:action', facilitatorActionSchema, ({ action }, reply) => {
       if (!data.facilitator) return reply(fail('NOT_AUTHORIZED'));
-      if (action === 'end') hub.endAll();
-      else if (action === 'reset') hub.clear();
-      else return reply(fail('INVALID_ACTION'));
-      reply(ok(null));
+      let res: AckResponse<null> = ok(null);
+      switch (action) {
+        case 'start':
+          res = hub.startAll();
+          if (res.ok) log('El docente inició la partida.');
+          break;
+        case 'pause':
+          res = hub.pauseAll();
+          break;
+        case 'resume':
+          res = hub.resumeAll();
+          break;
+        case 'end':
+          hub.endAll();
+          break;
+        case 'reset':
+          hub.clear();
+          break;
+        default:
+          res = fail('INVALID_ACTION');
+      }
+      reply(res);
       flush();
     });
 
@@ -318,19 +351,7 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
       flush();
     });
 
-    // Acciones del propio jugador sobre su auditoría.
-    bind('audit:start', emptyPayloadSchema, (_p, reply) => {
-      const m = mine(reply);
-      if (!m) return;
-      if (!m.player.practiceDone) {
-        return reply(fail('INVALID_ACTION', 'Termina primero la práctica.'));
-      }
-      reply(m.room.facilitatorAction('start'));
-    });
-    bind('audit:resume', emptyPayloadSchema, (_p, reply) => {
-      const m = mine(reply);
-      if (m) reply(m.room.facilitatorAction('resume'));
-    });
+    // Acción del propio jugador: terminar su auditoría antes de tiempo.
     bind('audit:end', emptyPayloadSchema, (_p, reply) => {
       const m = mine(reply);
       if (m) reply(m.room.facilitatorAction('end'));
@@ -359,10 +380,6 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
     bind('task:submit', taskSubmitSchema, (payload, reply) => {
       const m = mine(reply);
       if (m) reply(m.room.taskSubmit(m.player.id, payload));
-    });
-    bind('task:assess', assessSchema, (payload, reply) => {
-      const m = mine(reply);
-      if (m) reply(m.room.taskAssess(m.player.id, payload));
     });
 
     socket.on('disconnect', () => {

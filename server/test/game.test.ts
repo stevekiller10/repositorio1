@@ -35,11 +35,8 @@ const ev = (id: string, difficulty: 1 | 2 | 3, answer: Answer): Evidence => ({
   answer,
   difficulty,
   why: 'motivo',
-  criteria: [
-    { id: 'c1', text: 'criterio uno' },
-    { id: 'c2', text: 'criterio dos' },
-  ],
-  model: 'hallazgo modelo',
+  finding: 'hallazgo correcto',
+  distractors: ['falso uno', 'falso dos', 'falso tres'],
   records: [
     { id: 'r1', name: 'Registro 1', detail: 'detalle 1', key: true },
     { id: 'r2', name: 'Registro 2', detail: 'detalle 2' },
@@ -150,19 +147,42 @@ describe('scoring', () => {
 
   it('las no respondidas o fuera de las evidencias cuentan como incorrectas', () => {
     const evs = BANK.slice(0, 3);
-    const graded = gradeAnswers(evs, [
-      { evidenceId: 'a1', given: 'conformidad' },
-      { evidenceId: 'a2', given: 'conformidad' },
-      { evidenceId: 'zzz', given: 'conformidad' },
-    ]);
+    const graded = gradeAnswers(
+      evs,
+      [
+        { evidenceId: 'a1', given: 'conformidad' },
+        { evidenceId: 'a2', given: 'conformidad' },
+        { evidenceId: 'zzz', given: 'conformidad' },
+      ],
+      new Map(),
+    );
     expect(graded.map((g) => g.correct)).toEqual([true, false, false]);
     expect(graded[2]!.given).toBeNull();
+  });
+
+  it('el hallazgo solo cuenta si se eligió la opción correcta y la decisión también lo fue', () => {
+    const graded = gradeAnswers(
+      BANK.slice(0, 3),
+      [
+        { evidenceId: 'a1', given: 'conformidad', choice: 'b' },
+        { evidenceId: 'a2', given: 'conformidad', choice: 'c' },
+        { evidenceId: 'a3', given: 'conformidad', choice: 'a' },
+      ],
+      new Map([
+        ['a1', 'b'],
+        ['a2', 'c'],
+        ['a3', 'd'],
+      ]),
+    );
+    // a1: decisión y hallazgo bien; a2: hallazgo bien pero decisión mal; a3: decisión bien, hallazgo mal.
+    expect(graded.map((g) => g.findingOk)).toEqual([true, false, false]);
   });
 
   it('con respuestas anuladas todo es incorrecto', () => {
     const graded = gradeAnswers(
       BANK.slice(0, 2),
-      [{ evidenceId: 'a1', given: 'conformidad' }],
+      [{ evidenceId: 'a1', given: 'conformidad', choice: 'a' }],
+      new Map([['a1', 'a']]),
       true,
     );
     expect(graded.every((g) => !g.correct)).toBe(true);
@@ -257,7 +277,7 @@ describe('incidents', () => {
 
 describe('resumen de la auditoría', () => {
   const player = (
-    items: { correct: boolean; met?: number }[],
+    items: { correct: boolean; ok?: boolean }[],
     nc: 'none' | 'minor' | 'major' = 'none',
   ): Player => ({
     id: 'p',
@@ -296,29 +316,32 @@ describe('resumen de la auditoría', () => {
           text: 'caso',
           given: it.correct ? 'conformidad' : 'no_aplica',
           answer: 'conformidad',
-          note: '',
           correct: it.correct,
-          criteriaTotal: 3,
-          ...(it.met === undefined ? {} : { criteriaMet: it.met }),
+          choice: null,
+          findingOk: it.ok === true,
         })),
       },
     ],
   });
 
-  it('cuenta decisiones correctas y razonamiento solo de los casos acertados y autoevaluados', () => {
+  it('cuenta decisiones correctas y razonamiento solo de los casos con decisión acertada', () => {
     const s = buildSummary(
       aggregatePlayer(
-        player([{ correct: true, met: 2 }, { correct: true, met: 3 }, { correct: false }]),
+        player([
+          { correct: true, ok: true },
+          { correct: true, ok: false },
+          { correct: false, ok: true },
+        ]),
       ),
     );
     expect(s.accuracy).toBeCloseTo(2 / 3);
-    expect(s.reasoning).toBeCloseTo(5 / 6);
+    expect(s.reasoning).toBeCloseTo(1 / 2);
     expect(s.tasks).toBe(1);
     expect(s.tasksByDept.seguridad).toBe(1);
   });
 
-  it('sin autoevaluación el razonamiento queda sin dato', () => {
-    const s = buildSummary(aggregatePlayer(player([{ correct: true }])));
+  it('sin decisiones acertadas el razonamiento queda sin dato', () => {
+    const s = buildSummary(aggregatePlayer(player([{ correct: false }])));
     expect(s.reasoning).toBeNull();
   });
 

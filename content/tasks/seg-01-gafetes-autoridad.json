@@ -1,108 +1,200 @@
 {
   "id": "seg-01-gafetes-autoridad",
   "department": "seguridad",
-  "controlIds": ["A.5.2"],
+  "controlIds": [
+    "A.5.2"
+  ],
   "template": "case",
   "title": "Gafetes de autoridad",
   "npcLine": "Camila: «Aquí se reparten los gafetes: quién aprueba el inicio de un cambio y quién autoriza su liberación. Mira quién lleva cada uno y dime si está bien repartido.»",
   "evidences": [
     {
       "id": "SEG1-01",
-      "text": "Revisa quién decidió que el cambio CHG-114 podía empezar y quién autorizó después su liberación.",
+      "text": "Revisa cómo se reparten la aprobación de inicio y la autorización de liberación de un cambio.",
       "answer": "conformidad",
       "difficulty": 1,
       "why": "Las responsabilidades de seguridad deben estar repartidas y asignadas a personas concretas; aquí iniciar y liberar recaen en roles y personas distintas, así cada decisión queda atribuida (R-02).",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que rev-01 aprobó el inicio y pub-02 autorizó la liberación del CHG-114." },
-        { "id": "c2", "text": "Explica que son personas distintas, con roles definidos y aceptados por escrito." },
-        { "id": "c3", "text": "Recomienda mantener el documento de roles y las aceptaciones firmadas actualizados." }
+      "finding": "En el CHG-114 inicio y liberación las decidieron personas distintas con rol aceptado por escrito. Se cumple; mantener actualizado el documento de roles.",
+      "distractors": [
+        "En el CHG-114 la misma cuenta aprobó el inicio y autorizó la liberación. No se cumple; separar ambas decisiones entre cuentas distintas.",
+        "El CHG-114 lo aprobaron y liberaron personas distintas, pero sin rol documentado. No se cumple; redactar el documento de roles del proyecto.",
+        "En el CHG-114 inicio y liberación las decidieron personas distintas con rol aceptado. Se cumple; anular el cambio y repetirlo con otras personas por prudencia."
       ],
-      "model": "Hallazgo: en el CHG-114, rev-01 aprobó el inicio y pub-02 autorizó la liberación; el documento de roles asigna cada gafete a una persona distinta y ambas lo aceptaron por escrito. Se cumple A.5.2. Recomendación: conservar esta evidencia y revisarla cuando cambien las personas.",
       "records": [
-        { "id": "r1", "name": "Ticket CHG-114", "detail": "Inicio aprobado por rev-01 (día 3). Liberación de v3.2.0 autorizada por pub-02 (día 5). Dos cuentas distintas.", "key": true },
-        { "id": "r2", "name": "Documento de roles del proyecto", "detail": "Aprueba el inicio: rev-01, titular. Autoriza la liberación: pub-02, titular. Aceptación firmada por ambas personas.", "key": true },
-        { "id": "r3", "name": "Registro de despliegue de v3.2.0", "detail": "Publicada por ops-01 dentro de la ventana prevista, con el ticket CHG-114 enlazado." },
-        { "id": "r4", "name": "Calendario de capacitaciones", "detail": "Taller de Git para el próximo trimestre." }
+        {
+          "id": "r1",
+          "name": "Ticket CHG-114",
+          "detail": "Inicio aprobado por rev-01 (día 3). Liberación de v3.2.0 autorizada por pub-02 (día 5). Dos cuentas distintas.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Documento de roles del proyecto",
+          "detail": "Aprueba el inicio: rev-01, titular. Autoriza la liberación: pub-02, titular. Aceptación firmada por ambas personas.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Registro de despliegue de v3.2.0",
+          "detail": "Publicada por ops-01 dentro de la ventana prevista, con el ticket CHG-114 enlazado."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de capacitaciones",
+          "detail": "Taller de Git para el próximo trimestre."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG1-02",
-      "text": "Un cambio urgente del mes pasado pasó por la aprobación de inicio y la autorización de liberación. Revisa cómo se atribuyeron esas decisiones.",
+      "text": "Revisa quién aprobó el inicio y quién autorizó la liberación de un cambio urgente del mes pasado.",
       "answer": "no_conformidad",
       "difficulty": 1,
       "why": "Los roles de aprobar el inicio y autorizar la liberación deben quedar en responsables distintos; una sola cuenta con ambas decisiones diluye la responsabilidad y anula el contrapeso (R-02).",
-      "criteria": [
-        { "id": "c1", "text": "Señala que adm-01 aprobó el inicio y autorizó la liberación del CHG-120." },
-        { "id": "c2", "text": "Contrasta con el documento de roles, que asigna cada gafete a personas distintas." },
-        { "id": "c3", "text": "Recomienda separar las decisiones y bloquear que una misma cuenta ejerza ambas." }
+      "finding": "En el CHG-120 la cuenta adm-01 aprobó el inicio y autorizó la liberación, contra el documento de roles. Separar ambas decisiones y bloquearlo en el sistema.",
+      "distractors": [
+        "En el CHG-120 intervino adm-01 por ser Administrador de TI con permisos amplios en el flujo de cambios. Se cumple; basta con conservar la lista de cuentas y roles.",
+        "En el CHG-120 la cuenta pub-02 aprobó el inicio y autorizó la liberación, contra el documento de roles. Separar ambas decisiones y bloquearlo en el sistema.",
+        "En el CHG-120 adm-01 aprobó el inicio y autorizó la liberación, contra el documento de roles. Dar de baja la cuenta adm-01 y sancionar a su titular."
       ],
-      "model": "Hallazgo: en el CHG-120 la cuenta adm-01 figura como quien aprobó el inicio y como quien autorizó la liberación, aunque el documento de roles prevé titulares distintos. Esa concentración debilita la atribución (R-02). Recomendación: separar ambas decisiones y que el sistema impida que una cuenta cumpla las dos.",
       "records": [
-        { "id": "r1", "name": "Ticket CHG-120", "detail": "Inicio aprobado por adm-01. Liberación de v3.2.1 autorizada por adm-01. Sin otras firmas de aprobación.", "key": true },
-        { "id": "r2", "name": "Documento de roles del proyecto", "detail": "Aprueba el inicio: rev-01. Autoriza la liberación: pub-02. Son roles distintos con personas titulares distintas.", "key": true },
-        { "id": "r3", "name": "Lista de cuentas y roles", "detail": "adm-01 · Administrador de TI · cuenta activa con permisos amplios en el flujo de cambios." },
-        { "id": "r4", "name": "Calendario de ventanas", "detail": "Ventana de publicación del jueves, 18:00 a 20:00." }
+        {
+          "id": "r1",
+          "name": "Ticket CHG-120",
+          "detail": "Inicio aprobado por adm-01. Liberación de v3.2.1 autorizada por adm-01. Sin otras firmas de aprobación.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Documento de roles del proyecto",
+          "detail": "Aprueba el inicio: rev-01. Autoriza la liberación: pub-02. Son roles distintos con personas titulares distintas.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Lista de cuentas y roles",
+          "detail": "adm-01 · Administrador de TI · cuenta activa con permisos amplios en el flujo de cambios."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de ventanas",
+          "detail": "Ventana de publicación del jueves, 18:00 a 20:00."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG1-03",
-      "text": "El documento de roles del proyecto se actualizó hace dos semanas. ¿Quedan cubiertas todas las responsabilidades de seguridad del flujo de cambios?",
+      "text": "Revisa si el documento de roles actualizado cubre todas las responsabilidades de seguridad del flujo de cambios.",
       "answer": "no_conformidad",
       "difficulty": 2,
       "why": "Un rol de seguridad debe asignarse a una persona concreta; sin titular ni suplente nadie responde por la autorización de liberación y las decisiones se atribuyen al azar.",
-      "criteria": [
-        { "id": "c1", "text": "Detecta que el rol «Autoriza la liberación» no tiene titular ni suplente." },
-        { "id": "c2", "text": "Apoya el hallazgo en que las liberaciones recientes las autorizaron personas distintas sin designación." },
-        { "id": "c3", "text": "Recomienda que Gerencia designe titular y suplente, con aceptación por escrito." }
+      "finding": "El rol «Autoriza la liberación» no tiene titular ni suplente, y se liberó tres veces con autorizadores distintos. Que Gerencia designe titular y suplente.",
+      "distractors": [
+        "Los roles de inicio y de liberación están completos y las tres liberaciones las autorizaron cuentas válidas. Se cumple; mantener el documento actualizado y vigente.",
+        "Al rol «Aprueba el inicio» le falta el titular y solo tiene suplente. Que Gerencia designe titular y recoja su aceptación firmada antes del próximo cambio.",
+        "El rol «Autoriza la liberación» no tiene titular ni suplente. Dar de baja las cuentas ops-02 y adm-01, que liberaron sin designación, y revisar sus permisos."
       ],
-      "model": "Hallazgo: en el documento de roles, «Autoriza la liberación» tiene vacíos el titular y el suplente; en el trimestre se liberó tres veces con autorizadores distintos y sin designación. Nadie responde formalmente por ese rol. Recomendación: designar titular y suplente y recabar su aceptación escrita.",
       "records": [
-        { "id": "r1", "name": "Documento de roles del proyecto", "detail": "Aprueba el inicio: rev-01 titular, rev-03 suplente. Autoriza la liberación: titular (vacío), suplente (vacío). Actualizado hace 2 semanas.", "key": true },
-        { "id": "r2", "name": "Historial de liberaciones del trimestre", "detail": "Tres liberaciones autorizadas por ops-02, adm-01 y ops-02; ninguna cita una designación formal para ese rol.", "key": true },
-        { "id": "r3", "name": "Acta de Gerencia", "detail": "Se acordó revisar la estructura de roles de TI en el próximo semestre." },
-        { "id": "r4", "name": "Lista de cuentas y roles", "detail": "Cuentas de revisor y publicador activas; sin cuentas huérfanas." }
+        {
+          "id": "r1",
+          "name": "Documento de roles del proyecto",
+          "detail": "Aprueba el inicio: rev-01 titular, rev-03 suplente. Autoriza la liberación: titular (vacío), suplente (vacío). Actualizado hace 2 semanas.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Historial de liberaciones del trimestre",
+          "detail": "Tres liberaciones autorizadas por ops-02, adm-01 y ops-02; ninguna cita una designación formal para ese rol.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Acta de Gerencia",
+          "detail": "Se acordó revisar la estructura de roles de TI en el próximo semestre."
+        },
+        {
+          "id": "r4",
+          "name": "Lista de cuentas y roles",
+          "detail": "Cuentas de revisor y publicador activas; sin cuentas huérfanas."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG1-04",
-      "text": "Se prepara una liberación para la semana que viene y se quiere saber si la autoridad de liberar tiene respaldo cuando falte su titular. ¿Qué concluirías?",
+      "text": "Revisa si la autoridad de liberar tiene respaldo real cuando falte su titular en una publicación próxima.",
       "answer": "no_conformidad",
       "difficulty": 2,
       "why": "Una asignación solo funciona si quien la recibe la acepta; un suplente que nunca confirmó el encargo no garantiza la continuidad de la autoridad cuando el titular falta.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que pub-04 figura como suplente pero no firmó la aceptación." },
-        { "id": "c2", "text": "Relaciona el hallazgo con la ausencia prevista del titular pub-02." },
-        { "id": "c3", "text": "Recomienda que pub-04 confirme el encargo o que se designe otro suplente que lo acepte." }
+      "finding": "pub-04 figura como suplente de liberación pero no firmó la aceptación, y pub-02 estará ausente. Que pub-04 acepte formalmente o se designe otro suplente.",
+      "distractors": [
+        "pub-04 figura como suplente de liberación y la suplencia basta aunque no haya firma. Se cumple; mantener el documento de roles con su fecha de revisión actual.",
+        "pub-02 no firmó su aceptación como titular, por eso la liberación carece de respaldo. Que pub-02 firme antes de irse de vacaciones la semana próxima.",
+        "pub-04 figura como suplente sin firma, y pub-02 estará ausente. Cancelar la publicación del miércoles y no volver a designar suplentes en el equipo."
       ],
-      "model": "Hallazgo: el documento nombra a pub-04 como suplente de liberación, pero el registro de aceptaciones no tiene su firma, y pub-02 estará de vacaciones la semana próxima. La suplencia es solo nominal. Recomendación: que pub-04 acepte formalmente o designar un suplente que lo haga antes de esa ventana.",
       "records": [
-        { "id": "r1", "name": "Documento de roles del proyecto", "detail": "Autoriza la liberación: pub-02 titular, pub-04 suplente. Fecha del documento: hace un mes.", "key": true },
-        { "id": "r2", "name": "Registro de aceptaciones de roles", "detail": "pub-02: firmado. pub-04: sin firma; «pendiente de confirmar». Ninguna otra persona aceptó ese rol.", "key": true },
-        { "id": "r3", "name": "Calendario de ausencias", "detail": "pub-02 estará de vacaciones del lunes al viernes de la semana próxima." },
-        { "id": "r4", "name": "Ventanas de publicación", "detail": "Hay una publicación prevista para el miércoles de esa semana." }
+        {
+          "id": "r1",
+          "name": "Documento de roles del proyecto",
+          "detail": "Autoriza la liberación: pub-02 titular, pub-04 suplente. Fecha del documento: hace un mes.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registro de aceptaciones de roles",
+          "detail": "pub-02: firmado. pub-04: sin firma; «pendiente de confirmar». Ninguna otra persona aceptó ese rol.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Calendario de ausencias",
+          "detail": "pub-02 estará de vacaciones del lunes al viernes de la semana próxima."
+        },
+        {
+          "id": "r4",
+          "name": "Ventanas de publicación",
+          "detail": "Hay una publicación prevista para el miércoles de esa semana."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG1-05",
-      "text": "Una liberación se autorizó mientras la persona titular de ese rol estaba ausente. ¿Qué concluirías sobre quién la autorizó?",
+      "text": "Revisa quién autorizó una liberación mientras la persona titular de ese rol estaba ausente.",
       "answer": "conformidad",
       "difficulty": 3,
       "why": "La suplencia prevista funciona como debe: la autoridad pasó a una persona designada y aceptada, y el ticket identifica que actuó como suplente, así la decisión queda atribuida (R-02).",
-      "criteria": [
-        { "id": "c1", "text": "Reconoce que pub-03 autorizó como suplente designado y no como titular." },
-        { "id": "c2", "text": "Verifica que la suplencia estaba documentada y aceptada por escrito antes del cambio." },
-        { "id": "c3", "text": "Recomienda conservar el ticket y el calendario de ausencias como evidencia de la suplencia." }
+      "finding": "pub-03 autorizó el CHG-131 como suplente designado de pub-02, con aceptación escrita. Se cumple; conservar el ticket y el calendario de ausencias.",
+      "distractors": [
+        "pub-03 autorizó el CHG-131 sin designación formal mientras pub-02 estaba ausente. No se cumple; designar titular y suplente con aceptación escrita.",
+        "pub-03 autorizó el CHG-131 como titular del rol de liberación en lugar de pub-02. No se cumple; reasignar el rol y revisar los cambios liberados.",
+        "pub-03 autorizó el CHG-131 como suplente designado de pub-02, con aceptación escrita. Se cumple; anular la autorización y repetirla con el titular."
       ],
-      "model": "Hallazgo: el CHG-131 lo autorizó pub-03, que figura como suplente de pub-02 en el documento de roles y aceptó el encargo por escrito; el ticket indica que actuó en esa calidad durante la ausencia del titular. Se cumple A.5.2. Recomendación: mantener esta trazabilidad y la lista de suplentes al día.",
       "records": [
-        { "id": "r1", "name": "Ticket CHG-131", "detail": "Inicio aprobado por rev-01. Liberación de v3.3.1 autorizada por pub-03 «como suplente de pub-02, ausente».", "key": true },
-        { "id": "r2", "name": "Documento de roles del proyecto", "detail": "Autoriza la liberación: pub-02 titular, pub-03 suplente. Ambos aceptaron por escrito hace 3 meses.", "key": true },
-        { "id": "r3", "name": "Calendario de ausencias", "detail": "pub-02 de vacaciones durante los días del cambio." },
-        { "id": "r4", "name": "Registro de despliegue de v3.3.1", "detail": "Publicada por ops-01 dentro de la ventana autorizada." }
+        {
+          "id": "r1",
+          "name": "Ticket CHG-131",
+          "detail": "Inicio aprobado por rev-01. Liberación de v3.3.1 autorizada por pub-03 «como suplente de pub-02, ausente».",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Documento de roles del proyecto",
+          "detail": "Autoriza la liberación: pub-02 titular, pub-03 suplente. Ambos aceptaron por escrito hace 3 meses.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Calendario de ausencias",
+          "detail": "pub-02 de vacaciones durante los días del cambio."
+        },
+        {
+          "id": "r4",
+          "name": "Registro de despliegue de v3.3.1",
+          "detail": "Publicada por ops-01 dentro de la ventana autorizada."
+        }
       ],
       "validated": true
     }

@@ -151,8 +151,8 @@ export function buildReport(input: ReportInput): Report {
       >,
       ncMajor: 0,
       ncMinor: 0,
-      criteriaMet: 0,
-      criteriaTotal: 0,
+      findingsOk: 0,
+      findingsTotal: 0,
     },
   );
   const accuracy = agg ? accuracyOf(agg) : null;

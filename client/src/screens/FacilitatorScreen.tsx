@@ -68,6 +68,13 @@ function PinGate() {
   );
 }
 
+const PHASE_TONE: Record<string, string> = {
+  LOBBY: 'var(--color-na)',
+  PLAYING: 'var(--color-ok)',
+  PAUSED: 'var(--color-bad)',
+  ENDED: 'var(--color-time)',
+};
+
 const AUDIT_TONE: Record<string, string> = {
   TUTORIAL: 'var(--color-na)',
   PLAYING: 'var(--color-time)',
@@ -75,7 +82,7 @@ const AUDIT_TONE: Record<string, string> = {
   ENDED: 'var(--color-ok)',
 };
 
-/** S11: panel del docente. Cada estudiante juega su propia auditoría; aquí se ven y se descargan. */
+/** S11: panel del docente. Controla la partida común (sala de espera, inicio, pausa, fin) y ve a cada estudiante. */
 export function FacilitatorScreen() {
   const authed = useGame((s) => s.facAuthed);
   const catalog = useGame((s) => s.catalog);
@@ -92,6 +99,8 @@ export function FacilitatorScreen() {
   const run = (action: 'end' | 'reset', confirmText: string) => {
     if (window.confirm(confirmText)) void act(action);
   };
+  const phase = fac.phase;
+  const readyCount = players.filter((p) => p.stage === 'ready').length;
 
   return (
     <div className="screen fac-screen">
@@ -103,11 +112,61 @@ export function FacilitatorScreen() {
         <Chip color="var(--color-time)">
           {es.facilitator.students}: {stats.total}
         </Chip>
+        <Chip color={PHASE_TONE[phase]}>
+          {es.facilitator.phaseLabel}: {es.facilitator.phases[phase]}
+        </Chip>
+        <span className="fac-clock" role="timer" aria-label={es.facilitator.clock}>
+          {formatClock(fac.remainingMs)}
+        </span>
       </header>
 
       <div className="fac-body">
         <Panel className="fac-controls">
           <p className="help-text">{es.facilitator.howTo}</p>
+          {phase === 'LOBBY' && (
+            <p className="help-note">{es.facilitator.inLobby(stats.total, readyCount)}</p>
+          )}
+          <div className="fac-buttons">
+            {phase === 'LOBBY' && (
+              <Button
+                tone="green"
+                className="btn-wide"
+                disabled={stats.connected === 0}
+                onClick={() => void act('start')}
+              >
+                {es.buttons.startMatch}
+              </Button>
+            )}
+            {phase === 'PLAYING' && (
+              <Button className="btn-small" onClick={() => void act('pause')}>
+                {es.buttons.pauseMatch}
+              </Button>
+            )}
+            {phase === 'PAUSED' && (
+              <Button tone="green" className="btn-small" onClick={() => void act('resume')}>
+                {es.buttons.resumeMatch}
+              </Button>
+            )}
+            {(phase === 'PLAYING' || phase === 'PAUSED') && (
+              <Button
+                tone="red"
+                className="btn-small"
+                onClick={() => run('end', es.facilitator.confirmEnd)}
+              >
+                {es.buttons.endMatch}
+              </Button>
+            )}
+            {phase !== 'LOBBY' && (
+              <Button
+                tone="ghost"
+                className="btn-small"
+                onClick={() => run('reset', es.facilitator.confirmNew)}
+              >
+                {es.buttons.newMatch}
+              </Button>
+            )}
+          </div>
+          {phase === 'LOBBY' && <p className="help-note">{es.facilitator.startHint}</p>}
           <dl className="fac-stats">
             <div>
               <dt>{es.facilitator.connected}</dt>
@@ -134,24 +193,6 @@ export function FacilitatorScreen() {
             </Button>
           </div>
 
-          <div className="fac-buttons">
-            <Button
-              tone="red"
-              className="btn-small"
-              disabled={stats.playing === 0}
-              onClick={() => run('end', es.facilitator.confirmEnd)}
-            >
-              {es.buttons.endAll}
-            </Button>
-            <Button
-              tone="ghost"
-              className="btn-small"
-              disabled={stats.total === 0}
-              onClick={() => run('reset', es.facilitator.confirmClear)}
-            >
-              {es.buttons.clearAll}
-            </Button>
-          </div>
           <p className="help-note">{es.facilitator.cleanHint}</p>
         </Panel>
 
@@ -205,7 +246,9 @@ export function FacilitatorScreen() {
                         )}
                       </td>
                       <td style={{ color: AUDIT_TONE[p.audit] }}>
-                        {es.states[p.audit] ?? p.audit}
+                        {p.audit === 'TUTORIAL'
+                          ? (es.stages[p.stage] ?? p.stage)
+                          : (es.states[p.audit] ?? p.audit)}
                       </td>
                       <td>
                         {p.tasks}/{total}
@@ -216,7 +259,11 @@ export function FacilitatorScreen() {
                       <td>
                         {p.ncMajor} / {p.ncMinor}
                       </td>
-                      <td>{p.audit === 'PLAYING' ? formatClock(p.remainingMs) : '—'}</td>
+                      <td>
+                        {p.audit === 'PLAYING' || p.audit === 'PAUSED'
+                          ? formatClock(p.remainingMs)
+                          : '—'}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

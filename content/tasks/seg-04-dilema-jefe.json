@@ -1,108 +1,200 @@
 {
   "id": "seg-04-dilema-jefe",
   "department": "seguridad",
-  "controlIds": ["A.6.3"],
+  "controlIds": [
+    "A.6.3"
+  ],
   "template": "case",
   "title": "Dilema del jefe",
   "npcLine": "Camila: «Cuando alguien presiona, lo difícil es saber qué hacer primero. Mira qué hizo el personal y si tenía la formación para hacerlo bien.»",
   "evidences": [
     {
       "id": "SEG4-01",
-      "text": "El jefe de Desarrollo pidió publicar hoy un cambio con mucha prisa. Revisa cómo respondió el personal y si tenía formación para ello.",
+      "text": "Revisa cómo respondió el personal a una petición urgente de publicar y si tenía formación para ello.",
       "answer": "conformidad",
       "difficulty": 1,
       "why": "La persona formada reconoció cuándo detener una publicación, dejó constancia y escaló a quien corresponde, y hay registro de su formación, que es el resultado que busca el control.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que dev-05 detuvo la publicación, la registró y la escaló a pub-02 y a Seguridad." },
-        { "id": "c2", "text": "Cita la constancia de formación en liberación segura y escalamiento." },
-        { "id": "c3", "text": "Recomienda mantener los recordatorios periódicos y los registros de formación." }
+      "finding": "dev-05 detuvo la publicación sin pruebas, la anotó en el ticket y la escaló a pub-02 y a Seguridad; consta su formación. Se cumple; mantener los registros.",
+      "distractors": [
+        "dev-05 publicó el cambio por orden del jefe sin dejar nota ni escalar, y no consta su formación. No se cumple; formar a dev-05 y exigir escalamiento en cada petición urgente.",
+        "dev-05 detuvo la publicación y la escaló, pero no consta su formación de liberación segura. No se cumple; formar a dev-05 y repetir la revisión del cambio.",
+        "dev-05 detuvo la publicación y la escaló, y consta su formación. Se cumple; advertir a dev-05 por contradecir al jefe de Desarrollo ante el equipo."
       ],
-      "model": "Hallazgo: ante la petición del jefe de Desarrollo, dev-05 detuvo el CHG-125 por falta de pruebas, lo anotó en el ticket y lo escaló a pub-02 y a Seguridad; consta su taller de liberación segura de hace dos meses. Se cumple A.6.3. Recomendación: sostener los recordatorios y los registros.",
       "records": [
-        { "id": "r1", "name": "Ticket CHG-125", "detail": "Nota de dev-05: «Publicación detenida: faltan pruebas aprobadas. Petición del jefe de Desarrollo». Escalado a pub-02 y a Seguridad el mismo día.", "key": true },
-        { "id": "r2", "name": "Registro de formación", "detail": "dev-05 · taller «Liberación segura y escalamiento» · completado hace 2 meses · constancia firmada por Seguridad.", "key": true },
-        { "id": "r3", "name": "Resultados de pruebas de v3.4.0", "detail": "Pendientes de ejecutar al momento de la petición; aprobadas 3 días después." },
-        { "id": "r4", "name": "Calendario de capacitaciones", "detail": "Recordatorio trimestral de seguridad el próximo mes." }
+        {
+          "id": "r1",
+          "name": "Ticket CHG-125",
+          "detail": "Nota de dev-05: «Publicación detenida: faltan pruebas aprobadas. Petición del jefe de Desarrollo». Escalado a pub-02 y a Seguridad el mismo día.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registro de formación",
+          "detail": "dev-05 · taller «Liberación segura y escalamiento» · completado hace 2 meses · constancia firmada por Seguridad.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Resultados de pruebas de v3.4.0",
+          "detail": "Pendientes de ejecutar al momento de la petición; aprobadas 3 días después."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de capacitaciones",
+          "detail": "Recordatorio trimestral de seguridad el próximo mes."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG4-02",
-      "text": "Un cambio se aprobó en una noche de entrega apurada. Revisa si el personal actuó como se espera en seguridad.",
+      "text": "Revisa si el personal actuó como se espera en seguridad al aprobar un cambio en una noche de entrega apurada.",
       "answer": "no_conformidad",
       "difficulty": 1,
       "why": "Usar la cuenta de otra persona rompe la atribución de las decisiones; que ocurra y no se avise indica que la concienciación del personal no es efectiva y no hay formación registrada (R-02, R-04).",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que dev-02 aprobó el CHG-127 con la cuenta de rev-01." },
-        { "id": "c2", "text": "Nota que no hay constancia de formación de seguridad de dev-02." },
-        { "id": "c3", "text": "Recomienda formar a dev-02, cambiar la clave expuesta y recordar el uso de cuentas propias." }
+      "finding": "dev-02 aprobó el CHG-127 con la cuenta de rev-01, que le pasó su clave, y no tiene formación de seguridad. Formarlo y cambiar la clave expuesta.",
+      "distractors": [
+        "rev-01 aprobó el CHG-127 de madrugada con su propia cuenta, y dev-02 tiene formación de seguridad. Se cumple; conservar el registro de aprobaciones.",
+        "dev-02 aprobó el CHG-127 con su cuenta sin ser revisor, y no tiene formación de seguridad. Quitarle el rol de aprobador y formarlo.",
+        "dev-02 aprobó el CHG-127 con la cuenta de rev-01. Sancionar a dev-02 y cerrar el caso; la clave de rev-01 no necesita cambio."
       ],
-      "model": "Hallazgo: el CHG-127 se aprobó con la cuenta de rev-01 estando rev-01 sin sesión, y dev-02 admite haber usado la clave que se le pasó; además dev-02 no tiene formación de seguridad registrada. Recomendación: formarlo, cambiar la clave expuesta y reforzar que cada persona use solo su cuenta.",
       "records": [
-        { "id": "r1", "name": "Registro de aprobaciones", "detail": "CHG-127 aprobado con la cuenta rev-01 a las 23:10. rev-01 sin sesión a esa hora. Comentario de dev-02: «usé la clave que me pasó rev-01».", "key": true },
-        { "id": "r2", "name": "Registro de formación", "detail": "dev-02 · formación de seguridad: sin registro desde su ingreso hace 6 meses.", "key": true },
-        { "id": "r3", "name": "Política de uso de cuentas", "detail": "Cada persona usa solo su cuenta; las claves no se comparten." },
-        { "id": "r4", "name": "Calendario de capacitaciones", "detail": "Inducción de seguridad para personal nuevo el próximo mes." }
+        {
+          "id": "r1",
+          "name": "Registro de aprobaciones",
+          "detail": "CHG-127 aprobado con la cuenta rev-01 a las 23:10. rev-01 sin sesión a esa hora. Comentario de dev-02: «usé la clave que me pasó rev-01».",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registro de formación",
+          "detail": "dev-02 · formación de seguridad: sin registro desde su ingreso hace 6 meses.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Política de uso de cuentas",
+          "detail": "Cada persona usa solo su cuenta; las claves no se comparten."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de capacitaciones",
+          "detail": "Inducción de seguridad para personal nuevo el próximo mes."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG4-03",
-      "text": "Atención al Cliente transmitió que el cliente esperaba una corrección y se publicó muy rápido. ¿Qué concluirías sobre la formación del personal?",
+      "text": "Revisa si la formación del personal alcanzó para evitar una publicación apurada por presión del cliente.",
       "answer": "no_conformidad",
       "difficulty": 2,
       "why": "El personal debe recibir formación acorde a su rol para saber cuándo detenerse; quien publica sin revisión y no tiene formación de liberación evidencia una brecha de concienciación (R-02, R-05).",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que ops-03 publicó sin revisión registrada por la presión del cliente." },
-        { "id": "c2", "text": "Señala que ops-03 no tiene formación de liberación y el taller solo cubrió a Desarrollo." },
-        { "id": "c3", "text": "Recomienda formar a Operaciones en liberación y escalamiento y dejar constancia." }
+      "finding": "ops-03 publicó el CHG-130 sin revisión registrada a pedido de Atención al Cliente; el taller de liberación solo se dio a Desarrollo. Formar a Operaciones.",
+      "distractors": [
+        "ops-03 publicó el CHG-130 con revisión registrada y con formación de liberación. Se cumple; conservar la bitácora de despliegues y el registro de formación.",
+        "ops-03 publicó sin revisión porque el procedimiento de cambios no exige revisión previa. Redactar un procedimiento de cambios que la exija a todo el personal.",
+        "ops-03 publicó el CHG-130 sin revisión por pedido del cliente y sin formación de liberación. Prohibir a Atención al Cliente hablar de plazos con los clientes."
       ],
-      "model": "Hallazgo: ops-03 publicó el CHG-130 sin revisión registrada a pedido de Atención al Cliente; no tiene formación de liberación porque el taller solo se impartió a Desarrollo. Hay una brecha de formación según el rol. Recomendación: formar a Operaciones en liberación y escalamiento y registrar la asistencia.",
       "records": [
-        { "id": "r1", "name": "Bitácora de despliegues", "detail": "CHG-130 · v3.4.2 publicada por ops-03 · sin revisión registrada · nota: «Atención al Cliente dijo que el cliente esperaba».", "key": true },
-        { "id": "r2", "name": "Registro de formación", "detail": "Taller «Liberación segura y escalamiento»: asistieron 8 personas de Desarrollo. Operaciones: sin sesiones ni registros. ops-03: sin formación de liberación.", "key": true },
-        { "id": "r3", "name": "Procedimiento de cambios", "detail": "Todo cambio requiere revisión registrada antes de liberarse; los urgentes siguen la ruta de excepción." },
-        { "id": "r4", "name": "Calendario de capacitaciones", "detail": "Recordatorio de seguridad previsto para el próximo trimestre." }
+        {
+          "id": "r1",
+          "name": "Bitácora de despliegues",
+          "detail": "CHG-130 · v3.4.2 publicada por ops-03 · sin revisión registrada · nota: «Atención al Cliente dijo que el cliente esperaba».",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registro de formación",
+          "detail": "Taller «Liberación segura y escalamiento»: asistieron 8 personas de Desarrollo. Operaciones: sin sesiones ni registros. ops-03: sin formación de liberación.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Procedimiento de cambios",
+          "detail": "Todo cambio requiere revisión registrada antes de liberarse; los urgentes siguen la ruta de excepción."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de capacitaciones",
+          "detail": "Recordatorio de seguridad previsto para el próximo trimestre."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG4-04",
-      "text": "Un desarrollador pidió publicar diciendo que el visto bueno ya estaba dado. Revisa cómo reaccionó quien debía publicar.",
+      "text": "Revisa cómo reaccionó quien debía publicar cuando un desarrollador dijo que el visto bueno ya estaba dado.",
       "answer": "conformidad",
       "difficulty": 2,
       "why": "Quien publica supo que una aprobación verbal no deja evidencia: detuvo la liberación, pidió el registro y avanzó solo con la aprobación documentada, y su formación está al día (R-04).",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que pub-03 detuvo la liberación hasta que hubo aprobación registrada." },
-        { "id": "c2", "text": "Nota que la aprobación coincide con la versión publicada." },
-        { "id": "c3", "text": "Cita la formación y el recordatorio recientes de pub-03." }
+      "finding": "pub-03 esperó a que rev-01 registrara su aprobación y publicó solo esa versión; su formación está al día. Se cumple; conservar las constancias.",
+      "distractors": [
+        "pub-03 publicó confiando en el visto bueno verbal de rev-01, sin aprobación registrada. No se cumple; exigir aprobación registrada antes de liberar.",
+        "pub-03 esperó la aprobación, pero publicó una versión distinta de la aprobada y su formación venció. No se cumple; repetir la liberación y formarlo.",
+        "pub-03 esperó la aprobación registrada y publicó esa versión. Se cumple; sancionar al desarrollador que pidió publicar con visto bueno verbal."
       ],
-      "model": "Hallazgo: pub-03 dejó el CHG-133 en espera hasta que rev-01 registró su aprobación de v3.4.0 y publicó solo después; su taller anual y su recordatorio del mes pasado constan. Se cumple A.6.3. Recomendación: mantener los recordatorios y conservar las constancias.",
       "records": [
-        { "id": "r1", "name": "Ticket CHG-133", "detail": "pub-03: «Liberación en espera: no hay aprobación registrada de v3.4.0». 40 min después rev-01 registró su aprobación de v3.4.0; pub-03 publicó esa versión.", "key": true },
-        { "id": "r2", "name": "Registro de formación", "detail": "pub-03 · taller anual «Liberación segura» completado hace 4 meses · recordatorio trimestral recibido el mes pasado.", "key": true },
-        { "id": "r3", "name": "Mensaje del desarrollador", "detail": "«Rev-01 ya dijo que sí, publícalo cuando puedas». Sin enlace a ninguna aprobación." },
-        { "id": "r4", "name": "Calendario de capacitaciones", "detail": "Próximo recordatorio trimestral en dos meses." }
+        {
+          "id": "r1",
+          "name": "Ticket CHG-133",
+          "detail": "pub-03: «Liberación en espera: no hay aprobación registrada de v3.4.0». 40 min después rev-01 registró su aprobación de v3.4.0; pub-03 publicó esa versión.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registro de formación",
+          "detail": "pub-03 · taller anual «Liberación segura» completado hace 4 meses · recordatorio trimestral recibido el mes pasado.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Mensaje del desarrollador",
+          "detail": "«Rev-01 ya dijo que sí, publícalo cuando puedas». Sin enlace a ninguna aprobación."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de capacitaciones",
+          "detail": "Próximo recordatorio trimestral en dos meses."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG4-05",
-      "text": "Todo el personal completó el curso de seguridad del trimestre, pero hubo una publicación sin pruebas por indicación de un jefe. ¿Qué concluirías?",
+      "text": "Revisa si el curso de seguridad del trimestre preparó al personal para resistir una indicación indebida de un jefe.",
       "answer": "no_conformidad",
       "difficulty": 3,
       "why": "La formación debe ser acorde al rol y lograr que el personal sepa cuándo detenerse y a quién escalar; un curso completado sin ese contenido no evidencia concienciación efectiva (R-05).",
-      "criteria": [
-        { "id": "c1", "text": "Reconoce que el curso se completó pero no incluye liberación ni escalamiento." },
-        { "id": "c2", "text": "Cita que dev-06 publicó sin pruebas y no sabía que podía detenerlo ni a quién avisar." },
-        { "id": "c3", "text": "Recomienda formación por rol con casos de presión y verificar su efectividad." }
+      "finding": "El curso «Seguridad básica» tuvo 100% de asistencia pero no cubre liberación ni escalamiento; dev-06 publicó sin pruebas. Dar formación por rol.",
+      "distractors": [
+        "El curso de seguridad lo completó todo el personal, así que la formación es efectiva. Se cumple; mantener el curso trimestral y su registro de asistencia.",
+        "El curso de seguridad tuvo poca asistencia, por eso dev-06 publicó sin pruebas por indicación del jefe. Exigir asistencia obligatoria del 100% al curso.",
+        "El curso no cubre liberación ni escalamiento, y dev-06 publicó sin pruebas. Sancionar a dev-06 por publicar y dejar el temario del curso sin cambios."
       ],
-      "model": "Hallazgo: aunque el curso «Seguridad básica» tiene 100% de asistencia, su temario no cubre liberación ni escalamiento, y dev-06 publicó v3.4.1 sin pruebas aprobadas por indicación de su jefe diciendo que no sabía a quién avisar. Recomendación: impartir formación por rol con casos de presión y comprobar que se aplica.",
       "records": [
-        { "id": "r1", "name": "Registro de formación del trimestre", "detail": "Curso «Seguridad básica»: 100% del personal completó. Temario: contraseñas y correo sospechoso. Sin módulo de liberación ni de escalamiento.", "key": true },
-        { "id": "r2", "name": "Ticket CHG-138", "detail": "dev-06 publicó v3.4.1 sin pruebas aprobadas por indicación del jefe. Nota: «no sabía que podía detenerlo ni a quién avisar».", "key": true },
-        { "id": "r3", "name": "Calendario de capacitaciones", "detail": "Taller de liberación segura programado para el próximo trimestre." },
-        { "id": "r4", "name": "Resultados de pruebas de v3.4.1", "detail": "Aprobadas dos días después de la publicación." }
+        {
+          "id": "r1",
+          "name": "Registro de formación del trimestre",
+          "detail": "Curso «Seguridad básica»: 100% del personal completó. Temario: contraseñas y correo sospechoso. Sin módulo de liberación ni de escalamiento.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Ticket CHG-138",
+          "detail": "dev-06 publicó v3.4.1 sin pruebas aprobadas por indicación del jefe. Nota: «no sabía que podía detenerlo ni a quién avisar».",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Calendario de capacitaciones",
+          "detail": "Taller de liberación segura programado para el próximo trimestre."
+        },
+        {
+          "id": "r4",
+          "name": "Resultados de pruebas de v3.4.1",
+          "detail": "Aprobadas dos días después de la publicación."
+        }
       ],
       "validated": true
     }

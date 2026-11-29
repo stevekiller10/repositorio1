@@ -1,108 +1,200 @@
 {
   "id": "ger-02-despacho-gerencia",
   "department": "gerencia",
-  "controlIds": ["A.5.4"],
+  "controlIds": [
+    "A.5.4"
+  ],
   "template": "case",
   "title": "Despacho de Gerencia",
   "npcLine": "Marta: «Exigir seguridad también es parte de mi trabajo. Mira mi despacho y dime si lo hago bien.»",
   "evidences": [
     {
       "id": "GER2-01",
-      "text": "Marta asegura que la Gerencia deja claro por escrito qué espera de cada rol en materia de seguridad. ¿Qué encontrarías al revisarlo?",
+      "text": "Revisa si la Gerencia comunica por escrito lo que espera de cada rol en materia de seguridad y si el personal lo conoce.",
       "answer": "conformidad",
       "difficulty": 1,
       "why": "La dirección debe comunicar a cada rol lo que espera de él en seguridad. Aquí hay un memorando con expectativas por rol y acuse de todo el personal, lo que lo demuestra (A.5.4).",
-      "criteria": [
-        { "id": "c1", "text": "Identifica el memorando GG-12 con la expectativa específica de cada rol." },
-        { "id": "c2", "text": "Cita los acuses de recibo de todo el personal (17 de 17)." },
-        { "id": "c3", "text": "Recomienda mantener el memorando actualizado y exigir acuse a quien ingrese." }
+      "finding": "Un memorando de la Gerente General define lo esperado de cada rol y todo el personal lo acusó. Mantenerlo actualizado y exigir acuse a quien ingrese.",
+      "distractors": [
+        "El memorando de expectativas existe, pero solo lo recibieron los desarrolladores; faltan acuses de otros roles. Reenviarlo a revisores, publicadores y operadores.",
+        "No hay un documento por rol: solo la política general, que fija objetivos iguales para todos. Elaborar un memorando específico para cada rol.",
+        "La Gerencia comunica por escrito sus expectativas por rol y todo el personal las acusó. Se cumple; pedir que cada persona renueve su firma cada semana."
       ],
-      "model": "Conformidad: el memorando GG-12 de la Gerente General define lo que se espera de revisores, publicadores, desarrolladores y operadores, y los 17 integrantes del personal lo acusaron con firma y fecha. Recomiendo mantenerlo actualizado y exigir el acuse a toda persona nueva.",
       "records": [
-        { "id": "r1", "name": "Memorando GG-12 «Qué esperamos de cada rol»", "detail": "Revisor: no aprobar cambios propios. Publicador: publicar solo versiones aprobadas. Desarrollador: proteger el acceso al repositorio. Operador: registrar toda excepción urgente. Firma la Gerente General, hace 3 meses.", "key": true },
-        { "id": "r2", "name": "Acuses de recibo del memorando", "detail": "Revisores 3 de 3 · Publicadores 2 de 2 · Desarrolladores 8 de 8 · Operadores 4 de 4. Firma electrónica con fecha, dentro de la primera semana.", "key": true },
-        { "id": "r3", "name": "Organigrama de SERRANEXO", "detail": "Gerencia General, Tecnología y TI, Operaciones, Seguridad de la Información y Atención al Cliente." },
-        { "id": "r4", "name": "Calendario de comités", "detail": "Comité de seguridad el primer lunes de cada mes." }
+        {
+          "id": "r1",
+          "name": "Memorando GG-12 «Qué esperamos de cada rol»",
+          "detail": "Revisor: no aprobar cambios propios. Publicador: publicar solo versiones aprobadas. Desarrollador: proteger el acceso al repositorio. Operador: registrar toda excepción urgente. Firma la Gerente General, hace 3 meses.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Acuses de recibo del memorando",
+          "detail": "Revisores 3 de 3 · Publicadores 2 de 2 · Desarrolladores 8 de 8 · Operadores 4 de 4. Firma electrónica con fecha, dentro de la primera semana.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Organigrama de SERRANEXO",
+          "detail": "Gerencia General, Tecnología y TI, Operaciones, Seguridad de la Información y Atención al Cliente."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de comités",
+          "detail": "Comité de seguridad el primer lunes de cada mes."
+        }
       ],
       "validated": true
     },
     {
       "id": "GER2-02",
-      "text": "La Gerencia aprobó hace meses la prueba de restauración de los registros de despliegue como medida de seguridad. Marta quiere saber si se le dieron los medios para cumplirla.",
+      "text": "Revisa si la Gerencia dio los medios necesarios para aplicar una medida de seguridad que ella misma aprobó.",
       "answer": "no_conformidad",
       "difficulty": 2,
       "why": "La dirección debe dar al personal los medios (tiempo, recursos y planificación) para aplicar las medidas que aprueba. Sin horas asignadas la medida no avanza, y el atraso es responsabilidad de la dirección.",
-      "criteria": [
-        { "id": "c1", "text": "Cita las 0 horas asignadas y el estado atrasado de la prueba de restauración." },
-        { "id": "c2", "text": "Relaciona el atraso con la falta de recursos que debió dar la Gerencia, no con descuido del operador." },
-        { "id": "c3", "text": "Recomienda asignar horas, responsable y fecha, y verificar después que se ejecute." }
+      "finding": "La prueba de restauración aprobada no tiene horas asignadas y va atrasada. Asignar horas, responsable y fecha, y verificar su ejecución.",
+      "distractors": [
+        "La prueba de restauración está atrasada porque los operadores descuidaron el plan; la Gerencia sí dio los medios. Llamar la atención a Operaciones y exigir la prueba.",
+        "La prueba de restauración tiene horas asignadas y avanza dentro del plan. Se cumple; mantener el seguimiento mensual de las horas de cada medida.",
+        "La prueba de restauración no tiene horas y va atrasada. Retirar la medida del plan, porque la Gerencia ya cumplió con aprobarla."
       ],
-      "model": "Hallazgo: la prueba de restauración, aprobada hace 8 meses «con los medios actuales», tiene 0 horas asignadas en el plan y lleva dos trimestres atrasada; los operadores no tienen tiempo libre. La Gerencia no dio los recursos necesarios. Recomiendo asignar horas y responsable, fijar fecha y comprobar su ejecución.",
       "records": [
-        { "id": "r1", "name": "Plan anual de seguridad (horas por medida)", "detail": "Prueba de restauración · responsable: operador · 0 h asignadas · atrasada dos trimestres. Revisión mensual de permisos: 4 h · en curso.", "key": true },
-        { "id": "r2", "name": "Acta GG-09 de aprobación de la medida", "detail": "La Gerencia aprueba la prueba de restauración hace 8 meses «con los medios actuales», sin reservar tiempo ni presupuesto.", "key": true },
-        { "id": "r3", "name": "Carga de trabajo de Operaciones", "detail": "Los 4 operadores dedican su jornada completa a soporte de producción; no queda tiempo libre para tareas del plan." },
-        { "id": "r4", "name": "Memorando GG-12 (expectativas por rol)", "detail": "Emitido hace 3 meses y acusado por todo el personal." }
+        {
+          "id": "r1",
+          "name": "Plan anual de seguridad (horas por medida)",
+          "detail": "Prueba de restauración · responsable: operador · 0 h asignadas · atrasada dos trimestres. Revisión mensual de permisos: 4 h · en curso.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Acta GG-09 de aprobación de la medida",
+          "detail": "La Gerencia aprueba la prueba de restauración hace 8 meses «con los medios actuales», sin reservar tiempo ni presupuesto.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Carga de trabajo de Operaciones",
+          "detail": "Los 4 operadores dedican su jornada completa a soporte de producción; no queda tiempo libre para tareas del plan."
+        },
+        {
+          "id": "r4",
+          "name": "Memorando GG-12 (expectativas por rol)",
+          "detail": "Emitido hace 3 meses y acusado por todo el personal."
+        }
       ],
       "validated": true
     },
     {
       "id": "GER2-03",
-      "text": "Una persona nueva de Operaciones ya trabaja sobre el ambiente de producción. Marta quiere saber si, antes de darle acceso, se aseguró de que conocía sus responsabilidades de seguridad.",
+      "text": "Revisa si una persona recién incorporada a Operaciones conocía sus responsabilidades de seguridad antes de recibir acceso a producción.",
       "answer": "no_conformidad",
       "difficulty": 1,
       "why": "La dirección debe asegurarse de que el personal conoce sus responsabilidades de seguridad antes de darle acceso. Aquí el acceso a producción se concedió sin inducción ni compromiso firmado.",
-      "criteria": [
-        { "id": "c1", "text": "Cita que ope-04 recibió acceso a producción hace 3 semanas." },
-        { "id": "c2", "text": "Señala que su inducción está pendiente y su compromiso de seguridad sin firma." },
-        { "id": "c3", "text": "Recomienda condicionar todo acceso a la inducción y el compromiso, y completarlos ya para ope-04." }
+      "finding": "Un operador nuevo accede a producción sin inducción de seguridad ni compromiso firmado. Completar ambos ya y exigirlos antes de todo acceso.",
+      "distractors": [
+        "El operador nuevo cumple la regla: tiene la inducción al día y su compromiso firmado antes del acceso a producción. Mantener el control actual del alta.",
+        "El acceso es correcto, pues la regla da una semana tras el alta para la inducción y el compromiso. Esperar a que venza ese plazo para volver a revisar.",
+        "El operador nuevo accedió a producción sin inducción ni compromiso. Sancionar al jefe de Operaciones y dejar el acceso del operador como está."
       ],
-      "model": "Hallazgo: ope-04 tiene acceso al ambiente de producción (ACT-06) desde hace 3 semanas, pero su inducción de seguridad sigue pendiente y no firmó el compromiso, contra la regla de la empresa. La Gerencia no aseguró que conociera sus responsabilidades. Recomiendo completar ambos pasos ya y exigirlos antes de todo acceso nuevo.",
       "records": [
-        { "id": "r1", "name": "Alta de cuenta de ope-04", "detail": "Cuenta creada con acceso al ambiente de producción (ACT-06) hace 3 semanas. Aprobó el alta: jefe de Operaciones.", "key": true },
-        { "id": "r2", "name": "Control de inducción de seguridad", "detail": "ope-04 · Inducción de seguridad: pendiente · Compromiso de seguridad: sin firma · Regla de SERRANEXO: antes del primer acceso y, como plazo máximo, en la primera semana.", "key": true },
-        { "id": "r3", "name": "Perfil del puesto de operador", "detail": "Funciones: liberar versiones aprobadas y registrar toda excepción urgente." },
-        { "id": "r4", "name": "Lista de roles y suplencias", "detail": "Operadores: 4 (uno con alta reciente)." }
+        {
+          "id": "r1",
+          "name": "Alta de cuenta de ope-04",
+          "detail": "Cuenta creada con acceso al ambiente de producción (ACT-06) hace 3 semanas. Aprobó el alta: jefe de Operaciones.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Control de inducción de seguridad",
+          "detail": "ope-04 · Inducción de seguridad: pendiente · Compromiso de seguridad: sin firma · Regla de SERRANEXO: antes del primer acceso y, como plazo máximo, en la primera semana.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Perfil del puesto de operador",
+          "detail": "Funciones: liberar versiones aprobadas y registrar toda excepción urgente."
+        },
+        {
+          "id": "r4",
+          "name": "Lista de roles y suplencias",
+          "detail": "Operadores: 4 (uno con alta reciente)."
+        }
       ],
       "validated": true
     },
     {
       "id": "GER2-04",
-      "text": "En el informe mensual de cumplimiento de Tecnología y TI hay un hallazgo abierto desde hace dos meses. Marta se pregunta si eso muestra que la Gerencia no exige la seguridad.",
+      "text": "Revisa si un hallazgo abierto durante meses en el informe de cumplimiento de un área demuestra que la Gerencia no exige la seguridad.",
       "answer": "no_aplica",
       "difficulty": 3,
       "why": "Que el responsable de un área no corrija un hallazgo es un fallo de la revisión de cumplimiento de esa área (A.5.36). La dirección sí exigió, comunicó y dio medios, así que no hay incumplimiento de A.5.4.",
-      "criteria": [
-        { "id": "c1", "text": "Reconoce que la Gerencia comunicó sus expectativas y obtuvo el compromiso del personal." },
-        { "id": "c2", "text": "Identifica que el fallo es el hallazgo H-03 sin acción ni responsable en la revisión del área." },
-        { "id": "c3", "text": "Lo deriva a cumplimiento de políticas (A.5.36) y recomienda asignar responsable y acción para H-03." }
+      "finding": "La Gerencia comunicó sus expectativas y obtuvo compromisos, así que A.5.4 se cumple. El hallazgo sin responsable es de A.5.36; asignarle titular.",
+      "distractors": [
+        "El hallazgo abierto durante meses prueba que la Gerencia no exige la seguridad y se incumple A.5.4. Emitir de nuevo el memorando de expectativas y pedir firmas.",
+        "La Gerencia no dio medios para corregir el hallazgo, por lo que se incumple A.5.4. Asignar horas del plan anual a corregir el permiso sobrante del repositorio.",
+        "A.5.4 se cumple y el hallazgo abierto es un fallo de A.5.36. Cerrar el hallazgo en el informe, porque el memorando de la Gerencia ya cubre la situación."
       ],
-      "model": "No aplica a A.5.4: la Gerencia comunicó por escrito sus expectativas (GG-12, acuse de 17 de 17), obtuvo el compromiso del personal y asignó horas a la revisión. El problema es que H-03 sigue abierto sin acción ni responsable, es decir, un fallo de A.5.36. Recomiendo asignar responsable y acción para H-03.",
       "records": [
-        { "id": "r1", "name": "Informe mensual de cumplimiento de TI", "detail": "H-03: permiso de escritura sobrante en el repositorio. Detectado por adm-01 hace 2 meses. Estado: abierto · Acción: sin definir · Responsable de corregir: sin asignar.", "key": true },
-        { "id": "r2", "name": "Memorando GG-12 y compromisos firmados", "detail": "La Gerencia comunicó por escrito lo que espera de cada rol: acuse de 17 de 17 personas y compromiso de seguridad firmado por todo el personal de TI.", "key": true },
-        { "id": "r3", "name": "Procedimiento de revisión de cumplimiento PR-05", "detail": "El responsable de cada área comprueba cada mes que su área cumple las políticas, registra los incumplimientos y define su corrección." },
-        { "id": "r4", "name": "Plan anual de seguridad", "detail": "La revisión mensual de cumplimiento de TI tiene 6 h asignadas cada mes." }
+        {
+          "id": "r1",
+          "name": "Informe mensual de cumplimiento de TI",
+          "detail": "H-03: permiso de escritura sobrante en el repositorio. Detectado por adm-01 hace 2 meses. Estado: abierto · Acción: sin definir · Responsable de corregir: sin asignar.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Memorando GG-12 y compromisos firmados",
+          "detail": "La Gerencia comunicó por escrito lo que espera de cada rol: acuse de 17 de 17 personas y compromiso de seguridad firmado por todo el personal de TI.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Procedimiento de revisión de cumplimiento PR-05",
+          "detail": "El responsable de cada área comprueba cada mes que su área cumple las políticas, registra los incumplimientos y define su corrección."
+        },
+        {
+          "id": "r4",
+          "name": "Plan anual de seguridad",
+          "detail": "La revisión mensual de cumplimiento de TI tiene 6 h asignadas cada mes."
+        }
       ],
       "validated": true
     },
     {
       "id": "GER2-05",
-      "text": "Marta afirma que en SERRANEXO cualquier persona puede avisar de un incumplimiento de seguridad y que la Gerencia responde. ¿Qué concluyes al revisarlo?",
+      "text": "Revisa si cualquier persona puede avisar de un incumplimiento de seguridad y si la Gerencia responde a esos avisos.",
       "answer": "conformidad",
       "difficulty": 2,
       "why": "La dirección debe ofrecer un medio para comunicar incumplimientos y atenderlos. El canal existe, es conocido por el personal y las respuestas llegaron dentro del plazo fijado.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica el canal de reportes, su confidencialidad y el plazo de 5 días hábiles." },
-        { "id": "c2", "text": "Cita que los reportes REP-01 a REP-03 se respondieron dentro del plazo, con acciones." },
-        { "id": "c3", "text": "Recomienda mantener el registro y revisar que el personal siga conociendo el canal." }
+      "finding": "Existe un canal de reportes, también confidencial, con plazo de cinco días, y los reportes recientes se atendieron a tiempo. Mantener el registro.",
+      "distractors": [
+        "El canal de reportes existe, pero varios avisos del trimestre superaron el plazo de respuesta de cinco días. Pedir a la Gerencia que cumpla ese plazo.",
+        "No hay un canal para reportar incumplimientos; el personal solo puede avisar a su jefe directo. Crear un canal confidencial con un plazo de respuesta.",
+        "El canal de reportes funciona y se responde a tiempo. Se cumple; cerrarlo a los reportes anónimos para evitar avisos sin fundamento."
       ],
-      "model": "Conformidad: existe un canal de reportes, también confidencial, con respuesta en 5 días hábiles; los tres reportes del trimestre se atendieron en 1 a 4 días y generaron acciones, y 16 de 17 personas conocen el canal. Recomiendo mantener el registro y reforzar su difusión entre quienes ingresen.",
       "records": [
-        { "id": "r1", "name": "Procedimiento del canal de reportes", "detail": "Cualquier persona puede reportar, también de forma confidencial, a la Gerente General o a Seguridad de la Información. Respuesta en 5 días hábiles.", "key": true },
-        { "id": "r2", "name": "Registro de reportes del trimestre", "detail": "REP-01 respondido en 2 días (se corrigió un permiso) · REP-02 en 4 días (se reasignó una revisión) · REP-03 en 1 día (se reforzó una directriz). Ninguno abierto.", "key": true },
-        { "id": "r3", "name": "Encuesta anónima al personal", "detail": "16 de 17 personas saben cómo reportar un incumplimiento." },
-        { "id": "r4", "name": "Directorio de contactos", "detail": "Correo y teléfono de la Gerente General y de Seguridad de la Información." }
+        {
+          "id": "r1",
+          "name": "Procedimiento del canal de reportes",
+          "detail": "Cualquier persona puede reportar, también de forma confidencial, a la Gerente General o a Seguridad de la Información. Respuesta en 5 días hábiles.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registro de reportes del trimestre",
+          "detail": "REP-01 respondido en 2 días (se corrigió un permiso) · REP-02 en 4 días (se reasignó una revisión) · REP-03 en 1 día (se reforzó una directriz). Ninguno abierto.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Encuesta anónima al personal",
+          "detail": "16 de 17 personas saben cómo reportar un incumplimiento."
+        },
+        {
+          "id": "r4",
+          "name": "Directorio de contactos",
+          "detail": "Correo y teléfono de la Gerente General y de Seguridad de la Información."
+        }
       ],
       "validated": true
     }

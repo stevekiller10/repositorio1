@@ -42,8 +42,8 @@ ev.columns = [
   { header: 'Decisión correcta', width: 14 },
   { header: 'Motivo', width: 60 },
   { header: 'Registros (clave en mayúsculas)', width: 70 },
-  { header: 'Criterios de autoevaluación', width: 60 },
-  { header: 'Hallazgo modelo', width: 60 },
+  { header: 'Hallazgo correcto', width: 60 },
+  { header: 'Hallazgos incorrectos (distractores)', width: 70 },
   { header: 'Validada', width: 10 },
   { header: 'Observaciones del ingeniero', width: 40 },
 ];
@@ -59,8 +59,8 @@ for (const t of content.tasks) {
       label[e.answer] ?? e.answer,
       e.why,
       e.records.map((r) => `${r.key ? r.name.toUpperCase() : r.name}: ${r.detail}`).join('\n'),
-      e.criteria.map((c, i) => `${i + 1}. ${c.text}`).join('\n'),
-      e.model,
+      e.finding,
+      e.distractors.map((d, i) => `${i + 1}. ${d}`).join('\n'),
       e.validated ? 'Sí' : 'No',
       '',
     ]);

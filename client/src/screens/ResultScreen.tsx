@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { Answer } from '@auditas/shared';
 import { AnswerIcon } from '../components/Icons';
 import { Button, Chip, DeptChip } from '../components/ui';
@@ -14,16 +13,11 @@ const ANSWER_COLOR: Record<string, string> = {
 const label = (value: Answer | null): string =>
   value === null ? es.noAnswer : es.answersShort[value];
 
-/** Pantalla S08: por caso, tu decisión, tu hallazgo, el modelo y la autoevaluación por criterios. */
+/** Pantalla S08: por caso, tu decisión, el hallazgo que elegiste frente al correcto y los registros. */
 export function ResultScreen() {
   const result = useGame((s) => s.result);
-  const assess = useGame((s) => s.assess);
   const state = useGame((s) => s.state);
-  const busy = useGame((s) => s.busy);
-  const assessTask = useGame((s) => s.assessTask);
   const closeResult = useGame((s) => s.closeResult);
-  // Criterios marcados por caso (solo cuentan los de decisiones acertadas).
-  const [met, setMet] = useState<Record<string, string[]>>({});
 
   if (!result) return null;
   const practice = result.kind === 'practice';
@@ -35,30 +29,7 @@ export function ResultScreen() {
       : es.result.title;
   const ended = state?.state === 'ENDED';
   const levelName = result.levelAfter > result.levelBefore ? es.levels[result.levelAfter] : null;
-  const canAssess = !incident && result.items.some((i) => i.correct);
-  const assessed = assess !== null;
-  const mustAssess = canAssess && !assessed && !ended;
-
-  const toggle = (evidenceId: string, criterionId: string) => {
-    if (assessed) return;
-    setMet((m) => {
-      const cur = m[evidenceId] ?? [];
-      return {
-        ...m,
-        [evidenceId]: cur.includes(criterionId)
-          ? cur.filter((c) => c !== criterionId)
-          : [...cur, criterionId],
-      };
-    });
-  };
-  const confirm = () =>
-    void assessTask(
-      result.items
-        .filter((i) => i.correct)
-        .map((i) => ({ evidenceId: i.evidenceId, criteria: met[i.evidenceId] ?? [] })),
-    );
-
-  const reasoning = assess?.reasoningPoints ?? 0;
+  const hasReasoning = !practice && !incident;
 
   return (
     <div className="screen result-screen">
@@ -68,7 +39,7 @@ export function ResultScreen() {
           <span className="task-name">{title}</span>
         </div>
         <span className="result-ctrl">{result.controlIds.join(' · ')}</span>
-        <Button className="btn-wide" onClick={closeResult} disabled={mustAssess} autoFocus>
+        <Button className="btn-wide" onClick={closeResult} autoFocus>
           {practice ? es.buttons.ready : es.buttons.continue}
         </Button>
       </header>
@@ -104,27 +75,27 @@ export function ResultScreen() {
                 </p>
 
                 <div className="finding">
-                  <p className="kicker">{es.result.yourFinding}</p>
-                  <p className="finding-text">{item.note.trim() || es.result.noFinding}</p>
-                  <p className="kicker">{es.result.modelFinding}</p>
-                  <p className="finding-text model">{item.model}</p>
+                  <p className="kicker">
+                    {es.result.yourFinding}{' '}
+                    {item.choice !== null && (
+                      <Chip color={item.findingOk ? 'var(--color-ok)' : 'var(--color-bad)'}>
+                        {item.findingOk ? es.result.findingOk : es.result.findingWrong}
+                      </Chip>
+                    )}
+                  </p>
+                  <p className={`finding-text${item.findingOk ? ' model' : ''}`}>
+                    {item.choice ?? es.result.noFinding}
+                  </p>
+                  {!item.findingOk && (
+                    <>
+                      <p className="kicker">{es.result.correctFinding}</p>
+                      <p className="finding-text model">{item.finding}</p>
+                      {!item.correct && item.choice !== null && (
+                        <p className="help-note">{es.result.findingVoid}</p>
+                      )}
+                    </>
+                  )}
                 </div>
-
-                {item.correct && !incident && (
-                  <fieldset className="criteria" disabled={assessed || ended}>
-                    <legend className="kicker">{es.result.criteriaTitle}</legend>
-                    {item.criteria.map((c) => (
-                      <label key={c.id} className="criterion">
-                        <input
-                          type="checkbox"
-                          checked={(met[item.evidenceId] ?? []).includes(c.id)}
-                          onChange={() => toggle(item.evidenceId, c.id)}
-                        />
-                        <span>{c.text}</span>
-                      </label>
-                    ))}
-                  </fieldset>
-                )}
 
                 <p className="kicker">{es.result.recordsTitle}</p>
                 <ul className="result-records">
@@ -148,9 +119,11 @@ export function ResultScreen() {
           ) : (
             <>
               <p className="kicker">{es.result.points}</p>
-              <p className="big-points">+{formatPoints(result.points + reasoning)}</p>
-              {assessed && reasoning > 0 && (
-                <p className="help-note">{es.result.reasoningPoints(reasoning)}</p>
+              <p className="big-points">+{formatPoints(result.points)}</p>
+              {hasReasoning && result.reasoningPoints > 0 && (
+                <p className="help-note">
+                  {es.result.reasoningPoints(result.reasoningPoints, result.reasoningMax)}
+                </p>
               )}
             </>
           )}
@@ -161,18 +134,18 @@ export function ResultScreen() {
                 {result.correctCount}/{result.total} · {formatPct(result.accuracy)}
               </dd>
             </div>
+            {hasReasoning && (
+              <div>
+                <dt>{es.result.reasoning}</dt>
+                <dd>
+                  {result.items.filter((i) => i.findingOk).length}/{result.total}
+                </dd>
+              </div>
+            )}
             <div>
               <dt>{es.result.time}</dt>
               <dd>{(result.timeUsedMs / 1000).toFixed(1)} s</dd>
             </div>
-            {assessed && assess.total > 0 && !practice && (
-              <div>
-                <dt>{es.result.reasoning}</dt>
-                <dd>
-                  {assess.met}/{assess.total}
-                </dd>
-              </div>
-            )}
           </dl>
           {!practice && !incident && (
             <p className="help-note">
@@ -186,18 +159,6 @@ export function ResultScreen() {
               {(result.ncPenalty ?? 0) > 0 && <p>{es.result.ncPenalty(result.ncPenalty ?? 0)}</p>}
             </div>
           )}
-          {canAssess && !ended && (
-            <div className="assess-box">
-              <p className="help-note">
-                {assessed ? es.result.assessed : es.result.assessHelp(result.reasoningMax)}
-              </p>
-              {!assessed && (
-                <Button tone="green" className="btn-small" disabled={busy} onClick={confirm}>
-                  {es.buttons.confirmAssess}
-                </Button>
-              )}
-            </div>
-          )}
           {levelName && <p className="level-note">{es.result.levelUp(levelName)}</p>}
           {result.incident && (
             <p className={result.incident.joined ? 'level-note' : 'help-note'}>
@@ -207,7 +168,7 @@ export function ResultScreen() {
           {ended && <p className="help-note">{es.result.gameEnded}</p>}
           {!practice && (
             <p className="total-line">
-              {formatPoints(assess?.totalPoints ?? result.totalPoints)} {es.pixels}
+              {formatPoints(result.totalPoints)} {es.pixels}
             </p>
           )}
         </aside>

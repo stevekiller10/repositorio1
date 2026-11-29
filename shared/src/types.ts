@@ -1,8 +1,6 @@
 import type { ANSWERS, DEPARTMENT_IDS, FACILITATOR_ACTIONS, TEMPLATES } from './constants';
 import type {
-  AssessPayload,
   ControlDef,
-  CriterionDef,
   DepartmentDef,
   InspectPayload,
   NpcDef,
@@ -157,11 +155,18 @@ export interface PublicRecord {
   name: string;
 }
 
-/** Caso tal como lo ve el jugador: sin respuesta, motivo, criterios ni modelo. */
+/** Opción de hallazgo tal como la ve el jugador (el orden cambia en cada presentación). */
+export interface PublicOption {
+  id: string;
+  text: string;
+}
+
+/** Caso tal como lo ve el jugador: sin respuesta ni motivo; no se sabe cuál opción es la correcta. */
 export interface PublicEvidence {
   id: string;
   text: string;
   records: PublicRecord[];
+  options: PublicOption[];
 }
 
 export interface TaskInstancePublic {
@@ -203,14 +208,14 @@ export interface ResultItem {
   text: string;
   given: Answer | null;
   answer: Answer;
-  /** Hallazgo que redactó el jugador. */
-  note: string;
   /** Decisión correcta. */
   correct: boolean;
   why: string;
-  /** Hallazgo modelo y criterios para la autoevaluación. */
-  model: string;
-  criteria: CriterionDef[];
+  /** Hallazgo que eligió el jugador (texto) y el correcto. */
+  choice: string | null;
+  finding: string;
+  /** Eligió el hallazgo correcto (solo cuenta si la decisión también fue correcta). */
+  findingOk: boolean;
   records: ResultRecord[];
 }
 
@@ -238,17 +243,10 @@ export interface TaskResult {
   nc?: NcLevel;
   /** Puntos descontados por la no conformidad. */
   ncPenalty?: number;
-  /** Puntos máximos que puede ganar la autoevaluación (0 en la práctica). */
+  /** Puntos de razonamiento ganados por elegir bien el hallazgo y el máximo posible (0 en la práctica). */
+  reasoningPoints: number;
   reasoningMax: number;
   incident?: { joined: boolean; participants: number; needed: number };
-}
-
-/** Resultado de la autoevaluación de una tarea. */
-export interface AssessResult {
-  reasoningPoints: number;
-  met: number;
-  total: number;
-  totalPoints: number;
 }
 
 // ---------- Informe final ----------
@@ -260,7 +258,7 @@ export interface PlayerSummary {
   points: number;
   /** Decisiones correctas / casos. */
   accuracy: number | null;
-  /** Criterios cumplidos / criterios de los casos acertados, según la autoevaluación. */
+  /** Hallazgos bien elegidos / casos con decisión correcta. */
   reasoning: number | null;
   tasks: number;
   incidentTasks: number;
@@ -352,7 +350,34 @@ export interface GameSettings {
   incidents: { startsSec: number[]; windowSec: number; points: number };
 }
 
+/** Fase de la partida común: sala de espera, en juego, en pausa o terminada. */
+export type MatchPhase = 'LOBBY' | 'PLAYING' | 'PAUSED' | 'ENDED';
+
+/** Persona en la sala de espera y el marcador. */
+export interface LobbyPlayer {
+  id: string;
+  name: string;
+  palette: number;
+  connected: boolean;
+  /** Terminó el tutorial y la práctica. */
+  ready: boolean;
+  tasks: number;
+  points: number;
+  /** Ya entregó su informe. */
+  finished: boolean;
+}
+
+export interface MatchInfo {
+  phase: MatchPhase;
+  matchMs: number;
+  remainingMs: number;
+  players: LobbyPlayer[];
+}
+
 export interface FacilitatorState {
+  phase: MatchPhase;
+  matchMs: number;
+  remainingMs: number;
   players: FacilitatorPlayer[];
   settings: GameSettings;
   stats: {
@@ -391,6 +416,8 @@ export interface ServerToClientEvents {
   'facilitator:state': (state: FacilitatorState) => void;
   /** El docente borró los resultados: la auditoría de esta persona ya no existe. */
   'audit:cleared': () => void;
+  /** Sala de espera y marcador de la partida común. */
+  'match:update': (match: MatchInfo) => void;
 }
 
 export interface ClientToServerEvents {
@@ -400,8 +427,6 @@ export interface ClientToServerEvents {
   'facilitator:auth': (payload: { pin: string }, ack: Ack<{ catalog: Catalog }>) => void;
   'facilitator:action': (payload: { action: FacilitatorAction }, ack: Ack<null>) => void;
   'facilitator:settings': (payload: GameSettings, ack: Ack<null>) => void;
-  'audit:start': (payload: Record<string, never>, ack: Ack<null>) => void;
-  'audit:resume': (payload: Record<string, never>, ack: Ack<null>) => void;
   'audit:end': (payload: Record<string, never>, ack: Ack<null>) => void;
   'practice:request': (payload: Record<string, never>, ack: Ack<TaskInstancePublic>) => void;
   'practice:submit': (payload: TaskSubmitPayload, ack: Ack<TaskResult>) => void;
@@ -409,7 +434,6 @@ export interface ClientToServerEvents {
   'task:request': (payload: { taskId: string }, ack: Ack<TaskInstancePublic>) => void;
   'evidence:inspect': (payload: InspectPayload, ack: Ack<RecordOpened>) => void;
   'task:submit': (payload: TaskSubmitPayload, ack: Ack<TaskResult>) => void;
-  'task:assess': (payload: AssessPayload, ack: Ack<AssessResult>) => void;
 }
 
 export type ServerEventName = keyof ServerToClientEvents;

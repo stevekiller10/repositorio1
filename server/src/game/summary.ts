@@ -19,9 +19,9 @@ export interface PlayerAggregate {
   /** Tareas con no conformidad mayor y menor. */
   ncMajor: number;
   ncMinor: number;
-  /** Autoevaluación: criterios cumplidos y criterios evaluados (solo de los casos acertados). */
-  criteriaMet: number;
-  criteriaTotal: number;
+  /** Hallazgos bien elegidos y casos con decisión correcta (los únicos que cuentan). */
+  findingsOk: number;
+  findingsTotal: number;
 }
 
 export function aggregatePlayer(p: Player): PlayerAggregate {
@@ -43,8 +43,8 @@ export function aggregatePlayer(p: Player): PlayerAggregate {
     tasksByDept,
     ncMajor: 0,
     ncMinor: 0,
-    criteriaMet: 0,
-    criteriaTotal: 0,
+    findingsOk: 0,
+    findingsTotal: 0,
   };
   for (const rec of p.answers) {
     agg.totalTimeMs += rec.timeUsedMs;
@@ -59,9 +59,9 @@ export function aggregatePlayer(p: Player): PlayerAggregate {
     for (const item of rec.items) {
       agg.total++;
       if (item.correct) agg.correct++;
-      if (item.correct && item.criteriaMet !== undefined) {
-        agg.criteriaMet += item.criteriaMet;
-        agg.criteriaTotal += item.criteriaTotal;
+      if (item.correct) {
+        agg.findingsTotal++;
+        if (item.findingOk) agg.findingsOk++;
       }
     }
   }
@@ -71,7 +71,7 @@ export function aggregatePlayer(p: Player): PlayerAggregate {
 export const accuracyOf = (a: PlayerAggregate): number | null =>
   a.total > 0 ? a.correct / a.total : null;
 export const reasoningOf = (a: PlayerAggregate): number | null =>
-  a.criteriaTotal > 0 ? a.criteriaMet / a.criteriaTotal : null;
+  a.findingsTotal > 0 ? a.findingsOk / a.findingsTotal : null;
 
 /** La medalla pide precisión y también pocas tareas con no conformidad mayor. */
 export function medalFor(accuracy: number | null, majorShare = 0): Medal {

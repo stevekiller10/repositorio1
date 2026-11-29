@@ -5,19 +5,22 @@ import {
   SPEED_BONUS_FACTOR,
 } from '@auditas/shared';
 import type { Evidence, Level, TaskKind } from '@auditas/shared';
-import { isCorrectAnswer } from './answers';
+import { isCorrectAnswer, isCorrectChoice } from './answers';
 
 export interface SubmittedAnswer {
   evidenceId: string;
   given: string | null;
-  note?: string;
+  choice?: string | null;
 }
 
 export interface GradedItem {
   evidenceId: string;
   given: string | null;
-  note: string;
+  /** Opción de hallazgo que eligió. */
+  choice: string | null;
   correct: boolean;
+  /** Eligió el hallazgo correcto Y decidió bien. */
+  findingOk: boolean;
 }
 
 /**
@@ -27,6 +30,7 @@ export interface GradedItem {
 export function gradeAnswers(
   evidences: readonly Evidence[],
   submitted: readonly SubmittedAnswer[],
+  correctOptions: ReadonlyMap<string, string>,
   voided = false,
 ): GradedItem[] {
   const byId = new Map<string, SubmittedAnswer>();
@@ -34,11 +38,14 @@ export function gradeAnswers(
   return evidences.map((ev) => {
     const sent = voided ? undefined : byId.get(ev.id);
     const given = sent?.given ?? null;
+    const correct = isCorrectAnswer(given, ev.answer);
+    const choice = sent?.choice ?? null;
     return {
       evidenceId: ev.id,
       given,
-      note: sent?.note ?? '',
-      correct: isCorrectAnswer(given, ev.answer),
+      choice,
+      correct,
+      findingOk: correct && isCorrectChoice(choice, correctOptions.get(ev.id)),
     };
   });
 }

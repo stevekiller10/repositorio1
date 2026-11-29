@@ -47,13 +47,17 @@ type Plan = (ev: { answer: string }, index: number) => string | null;
 const right: Plan = (ev) => ev.answer;
 const wrongOf = (answer: string) => (answer === 'no_aplica' ? 'conformidad' : 'no_aplica');
 
-/** Pide y entrega una tarea concreta, decidiendo según `plan`. */
+/** Cómo elige el hallazgo: el correcto, uno incorrecto o ninguno. */
+type Pick = 'right' | 'wrong' | 'none';
+
+/** Pide y entrega una tarea concreta, decidiendo según `plan` y eligiendo hallazgos según `pick`. */
 function play(
   room: Room,
   id: string,
   taskId: string,
   plan: Plan = right,
   advance?: () => void,
+  pick: Pick | ((index: number) => Pick) = 'none',
 ): TaskResult {
   const task = content.taskById.get(taskId)!;
   room.enterDepartment(id, task.department);
@@ -64,10 +68,15 @@ function play(
     instanceId: req.data.instanceId,
     answers: req.data.evidences.map((e, i) => {
       const full = task.evidences.find((x) => x.id === e.id)!;
+      const how = typeof pick === 'function' ? pick(i) : pick;
+      const choice =
+        how === 'none'
+          ? null
+          : (e.options.find((o) => (o.text === full.finding) === (how === 'right'))?.id ?? null);
       return {
         evidenceId: e.id,
         given: plan(full, i) as 'conformidad' | 'no_conformidad' | 'no_aplica' | null,
-        note: 'Hallazgo de prueba.',
+        choice,
       };
     }),
   });
@@ -123,13 +132,18 @@ describe('Room: tareas', () => {
     const req = room.taskRequest(id, FIRST);
     if (!req.ok) throw new Error(req.error.code);
     expect(JSON.stringify(req.data)).not.toMatch(
-      /"answer"|"why"|"model"|"detail"|"criteria"|validated/,
+      /"answer"|"why"|"finding"|"distractors"|"detail"|validated|"correct"/,
     );
     expect(req.data.level).toBe(1);
     expect(req.data.evidences).toHaveLength(2);
     expect(req.data.durationMs).toBe(200_000);
     expect(req.data.queryLimit).toBe(RECORD_QUERY_LIMIT);
     expect(req.data.evidences.every((e) => e.records.length > RECORD_QUERY_LIMIT)).toBe(true);
+    // Cada caso ofrece 4 opciones de hallazgo con ids distintos, sin indicar cuál es la correcta.
+    for (const e of req.data.evidences) {
+      expect(e.options).toHaveLength(4);
+      expect(new Set(e.options.map((o) => o.id)).size).toBe(4);
+    }
   });
 
   it('exige estar en el departamento de la tarea', () => {
@@ -145,8 +159,9 @@ describe('Room: tareas', () => {
     const res = play(room, id, FIRST, right, () => advance(20_000));
     expect(res.correctCount).toBe(2);
     expect(res.nc).toBe('none');
-    // 100 × nivel 1 × precisión 1 × (1 + 0,5 × tiempo restante / límite)
+    // 100 × nivel 1 × precisión 1 × (1 + 0,5 × tiempo restante / límite); sin hallazgos no hay razonamiento
     expect(res.points).toBe(Math.round(100 * (1 + (0.5 * 180) / 200)));
+    expect(res.reasoningPoints).toBe(0);
     expect(room.session.completed.seguridad).toBe(1);
     expect(room.coverage().total).toBeCloseTo(1 / 20);
     expect(room.getPlayer(id)!.tasksCompleted).toBe(1);
@@ -177,7 +192,7 @@ describe('Room: tareas', () => {
       answers: req.data.evidences.map((e) => ({
         evidenceId: e.id,
         given: task.evidences.find((x) => x.id === e.id)!.answer,
-        note: '',
+        choice: null,
       })),
     });
     expect(res.ok && res.data.correctCount).toBe(0);
@@ -270,61 +285,51 @@ describe('Room: investigar registros', () => {
   });
 });
 
-describe('Room: autoevaluación', () => {
-  it('suma puntos de razonamiento solo por los criterios de los casos acertados', () => {
+describe('Room: hallazgo de opción múltiple', () => {
+  it('elegir el hallazgo correcto en casos bien decididos da los puntos de razonamiento', () => {
     const { room, advance } = makeRoom();
     const id = startAudit(room);
-    const res = play(room, id, FIRST, right, () => advance(10_000));
-    const before = room.getPlayer(id)!.points;
+    const base = Math.round(100 * (1 + (0.5 * 190) / 200));
+    const res = play(room, id, FIRST, right, () => advance(10_000), 'right');
     expect(res.reasoningMax).toBe(REASONING_POINTS * 1);
-    const met = res.items.map((i) => ({
-      evidenceId: i.evidenceId,
-      criteria: i.criteria.map((c) => c.id),
-    }));
-    const assessed = room.taskAssess(id, { instanceId: res.instanceId, met });
-    expect(assessed.ok && assessed.data.reasoningPoints).toBe(REASONING_POINTS);
-    expect(room.getPlayer(id)!.points).toBe(before + REASONING_POINTS);
-    // Solo una vez.
-    expect(room.taskAssess(id, { instanceId: res.instanceId, met }).ok).toBe(false);
+    expect(res.reasoningPoints).toBe(REASONING_POINTS);
+    expect(res.points).toBe(base + REASONING_POINTS);
+    expect(res.items.every((i) => i.findingOk && i.choice === i.finding)).toBe(true);
+    expect(room.getPlayer(id)!.points).toBe(base + REASONING_POINTS);
   });
 
-  it('marcar la mitad de los criterios da la mitad de los puntos', () => {
+  it('acertar solo un hallazgo da la mitad de los puntos', () => {
     const { room } = makeRoom();
     const id = startAudit(room);
-    const res = play(room, id, FIRST);
-    const met = res.items.map((i) => ({
-      evidenceId: i.evidenceId,
-      criteria: i.criteria.slice(0, 1).map((c) => c.id),
-    }));
-    const total = res.items.reduce((n, i) => n + i.criteria.length, 0);
-    const assessed = room.taskAssess(id, { instanceId: res.instanceId, met });
-    expect(assessed.ok && assessed.data.reasoningPoints).toBe(
-      Math.round((REASONING_POINTS * res.items.length) / total),
-    );
+    const res = play(room, id, FIRST, right, undefined, (i) => (i === 0 ? 'right' : 'wrong'));
+    expect(res.reasoningPoints).toBe(Math.round((REASONING_POINTS * 1) / 2));
+    expect(res.items.map((i) => i.findingOk)).toEqual([true, false]);
+    // Al fallar se muestra el correcto para aprender.
+    expect(res.items[1]!.finding.length).toBeGreaterThan(20);
+    expect(res.items[1]!.choice).not.toBe(res.items[1]!.finding);
   });
 
-  it('los casos con la decisión equivocada no puntúan y los criterios inventados no cuentan', () => {
+  it('un hallazgo correcto con la decisión equivocada no puntúa', () => {
     const { room } = makeRoom();
     const id = startAudit(room);
-    const res = play(room, id, FIRST, (ev, i) => (i === 0 ? wrongOf(ev.answer) : ev.answer));
-    const met = res.items.map((i) => ({
-      evidenceId: i.evidenceId,
-      criteria: [...i.criteria.map((c) => c.id), 'inventado'],
-    }));
-    const assessed = room.taskAssess(id, { instanceId: res.instanceId, met });
-    const all = res.items.reduce((n, i) => n + i.criteria.length, 0);
-    const counted = res.items[1]!.criteria.length;
-    expect(assessed.ok && assessed.data.met).toBe(counted);
-    expect(assessed.ok && assessed.data.reasoningPoints).toBe(
-      Math.round((REASONING_POINTS * counted) / all),
-    );
+    const res = play(room, id, FIRST, (ev) => wrongOf(ev.answer), undefined, 'right');
+    expect(res.reasoningPoints).toBe(0);
+    expect(res.items.every((i) => !i.findingOk)).toBe(true);
   });
 
-  it('el incidente y la práctica no tienen autoevaluación; otro jugador no puede hacerla', () => {
+  it('una opción inventada no cuenta y la práctica no da puntos de razonamiento', () => {
     const { room } = makeRoom();
-    const id = startAudit(room);
-    const res = play(room, id, FIRST);
-    expect(room.taskAssess('otro', { instanceId: res.instanceId, met: [] }).ok).toBe(false);
+    const id = newPlayer(room);
+    const req = room.practiceRequest(id);
+    if (!req.ok) throw new Error(req.error.code);
+    const done = room.practiceSubmit(id, {
+      instanceId: req.data.instanceId,
+      answers: req.data.evidences.map((e) => ({ evidenceId: e.id, given: null, choice: 'zzz' })),
+    });
+    expect(done.ok && done.data.reasoningPoints).toBe(0);
+    room.facilitatorAction('start');
+    const res = room.getPlayer(id)!;
+    expect(res.points).toBe(0);
   });
 });
 

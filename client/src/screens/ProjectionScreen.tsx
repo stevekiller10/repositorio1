@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MiniBar, Panel } from '../components/ui';
-import { es, truncateName } from '../i18n/es';
+import { es, formatClock, truncateName } from '../i18n/es';
 import { useGame } from '../store/game';
 
 interface Info {
@@ -23,7 +23,7 @@ export function ProjectionScreen() {
 
   const url = info?.joinUrls[0];
   const total = catalog.tasks.filter((t) => !t.isIncident && !t.isPractice).length;
-  const players = fac.players;
+  const players = [...fac.players].sort((a, b) => b.points - a.points);
   return (
     <div className="screen center-screen">
       <div className="proj-join">
@@ -37,6 +37,9 @@ export function ProjectionScreen() {
         </Panel>
         <Panel className="proj-players">
           <p className="kicker">
+            {es.facilitator.phases[fac.phase]} · {formatClock(fac.remainingMs)}
+          </p>
+          <p className="kicker">
             {players.length === 0
               ? es.projection.waiting
               : es.projection.summary(fac.stats.playing, fac.stats.finished)}
@@ -47,7 +50,7 @@ export function ProjectionScreen() {
                 <span className="proj-name">{truncateName(pl.name)}</span>
                 <MiniBar value={pl.coverage} color="var(--color-ok)" />
                 <span className="pct">
-                  {pl.tasks}/{total}
+                  {pl.tasks}/{total} · {pl.points}
                 </span>
               </li>
             ))}

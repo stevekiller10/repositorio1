@@ -1,5 +1,5 @@
 import { AnswerIcon } from '../components/Icons';
-import { Button, Panel } from '../components/ui';
+import { Button, Chip, Panel } from '../components/ui';
 import { es } from '../i18n/es';
 import { useGame } from '../store/game';
 
@@ -55,20 +55,53 @@ export function TutorialScreen() {
   );
 }
 
-/** Tras la práctica: la persona empieza su auditoría cuando quiera. */
+/** Sala de espera: se ve quién está presente hasta que el docente inicia la partida común. */
 export function ReadyScreen() {
-  const start = useGame((s) => s.startAudit);
-  const busy = useGame((s) => s.busy);
+  const match = useGame((s) => s.match);
+  const selfId = useGame((s) => s.self?.id);
+  const paused = match?.phase === 'PAUSED';
+  const players = match?.players ?? [];
+  return (
+    <div className="screen center-screen">
+      <Panel className="tutorial-panel lobby-panel">
+        <p className="kicker">{es.lobby.title}</p>
+        <h2 className="screen-title">{es.tutorial.readyTitle}</h2>
+        <p className="help-text">{paused ? es.map.pausedText : es.tutorial.readyText}</p>
+        <p className="help-note">{es.context}</p>
+        <p className="kicker">{es.lobby.inRoom(players.length)}</p>
+        <ul className="lobby-list" aria-label={es.lobby.title}>
+          {players.map((p) => (
+            <li key={p.id} className={p.connected ? '' : 'away'}>
+              <span className="lobby-name">
+                {p.name}
+                {p.id === selfId ? ` (${es.lobby.you})` : ''}
+              </span>
+              <Chip color={p.ready ? 'var(--color-ok)' : 'var(--color-na)'}>
+                {p.ready ? es.lobby.ready : es.lobby.inTutorial}
+              </Chip>
+            </li>
+          ))}
+        </ul>
+        <p className="help-note" role="status">
+          {es.lobby.waitingHost}
+        </p>
+      </Panel>
+    </div>
+  );
+}
+
+/** La partida terminó sin que esta persona llegara a jugar. */
+export function MissedScreen() {
+  const newAudit = useGame((s) => s.newAudit);
   return (
     <div className="screen center-screen">
       <Panel className="tutorial-panel">
-        <h2 className="screen-title">{es.tutorial.readyTitle}</h2>
-        <p className="help-text">{es.tutorial.readyText}</p>
-        <p className="help-note">{es.context}</p>
+        <h2 className="screen-title">{es.lobby.ended}</h2>
+        <p className="help-text">{es.lobby.endedText}</p>
         <div className="tutorial-nav">
           <span />
-          <Button tone="green" disabled={busy} autoFocus onClick={() => void start()}>
-            {es.buttons.startAudit}
+          <Button tone="green" onClick={newAudit}>
+            {es.buttons.newAudit}
           </Button>
         </div>
       </Panel>

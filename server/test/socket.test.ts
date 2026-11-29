@@ -7,9 +7,9 @@ import { io as connect } from 'socket.io-client';
 import type { Socket } from 'socket.io-client';
 import type {
   AckResponse,
-  AssessResult,
   ClientToServerEvents,
   FacilitatorState,
+  MatchInfo,
   RecordOpened,
   Report,
   ServerToClientEvents,
@@ -71,7 +71,7 @@ afterAll(async () => {
   fs.rmSync(dataDir, { recursive: true, force: true });
 });
 
-/** Entra, hace la práctica y empieza la auditoría de esa persona. */
+/** Entra a la sala de espera y hace la práctica (la partida la inicia el docente). */
 async function startPlayer(name: string): Promise<{ s: Client; w: Welcome }> {
   const s = await open();
   const w = unwrap(await call<Welcome>(s, 'player:join', { name }));
@@ -82,15 +82,14 @@ async function startPlayer(name: string): Promise<{ s: Client; w: Welcome }> {
       answers: practice.evidences.map((e) => ({
         evidenceId: e.id,
         given: 'conformidad',
-        note: 'práctica',
+        choice: null,
       })),
     }),
   );
-  unwrap(await call(s, 'audit:start', {}));
   return { s, w };
 }
 
-describe('servidor por sockets (auditorías individuales)', () => {
+describe('servidor por sockets (partida común, avance individual)', () => {
   it('un cliente sin PIN no puede usar acciones del docente', async () => {
     const anon = await open();
     const res = await call(anon, 'facilitator:action', { action: 'end' });
@@ -110,8 +109,6 @@ describe('servidor por sockets (auditorías individuales)', () => {
     unwrap(await call<Welcome>(s, 'player:join', { name: 'Madrugador' }));
     const early = await call(s, 'dept:enter', { department: 'seguridad' });
     expect(!early.ok && early.error.code).toBe('GAME_NOT_PLAYING');
-    const start = await call(s, 'audit:start', {});
-    expect(!start.ok).toBe(true); // falta la práctica
   });
 
   it('ciclo individual: investigar, entregar, autoevaluar, reconectar, terminar y exportar', async () => {
@@ -121,8 +118,27 @@ describe('servidor por sockets (auditorías individuales)', () => {
     const alice = await startPlayer('Alice');
     const bob = await startPlayer('Bob');
     expect(alice.w.token).not.toBe(bob.w.token);
+    // Sala de espera: nadie puede jugar hasta que el docente inicie la partida.
+    const waiting = await call(alice.s, 'dept:enter', { department: 'seguridad' });
+    expect(!waiting.ok && waiting.error.code).toBe('GAME_NOT_PLAYING');
+    const noPin = await call(alice.s, 'facilitator:action', { action: 'start' });
+    expect(!noPin.ok && noPin.error.code).toBe('NOT_AUTHORIZED');
+    // Inicio simultáneo: todos reciben el marcador con la fase en juego.
+    const started = (c: Client) =>
+      new Promise<MatchInfo>((resolve) => {
+        c.on('match:update', (m) => m.phase === 'PLAYING' && resolve(m));
+      });
+    const aliceStart = started(alice.s);
+    const bobStart = started(bob.s);
+    unwrap(await call(fac, 'facilitator:action', { action: 'start' }));
+    const [mA, mB] = await Promise.all([aliceStart, bobStart]);
+    expect(mA.players.map((p) => p.name)).toEqual(expect.arrayContaining(['Alice', 'Bob']));
+    expect(mB.remainingMs).toBeGreaterThan(0);
+    const again = await call(fac, 'facilitator:action', { action: 'start' });
+    expect(again.ok).toBe(false); // ya empezó
+    await new Promise((r) => setTimeout(r, 1100)); // respeta el límite de mensajes por segundo
     // El catálogo no contiene respuestas.
-    expect(JSON.stringify(alice.w.catalog)).not.toMatch(/"answer"|"why"|"model"/);
+    expect(JSON.stringify(alice.w.catalog)).not.toMatch(/"answer"|"why"|"finding"|"distractors"/);
 
     const cards = unwrap(
       await call<TaskCard[]>(alice.s, 'dept:enter', { department: 'seguridad' }),
@@ -134,7 +150,7 @@ describe('servidor por sockets (auditorías individuales)', () => {
       await call<TaskInstancePublic>(alice.s, 'task:request', { taskId: target.taskId }),
     );
     // CA-05: la instancia no trae respuestas, motivos ni el contenido de los registros.
-    expect(JSON.stringify(inst)).not.toMatch(/"answer"|"why"|"model"|"detail"|"criteria"/);
+    expect(JSON.stringify(inst)).not.toMatch(/"answer"|"why"|"finding"|"distractors"|"detail"/);
 
     // Investigar: solo 2 registros por caso.
     const first = inst.evidences[0]!;
@@ -161,14 +177,14 @@ describe('servidor por sockets (auditorías individuales)', () => {
     });
     expect(!third.ok).toBe(true);
     // Abrir de nuevo uno ya consultado no gasta otra consulta.
-    const again = unwrap(
+    const reopened = unwrap(
       await call<RecordOpened>(alice.s, 'evidence:inspect', {
         instanceId: inst.instanceId,
         evidenceId: first.id,
         recordId: first.records[0]!.id,
       }),
     );
-    expect(again.queriesLeft).toBe(0);
+    expect(reopened.queriesLeft).toBe(0);
     // Bob no puede consultar la instancia de Alice.
     const stolenInspect = await call(bob.s, 'evidence:inspect', {
       instanceId: inst.instanceId,
@@ -192,33 +208,22 @@ describe('servidor por sockets (auditorías individuales)', () => {
       answers: inst.evidences.map((e) => ({
         evidenceId: e.id,
         given: task.evidences.find((x) => x.id === e.id)!.answer,
-        note: 'Hallazgo de prueba.',
+        choice: e.options.find(
+          (o) => o.text === task.evidences.find((x) => x.id === e.id)!.finding,
+        )!.id,
       })),
     };
     const result = unwrap(await call<TaskResult>(alice2, 'task:submit', payload));
     expect(result.nc).toBe('none');
-    expect(result.items.every((i) => i.model.length > 0 && i.criteria.length >= 2)).toBe(true);
+    // Decisión y hallazgo correctos en todos los casos: puntos de razonamiento completos.
+    expect(result.items.every((i) => i.findingOk && i.finding.length > 0)).toBe(true);
+    expect(result.reasoningPoints).toBe(result.reasoningMax);
     expect(result.items[0]!.records.some((r) => r.consulted)).toBe(true);
     // Un envío doble se rechaza; otro jugador no puede enviar la instancia ajena.
     const dup = await call(alice2, 'task:submit', payload);
     expect(!dup.ok && dup.error.code).toBe('ALREADY_SUBMITTED');
     const stolen = await call(bob.s, 'task:submit', payload);
     expect(!stolen.ok).toBe(true);
-
-    // Autoevaluación: marca todos los criterios y suma puntos de razonamiento.
-    const assessed = unwrap(
-      await call<AssessResult>(alice2, 'task:assess', {
-        instanceId: inst.instanceId,
-        met: result.items.map((i) => ({
-          evidenceId: i.evidenceId,
-          criteria: i.criteria.map((c) => c.id),
-        })),
-      }),
-    );
-    expect(assessed.reasoningPoints).toBe(result.reasoningMax);
-    expect(assessed.totalPoints).toBe(result.totalPoints + result.reasoningMax);
-    const twice = await call(alice2, 'task:assess', { instanceId: inst.instanceId, met: [] });
-    expect(!twice.ok).toBe(true);
 
     // La tarea hecha no se puede repetir, pero las demás siguen disponibles.
     const repeat = await call(alice2, 'task:request', { taskId: target.taskId });
@@ -258,9 +263,9 @@ describe('servidor por sockets (auditorías individuales)', () => {
       'Controles',
       'No conformidades',
     ]);
-    expect(wb.getWorksheet('Resultados')!.rowCount).toBe(3); // encabezado + 2 estudiantes
+    expect(wb.getWorksheet('Resultados')!.rowCount).toBe(4); // encabezado + Alice, Bob y Madrugador (sala de espera)
     const detail = wb.getWorksheet('Detalle')!;
-    expect(String(detail.getRow(2).getCell(11).value)).toBe('Hallazgo de prueba.');
+    expect(String(detail.getRow(2).getCell(12).value)).toBe('Sí');
     const denied = await fetch(`http://localhost:${server.port}/api/export`);
     expect(denied.status).toBe(401);
 

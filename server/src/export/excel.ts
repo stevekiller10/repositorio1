@@ -158,8 +158,8 @@ export async function buildWorkbook(input: ExcelInput): Promise<ExcelJS.Workbook
     { header: 'Decisión dada' },
     { header: 'Decisión correcta' },
     { header: 'Acierto' },
-    { header: 'Hallazgo redactado' },
-    { header: 'Criterios cumplidos' },
+    { header: 'Hallazgo elegido' },
+    { header: 'Hallazgo correcto' },
     { header: 'Tiempo (s)' },
     { header: 'Puntos' },
     { header: 'No conformidad' },
@@ -181,8 +181,8 @@ export async function buildWorkbook(input: ExcelInput): Promise<ExcelJS.Workbook
         label(item.given),
         label(item.answer),
         item.correct ? 'Sí' : 'No',
-        item.note,
-        item.criteriaMet === undefined ? '' : `${item.criteriaMet} de ${item.criteriaTotal}`,
+        item.choice ?? 'Sin elegir',
+        item.findingOk ? 'Sí' : 'No',
         // El tiempo, los puntos y la no conformidad son de la tarea completa: van en el primer caso.
         i === 0 ? secs(rec.timeUsedMs) : '',
         i === 0 ? rec.pointsAwarded : '',
@@ -191,7 +191,7 @@ export async function buildWorkbook(input: ExcelInput): Promise<ExcelJS.Workbook
     });
   }
   styleHeader(detalle);
-  fitColumns(detalle, [24, 12, 22, 10, 7, 11, 60, 14, 14, 9, 60, 14, 11, 9, 20]);
+  fitColumns(detalle, [24, 12, 22, 10, 7, 11, 60, 14, 14, 9, 60, 12, 11, 9, 20]);
 
   // ---- Controles (todo el grupo) ----
   const controles = wb.addWorksheet('Controles');

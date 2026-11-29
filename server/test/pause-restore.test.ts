@@ -93,7 +93,7 @@ describe('respaldo y restauración', () => {
       answers: req.data.evidences.map((e) => ({
         evidenceId: e.id,
         given: task.evidences.find((x) => x.id === e.id)!.answer,
-        note: 'Hallazgo guardado.',
+        choice: null,
       })),
     });
     a.advance(60_000);
@@ -118,7 +118,7 @@ describe('respaldo y restauración', () => {
     expect(restored.tasksCompleted).toBe(1);
     expect(restored.connected).toBe(false);
     expect(restored.answers[0]?.nc).toBe('none');
-    expect(restored.answers[0]?.items[0]?.note).toBe('Hallazgo guardado.');
+    expect(restored.answers[0]?.items[0]?.findingOk).toBe(false);
     expect(b.room.cardsFor(restored.id, 'seguridad')[0]?.status).toBe('done');
     // El tiempo caído no se descuenta de la auditoría
     expect(b.room.matchRemainingMs()).toBe(remainingAtSave);

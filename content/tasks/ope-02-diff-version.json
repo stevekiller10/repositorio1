@@ -1,108 +1,200 @@
 {
   "id": "ope-02-diff-version",
   "department": "operaciones",
-  "controlIds": ["A.8.9"],
+  "controlIds": [
+    "A.8.9"
+  ],
   "template": "case",
   "title": "Diff de versión",
   "npcLine": "Tomás: «Aprobamos una configuración y liberamos otra. Compáralas con calma.»",
   "evidences": [
     {
       "id": "OPE2-01",
-      "text": "Compara la configuración aprobada de la aplicación v3.2.0 con la que se liberó en producción. ¿Coinciden?",
+      "text": "Compara la configuración aprobada de una versión con la que se liberó en producción.",
       "answer": "no_conformidad",
       "difficulty": 1,
       "why": "La configuración liberada debe coincidir con la aprobada, y toda diferencia necesita un cambio autorizado; aquí hay una diferencia sin ningún ticket.",
-      "criteria": [
-        { "id": "c1", "text": "Detecta que el tiempo de sesión liberado (120 min) difiere del aprobado (30 min)." },
-        { "id": "c2", "text": "Señala que la diferencia no cita ningún ticket de cambio." },
-        { "id": "c3", "text": "Recomienda abrir el cambio con su análisis o revertir al valor aprobado, y comparar siempre antes de liberar." }
+      "finding": "El tiempo de sesión de v3.2.0 se liberó en 120 min y lo aprobado era 30, sin ticket. Revertir al valor aprobado o tramitar el cambio, y comparar antes de liberar.",
+      "distractors": [
+        "El tiempo de sesión de v3.2.0 coincide con lo aprobado en 30 min; los 120 min son de otro parámetro. Cumple; conservar la comparación como evidencia.",
+        "Los pedidos por lote de v3.2.0 se liberaron distintos de lo aprobado y sin ticket. No cumple; revertirlos a 200 y comparar antes de liberar.",
+        "El tiempo de sesión de v3.2.0 se liberó en 120 min y lo aprobado era 30, sin ticket. No cumple; sancionar a pub-01 y dejar el valor liberado de 120 min tal como está en producción."
       ],
-      "model": "Hallazgo: en v3.2.0 el tiempo de sesión se liberó en 120 min y lo aprobado era 30 min, sin ticket de cambio que lo respalde; los demás parámetros coinciden. No cumple. Recomendación: revertir al valor aprobado o tramitar el cambio, y comparar ambas configuraciones antes de cada liberación.",
       "records": [
-        { "id": "r1", "name": "Configuración aprobada v3.2.0", "detail": "Tiempo de sesión 30 min · Pedidos por lote 200 · Modo de depuración desactivado · Idioma es.", "key": true },
-        { "id": "r2", "name": "Configuración liberada en producción", "detail": "Tiempo de sesión 120 min · Pedidos por lote 200 · Depuración desactivado · Idioma es · No cita ticket para ninguna diferencia.", "key": true },
-        { "id": "r3", "name": "Tickets de la versión v3.2.0", "detail": "CHG-118 y CHG-121, ambos de ajustes de interfaz." },
-        { "id": "r4", "name": "Notas de la versión", "detail": "Mejora visual del módulo de inventario." }
+        {
+          "id": "r1",
+          "name": "Configuración aprobada v3.2.0",
+          "detail": "Tiempo de sesión 30 min · Pedidos por lote 200 · Modo de depuración desactivado · Idioma es.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Configuración liberada en producción",
+          "detail": "Tiempo de sesión 120 min · Pedidos por lote 200 · Depuración desactivado · Idioma es · No cita ticket para ninguna diferencia.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Tickets de la versión v3.2.0",
+          "detail": "CHG-118 y CHG-121, ambos de ajustes de interfaz."
+        },
+        {
+          "id": "r4",
+          "name": "Notas de la versión",
+          "detail": "Mejora visual del módulo de inventario."
+        }
       ],
       "validated": true
     },
     {
       "id": "OPE2-02",
-      "text": "Tras una liberación, se compara por muestra la configuración aprobada con la que quedó en producción. ¿Qué concluyes?",
+      "text": "Revisa si la configuración que quedó en producción tras una liberación es la que se aprobó.",
       "answer": "conformidad",
       "difficulty": 1,
       "why": "El control pide que lo liberado sea lo aprobado; si la huella de la configuración coincide, no hay diferencias que justificar.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que la configuración liberada es idéntica a la aprobada." },
-        { "id": "c2", "text": "Se apoya en la comparación de huellas, no solo en una impresión visual." },
-        { "id": "c3", "text": "Recomienda conservar la comparación como evidencia de cada liberación." }
+      "finding": "Las configuraciones aprobada y liberada de v3.3.0 comparten huella (4e7a21) y sus 18 parámetros no difieren. Cumple; conservar la comparación en cada liberación.",
+      "distractors": [
+        "Las huellas de v3.3.0 difieren (4e7a21 frente a 4e7a12) y hay un parámetro cambiado. No cumple; revertirlo al valor aprobado y abrir un ticket.",
+        "La configuración liberada de v3.3.0 no cumple porque su huella 4e7a21 no cita ningún ticket. Abrir un ticket retroactivo para los 18 parámetros.",
+        "Las configuraciones de v3.3.0 coinciden (huella 4e7a21, 18 parámetros). Cumple; dejar de conservar la comparación, pues el éxito del despliegue en el registro basta como evidencia."
       ],
-      "model": "Hallazgo: la configuración aprobada y la liberada de v3.3.0 tienen la misma huella (hash) y la comparación parámetro por parámetro no muestra diferencias. Cumple. Recomendación: conservar esta comparación como evidencia en cada liberación.",
       "records": [
-        { "id": "r1", "name": "Configuración aprobada v3.3.0", "detail": "Huella (hash) 4e7a21 · 18 parámetros definidos.", "key": true },
-        { "id": "r2", "name": "Configuración liberada en producción", "detail": "Huella (hash) 4e7a21 · 18 parámetros · sin diferencias frente a lo aprobado.", "key": true },
-        { "id": "r3", "name": "Ticket CHG-130", "detail": "Cambio normal, cerrado con sus registros enlazados." },
-        { "id": "r4", "name": "Registro de despliegue", "detail": "v3.3.0 publicada por pub-01, resultado: éxito." }
+        {
+          "id": "r1",
+          "name": "Configuración aprobada v3.3.0",
+          "detail": "Huella (hash) 4e7a21 · 18 parámetros definidos.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Configuración liberada en producción",
+          "detail": "Huella (hash) 4e7a21 · 18 parámetros · sin diferencias frente a lo aprobado.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Ticket CHG-130",
+          "detail": "Cambio normal, cerrado con sus registros enlazados."
+        },
+        {
+          "id": "r4",
+          "name": "Registro de despliegue",
+          "detail": "v3.3.0 publicada por pub-01, resultado: éxito."
+        }
       ],
       "validated": true
     },
     {
       "id": "OPE2-03",
-      "text": "La comparación de una versión muestra un valor liberado distinto del aprobado en un inicio. Evalúa si esa diferencia está bajo control.",
+      "text": "Evalúa si está bajo control una diferencia entre un valor liberado y el aprobado en un inicio.",
       "answer": "conformidad",
       "difficulty": 2,
       "why": "Una diferencia respecto a lo aprobado es aceptable si tiene un cambio autorizado y vigente para esa versión; el control no prohíbe cambiar, exige que sea controlado.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica la diferencia (lote de 500 frente a 200) y el ticket que la cita." },
-        { "id": "c2", "text": "Comprueba que el ticket está aprobado, es de esa versión y es anterior a publicar." },
-        { "id": "c3", "text": "Recomienda mantener esta práctica de citar el ticket en cada diferencia." }
+      "finding": "En v3.4.0 los pedidos por lote pasaron de 200 a 500 con CHG-131, aprobado antes de publicar y de esa versión. Cumple; seguir citando el ticket en cada diferencia.",
+      "distractors": [
+        "En v3.4.0 los pedidos por lote pasaron de 200 a 500 y no coinciden con lo aprobado. No cumple; revertir a 200 aunque exista el ticket CHG-131.",
+        "En v3.4.0 los pedidos por lote pasaron de 200 a 500 con CHG-131, aprobado después de publicar y de otra versión. No cumple; tramitar un ticket nuevo.",
+        "En v3.4.0 los pedidos por lote pasaron de 200 a 500 con CHG-131, aprobado y de esa versión. Cumple; permitir en adelante diferencias sin ticket en temporada alta de pedidos."
       ],
-      "model": "Hallazgo: en v3.4.0 los pedidos por lote se liberaron en 500 y no en 200, pero la diferencia cita CHG-131, aprobado antes de publicar, de esa versión y con prueba registrada. Cumple. Recomendación: mantener la práctica de citar el ticket en cada diferencia.",
       "records": [
-        { "id": "r1", "name": "Comparación aprobada frente a liberada, v3.4.0", "detail": "Pedidos por lote: aprobado 200, liberado 500 · ticket citado: CHG-131.", "key": true },
-        { "id": "r2", "name": "Ticket CHG-131", "detail": "Aprobado por el Jefe de Operaciones antes de publicar · aplica a v3.4.0 · motivo: pico de pedidos de temporada · prueba registrada.", "key": true },
-        { "id": "r3", "name": "Resto de parámetros comparados", "detail": "Los otros 17 parámetros son idénticos." },
-        { "id": "r4", "name": "Calendario comercial", "detail": "Temporada alta de pedidos iniciada la semana pasada." }
+        {
+          "id": "r1",
+          "name": "Comparación aprobada frente a liberada, v3.4.0",
+          "detail": "Pedidos por lote: aprobado 200, liberado 500 · ticket citado: CHG-131.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Ticket CHG-131",
+          "detail": "Aprobado por el Jefe de Operaciones antes de publicar · aplica a v3.4.0 · motivo: pico de pedidos de temporada · prueba registrada.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Resto de parámetros comparados",
+          "detail": "Los otros 17 parámetros son idénticos."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario comercial",
+          "detail": "Temporada alta de pedidos iniciada la semana pasada."
+        }
       ],
       "validated": true
     },
     {
       "id": "OPE2-04",
-      "text": "Una diferencia entre la configuración aprobada y la liberada cita un ticket de cambio. Revisa si ese ticket realmente respalda la diferencia.",
+      "text": "Revisa si el ticket que cita una diferencia entre lo aprobado y lo liberado realmente la respalda.",
       "answer": "no_conformidad",
       "difficulty": 2,
       "why": "Citar un ticket no basta: debe ser un cambio aprobado de esa versión y para ese valor. Un ticket de otra versión y otro tema no autoriza la diferencia (R-03).",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que el cifrado de la conexión se liberó desactivado frente a lo aprobado." },
-        { "id": "c2", "text": "Detecta que el ticket citado (CHG-098) es de otra versión y de otro tema." },
-        { "id": "c3", "text": "Recomienda reactivar el cifrado o tramitar un cambio válido, y validar el ticket al comparar." }
+      "finding": "En v3.5.0 el cifrado de la base de datos se liberó desactivado y CHG-098 es de v3.1.0 y de un puerto. Reactivar el cifrado y validar el ticket al comparar.",
+      "distractors": [
+        "En v3.5.0 el cifrado de la base de datos se liberó desactivado y CHG-098 lo respalda por estar aprobado. Cumple; archivar el ticket como evidencia de la liberación.",
+        "En v3.5.0 el puerto de la base de datos se liberó distinto de lo aprobado y CHG-098 no lo respalda. No cumple; restaurar el puerto aprobado.",
+        "En v3.5.0 el cifrado se liberó desactivado y CHG-098 es de v3.1.0 y de un puerto. No cumple; borrar CHG-098 del sistema de tickets."
       ],
-      "model": "Hallazgo: en v3.5.0 el cifrado de la conexión a la base de datos se liberó desactivado y lo aprobado era activado; el ticket citado, CHG-098, es de v3.1.0 y trata un ajuste de puerto. No cumple: no hay cambio autorizado para la diferencia. Recomendación: reactivar el cifrado y validar el ticket al comparar.",
       "records": [
-        { "id": "r1", "name": "Comparación aprobada frente a liberada, v3.5.0", "detail": "Cifrado de conexión a la base de datos: aprobado activado, liberado desactivado · ticket citado: CHG-098.", "key": true },
-        { "id": "r2", "name": "Ticket CHG-098", "detail": "Aprobado hace 5 meses · aplica a v3.1.0 · motivo: ajuste de puerto.", "key": true },
-        { "id": "r3", "name": "Historial de versiones", "detail": "Producción pasó de v3.1.0 a v3.5.0 en cuatro liberaciones." },
-        { "id": "r4", "name": "Resto de parámetros comparados", "detail": "Sin otras diferencias." }
+        {
+          "id": "r1",
+          "name": "Comparación aprobada frente a liberada, v3.5.0",
+          "detail": "Cifrado de conexión a la base de datos: aprobado activado, liberado desactivado · ticket citado: CHG-098.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Ticket CHG-098",
+          "detail": "Aprobado hace 5 meses · aplica a v3.1.0 · motivo: ajuste de puerto.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Historial de versiones",
+          "detail": "Producción pasó de v3.1.0 a v3.5.0 en cuatro liberaciones."
+        },
+        {
+          "id": "r4",
+          "name": "Resto de parámetros comparados",
+          "detail": "Sin otras diferencias."
+        }
       ],
       "validated": true
     },
     {
       "id": "OPE2-05",
-      "text": "Al comparar la configuración del ambiente de pruebas con la de producción aparecen valores distintos. Evalúa si eso es un incumplimiento.",
+      "text": "Evalúa si las diferencias entre el ambiente de pruebas y producción constituyen un incumplimiento.",
       "answer": "conformidad",
       "difficulty": 3,
       "why": "La configuración se gestiona por entorno: lo que importa es que cada uno coincida con su línea base aprobada. Diferencias previstas en esa línea base no son desviaciones.",
-      "criteria": [
-        { "id": "c1", "text": "Distingue las diferencias entre entornos de las diferencias frente a lo aprobado." },
-        { "id": "c2", "text": "Comprueba que producción coincide con su configuración aprobada." },
-        { "id": "c3", "text": "Recomienda conservar la línea base por entorno como referencia de comparación." }
+      "finding": "Pruebas y producción difieren en depuración y direcciones, como prevé la línea base por entorno, y producción coincide con lo aprobado en v3.6.0. Cumple; mantener la línea base.",
+      "distractors": [
+        "Pruebas y producción difieren en depuración y direcciones, y toda diferencia entre entornos es una desviación. No cumple; igualar ambos entornos.",
+        "Pruebas y producción difieren, y producción tiene la depuración activada frente a lo aprobado en v3.6.0. No cumple; desactivarla en producción.",
+        "Pruebas y producción difieren como prevé la línea base y producción coincide con lo aprobado en v3.6.0. Cumple; activar la depuración en producción para igualarlos y simplificar la comparación."
       ],
-      "model": "Hallazgo: pruebas y producción difieren en depuración y en las direcciones propias de cada entorno, pero la regla de la empresa lo prevé y producción coincide con lo aprobado en v3.6.0. Cumple. Recomendación: mantener la línea base por entorno y compararla en cada liberación.",
       "records": [
-        { "id": "r1", "name": "Línea base de configuración por entorno", "detail": "Regla de SERRANEXO: depuración activada en pruebas y desactivada en producción; URL y credenciales propias de cada entorno.", "key": true },
-        { "id": "r2", "name": "Comparación de v3.6.0", "detail": "Pruebas: depuración activada, URL de pruebas. Producción: depuración desactivada, URL de producción, igual a lo aprobado. Resto idéntico.", "key": true },
-        { "id": "r3", "name": "Historial de configuración de producción", "detail": "Sin cambios desde la liberación de v3.6.0." },
-        { "id": "r4", "name": "Inventario de entornos", "detail": "Desarrollo, pruebas y producción." }
+        {
+          "id": "r1",
+          "name": "Línea base de configuración por entorno",
+          "detail": "Regla de SERRANEXO: depuración activada en pruebas y desactivada en producción; URL y credenciales propias de cada entorno.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Comparación de v3.6.0",
+          "detail": "Pruebas: depuración activada, URL de pruebas. Producción: depuración desactivada, URL de producción, igual a lo aprobado. Resto idéntico.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Historial de configuración de producción",
+          "detail": "Sin cambios desde la liberación de v3.6.0."
+        },
+        {
+          "id": "r4",
+          "name": "Inventario de entornos",
+          "detail": "Desarrollo, pruebas y producción."
+        }
       ],
       "validated": true
     }

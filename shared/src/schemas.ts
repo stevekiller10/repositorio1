@@ -4,7 +4,7 @@ import {
   DEPARTMENT_IDS,
   FACILITATOR_ACTIONS,
   NAME_MAX_LENGTH,
-  NOTE_MAX_LENGTH,
+  DISTRACTOR_COUNT,
   TEMPLATES,
 } from './constants';
 
@@ -63,28 +63,20 @@ export const recordSchema = z
   })
   .strict();
 
-/** Criterio con el que el jugador se autoevalúa su hallazgo redactado. */
-export const criterionSchema = z
-  .object({
-    id: partId,
-    text: z.string().min(1).max(150),
-  })
-  .strict();
-
-/** Un caso: situación general, registros por investigar, decisión y hallazgo redactado. */
+/** Un caso: situación general, registros por investigar, decisión y hallazgo elegido entre 4 opciones. */
 export const evidenceSchema = z
   .object({
     id: z.string().min(1),
     /** Situación, planteada en general: los hechos precisos están en los registros. */
-    text: z.string().min(1).max(300),
+    text: z.string().min(1).max(220),
     answer: answerSchema,
     difficulty: difficultySchema,
     /** Por qué esa es la decisión correcta. */
-    why: z.string().min(1),
-    /** Criterios de una buena respuesta redactada (2 a 4). */
-    criteria: z.array(criterionSchema).min(2).max(4),
-    /** Hallazgo modelo (qué se encontró y qué se recomienda). */
-    model: z.string().min(1).max(450),
+    why: z.string().min(1).max(320),
+    /** Hallazgo correcto (qué se encontró y qué se recomienda): una de las 4 opciones. */
+    finding: z.string().min(1).max(220),
+    /** Tres hallazgos plausibles pero incorrectos. */
+    distractors: z.array(z.string().min(1).max(220)).length(DISTRACTOR_COUNT),
     records: z.array(recordSchema).min(2).max(4),
     validated: z.boolean(),
   })
@@ -125,8 +117,8 @@ export const taskSubmitSchema = z.object({
       z.object({
         evidenceId: z.string().min(1).max(100),
         given: answerSchema.nullable(),
-        /** Hallazgo redactado por el jugador. */
-        note: z.string().max(NOTE_MAX_LENGTH).default(''),
+        /** Opción de hallazgo elegida (id que el servidor le mostró). */
+        choice: z.string().min(1).max(10).nullable().default(null),
       }),
     )
     .max(10),
@@ -136,19 +128,6 @@ export const inspectSchema = z.object({
   evidenceId: z.string().min(1).max(100),
   recordId: z.string().min(1).max(20),
 });
-export const assessSchema = z.object({
-  instanceId: z.string().min(1).max(100),
-  /** Criterios que el jugador marca como cumplidos, por caso. */
-  met: z
-    .array(
-      z.object({
-        evidenceId: z.string().min(1).max(100),
-        criteria: z.array(z.string().min(1).max(20)).max(6),
-      }),
-    )
-    .max(10),
-});
-
 // ---------- Tipos derivados ----------
 
 export type DepartmentDef = z.infer<typeof departmentSchema>;
@@ -158,6 +137,4 @@ export type Evidence = z.infer<typeof evidenceSchema>;
 export type TaskDef = z.infer<typeof taskDefSchema>;
 export type TaskSubmitPayload = z.infer<typeof taskSubmitSchema>;
 export type InspectPayload = z.infer<typeof inspectSchema>;
-export type AssessPayload = z.infer<typeof assessSchema>;
 export type RecordDef = z.infer<typeof recordSchema>;
-export type CriterionDef = z.infer<typeof criterionSchema>;

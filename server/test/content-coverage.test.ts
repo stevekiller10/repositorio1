@@ -49,7 +49,7 @@ describe('contenido: SERRANEXO, 20 controles en 4 departamentos', () => {
     expect(content.tasks.every((t) => t.template === 'case')).toBe(true);
   });
 
-  it('cada caso tiene registros para investigar, criterios y un hallazgo modelo', () => {
+  it('cada caso tiene registros para investigar y 4 hallazgos distintos', () => {
     for (const task of content.tasks) {
       expect(task.npcLine, task.id).toBeTruthy();
       for (const ev of task.evidences) {
@@ -58,8 +58,9 @@ describe('contenido: SERRANEXO, 20 controles en 4 departamentos', () => {
         const keys = ev.records.filter((r) => r.key).length;
         expect(keys, ev.id).toBeGreaterThanOrEqual(1);
         expect(keys, ev.id).toBeLessThanOrEqual(RECORD_QUERY_LIMIT);
-        expect(ev.criteria.length, ev.id).toBeGreaterThanOrEqual(2);
-        expect(ev.model.length, ev.id).toBeGreaterThan(40);
+        expect(new Set([ev.finding, ...ev.distractors]).size, ev.id).toBe(4);
+        expect(ev.finding.length, ev.id).toBeGreaterThan(30);
+        expect(ev.text.length, ev.id).toBeLessThanOrEqual(220);
       }
     }
   });

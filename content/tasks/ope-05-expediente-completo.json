@@ -1,7 +1,9 @@
 {
   "id": "ope-05-expediente-completo",
   "department": "operaciones",
-  "controlIds": ["A.8.32"],
+  "controlIds": [
+    "A.8.32"
+  ],
   "template": "case",
   "title": "Expediente completo",
   "npcLine": "Tomás: «Un cambio bien hecho deja un expediente de principio a fin. Revisemos uno.»",
@@ -12,97 +14,187 @@
       "answer": "conformidad",
       "difficulty": 1,
       "why": "El proceso de cambios debe enlazar solicitud, impacto, autorización, revisión, prueba, liberación y cierre; aquí todos los eslabones están y apuntan al mismo ticket.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que el ticket tiene solicitud, impacto, autorización y cierre." },
-        { "id": "c2", "text": "Comprueba que revisión, prueba y despliegue citan el mismo ticket." },
-        { "id": "c3", "text": "Recomienda mantener los enlaces entre registros como práctica estándar." }
+      "finding": "CHG-125 tiene solicitud, impacto, autorización y cierre, y la revisión REV-049, 40 de 40 pruebas y el despliegue citan ese ticket. Cumple; mantener los enlaces.",
+      "distractors": [
+        "CHG-125 tiene solicitud y cierre, pero sin análisis de impacto ni autorización. No cumple; completar los campos obligatorios antes de cerrar.",
+        "CHG-125 está completo, pero la revisión REV-049 corresponde a otro ticket. No cumple; rehacer la revisión de v3.3.0 y enlazarla.",
+        "CHG-125 tiene solicitud, impacto, autorización, revisión, pruebas y despliegue enlazados. Cumple; eliminar el análisis de impacto de la plantilla para agilizar los cambios futuros."
       ],
-      "model": "Hallazgo: CHG-125 contiene solicitud, análisis de impacto, autorización del Jefe de Operaciones y cierre, y la revisión REV-049, las pruebas (40 de 40) y el despliegue de v3.3.0 citan ese ticket. Cumple. Recomendación: mantener los enlaces entre registros en todos los cambios.",
       "records": [
-        { "id": "r1", "name": "Ticket CHG-125", "detail": "Solicitud, análisis de impacto (pedidos, inventario, permisos) y autorización del Jefe de Operaciones; cerrado hace 4 días.", "key": true },
-        { "id": "r2", "name": "Registros enlazados a CHG-125", "detail": "Revisión REV-049 (rev-01), pruebas 40 de 40, despliegue de v3.3.0 por pub-01; todos citan CHG-125.", "key": true },
-        { "id": "r3", "name": "Plantilla del ticket de cambio", "detail": "Campos obligatorios de impacto y autorización." },
-        { "id": "r4", "name": "Comentarios del ticket", "detail": "Dos consultas aclaradas por el solicitante." }
+        {
+          "id": "r1",
+          "name": "Ticket CHG-125",
+          "detail": "Solicitud, análisis de impacto (pedidos, inventario, permisos) y autorización del Jefe de Operaciones; cerrado hace 4 días.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registros enlazados a CHG-125",
+          "detail": "Revisión REV-049 (rev-01), pruebas 40 de 40, despliegue de v3.3.0 por pub-01; todos citan CHG-125.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Plantilla del ticket de cambio",
+          "detail": "Campos obligatorios de impacto y autorización."
+        },
+        {
+          "id": "r4",
+          "name": "Comentarios del ticket",
+          "detail": "Dos consultas aclaradas por el solicitante."
+        }
       ],
       "validated": true
     },
     {
       "id": "OPE5-02",
-      "text": "Un cambio al módulo de inventario se cerró hace una semana. Revisa su expediente.",
+      "text": "Revisa el expediente de un cambio al módulo de inventario cerrado hace una semana.",
       "answer": "no_conformidad",
       "difficulty": 1,
       "why": "Un cambio sin impacto analizado, sin autorización y sin prueba no sigue el proceso, aunque tenga revisión y una publicación exitosa (R-02).",
-      "criteria": [
-        { "id": "c1", "text": "Detecta que el ticket no tiene análisis de impacto ni autorización." },
-        { "id": "c2", "text": "Observa que no hay pruebas asociadas al cambio." },
-        { "id": "c3", "text": "Recomienda no cerrar tickets con campos obligatorios vacíos y completar el expediente." }
+      "finding": "CHG-132 se cerró con impacto y autorización vacíos y sin pruebas; solo constan la revisión y el despliegue. Impedir cerrar con campos vacíos y completar el expediente.",
+      "distractors": [
+        "CHG-132 tiene revisión REV-055 aprobada y despliegue exitoso, evidencia suficiente. Cumple; mantener el proceso tal como está.",
+        "CHG-132 se cerró sin revisión de rev-01, aunque sí tiene pruebas y autorización. No cumple; exigir la revisión antes de cerrar cada ticket.",
+        "CHG-132 se cerró con impacto y autorización vacíos y sin pruebas. No cumple; sancionar a pub-02 por publicar v3.5.0 y dejar el ticket tal cual, ya cerrado, sin completar los campos."
       ],
-      "model": "Hallazgo: CHG-132 se cerró con «Análisis de impacto» y «Autorización» vacíos y sin pruebas asociadas; solo se ven la revisión y el despliegue. No cumple. Recomendación: impedir el cierre con campos obligatorios vacíos y completar el expediente.",
       "records": [
-        { "id": "r1", "name": "Ticket CHG-132", "detail": "Solicitud y cierre registrados; campos «Análisis de impacto» y «Autorización» vacíos.", "key": true },
-        { "id": "r2", "name": "Pruebas asociadas a CHG-132", "detail": "No hay ejecución de pruebas vinculada a este cambio.", "key": true },
-        { "id": "r3", "name": "Revisión REV-055", "detail": "Aprobada por rev-01." },
-        { "id": "r4", "name": "Despliegue de v3.5.0", "detail": "pub-02, resultado: éxito." }
+        {
+          "id": "r1",
+          "name": "Ticket CHG-132",
+          "detail": "Solicitud y cierre registrados; campos «Análisis de impacto» y «Autorización» vacíos.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Pruebas asociadas a CHG-132",
+          "detail": "No hay ejecución de pruebas vinculada a este cambio.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Revisión REV-055",
+          "detail": "Aprobada por rev-01."
+        },
+        {
+          "id": "r4",
+          "name": "Despliegue de v3.5.0",
+          "detail": "pub-02, resultado: éxito."
+        }
       ],
       "validated": true
     },
     {
       "id": "OPE5-03",
-      "text": "Compara la versión que se aprobó en la revisión con la que quedó corriendo en producción para un mismo cambio.",
+      "text": "Compara la versión aprobada en la revisión con la que quedó corriendo en producción para un mismo cambio.",
       "answer": "no_conformidad",
       "difficulty": 2,
       "why": "La versión liberada debe ser la aprobada y probada; publicar otra, aunque sea un ajuste menor, deja fuera de control lo realmente desplegado (R-02).",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que se aprobó v3.6.0 y se desplegó v3.6.1." },
-        { "id": "c2", "text": "Nota que no hay revisión ni prueba de la versión desplegada." },
-        { "id": "c3", "text": "Recomienda comparar la huella antes de publicar y bloquear versiones sin aprobación." }
+      "finding": "CHG-135 aprobó y probó v3.6.0, pero producción corre v3.6.1 (huella 7c21) bajo el mismo ticket y sin nueva revisión. Validar la huella antes de publicar.",
+      "distractors": [
+        "CHG-135 aprobó v3.6.0 y producción corre esa misma versión, con huella 3f9a. Cumple; conservar la comparación de huellas en cada liberación.",
+        "CHG-135 aprobó v3.6.1 y producción corre v3.6.0, por lo que la falla es un retraso en publicar. No cumple; publicar de inmediato la v3.6.1.",
+        "CHG-135 aprobó v3.6.0 y producción corre v3.6.1 sin nueva revisión. No cumple; dar por válida la v3.6.1 por ser un ajuste menor y cerrar el ticket de CHG-135 sin más trámite."
       ],
-      "model": "Hallazgo: CHG-135 tiene aprobada y probada la v3.6.0, pero en producción se desplegó la v3.6.1 (huella distinta) citando el mismo ticket, sin nueva revisión. No cumple. Recomendación: validar la huella antes de publicar y bloquear versiones sin aprobación.",
       "records": [
-        { "id": "r1", "name": "Aprobación REV-058", "detail": "Ticket CHG-135 · aprobada v3.6.0 · huella 3f9a.", "key": true },
-        { "id": "r2", "name": "Registro de despliegue en producción", "detail": "Publicada v3.6.1 · huella 7c21 · cita CHG-135 · sin nueva revisión asociada.", "key": true },
-        { "id": "r3", "name": "Resultado de pruebas", "detail": "v3.6.0 superó 40 de 40 casos." },
-        { "id": "r4", "name": "Ticket CHG-135", "detail": "Cambio de interfaz de inventario; cerrado." }
+        {
+          "id": "r1",
+          "name": "Aprobación REV-058",
+          "detail": "Ticket CHG-135 · aprobada v3.6.0 · huella 3f9a.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registro de despliegue en producción",
+          "detail": "Publicada v3.6.1 · huella 7c21 · cita CHG-135 · sin nueva revisión asociada.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Resultado de pruebas",
+          "detail": "v3.6.0 superó 40 de 40 casos."
+        },
+        {
+          "id": "r4",
+          "name": "Ticket CHG-135",
+          "detail": "Cambio de interfaz de inventario; cerrado."
+        }
       ],
       "validated": true
     },
     {
       "id": "OPE5-04",
-      "text": "Una falla grave en el cálculo de inventario obligó a publicar de urgencia un sábado. ¿Se manejó dentro del proceso de cambios?",
+      "text": "Revisa si una publicación urgente de un sábado por una falla grave se manejó dentro del proceso de cambios.",
       "answer": "conformidad",
       "difficulty": 2,
       "why": "Los cambios urgentes son válidos si se autorizan como excepción antes de publicar y se completa la documentación después; aquí se hizo en ese orden.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica una excepción autorizada antes de la publicación y para esa versión." },
-        { "id": "c2", "text": "Comprueba que el expediente se completó dentro del plazo fijado." },
-        { "id": "c3", "text": "Recomienda mantener la ruta urgente y su control posterior." }
+      "finding": "EXC-007 se autorizó a las 09:05, antes de publicar v3.6.2 a las 10:20, y el expediente se completó el lunes dentro de las 48 h. Cumple; mantener la ruta urgente.",
+      "distractors": [
+        "EXC-007 se autorizó después de publicar v3.6.2, a las 10:20. No cumple; exigir la autorización antes de toda publicación urgente.",
+        "EXC-007 no cumple porque publicar un sábado exige el flujo normal de cambios. Reprogramar las urgencias al horario hábil de la semana y avisar a Atención al Cliente.",
+        "EXC-007 se autorizó antes de publicar y el expediente se completó en 48 h. Cumple; omitir el expediente posterior en futuras urgencias."
       ],
-      "model": "Hallazgo: EXC-007 fue autorizada por el Jefe de Operaciones el sábado a las 09:05, antes de publicar v3.6.2 (10:20), y el expediente se completó el lunes, dentro de las 48 h previstas. Cumple. Recomendación: mantener la ruta urgente con revisión posterior.",
       "records": [
-        { "id": "r1", "name": "Excepción EXC-007", "detail": "Autorizada por el Jefe de Operaciones el sábado a las 09:05, antes de publicar · versión v3.6.2 · motivo: inventario negativo · plazo de documentación: 48 h.", "key": true },
-        { "id": "r2", "name": "Despliegue de v3.6.2", "detail": "Publicada el sábado a las 10:20 por pub-01 · cita EXC-007 · expediente completado el lunes (revisión y pruebas posteriores sin diferencias).", "key": true },
-        { "id": "r3", "name": "Mensaje de Atención al Cliente", "detail": "Dos reclamos por inventario el viernes por la tarde." },
-        { "id": "r4", "name": "Procedimiento de cambios, ruta urgente", "detail": "Aplica a fallas que no pueden esperar el flujo normal." }
+        {
+          "id": "r1",
+          "name": "Excepción EXC-007",
+          "detail": "Autorizada por el Jefe de Operaciones el sábado a las 09:05, antes de publicar · versión v3.6.2 · motivo: inventario negativo · plazo de documentación: 48 h.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Despliegue de v3.6.2",
+          "detail": "Publicada el sábado a las 10:20 por pub-01 · cita EXC-007 · expediente completado el lunes (revisión y pruebas posteriores sin diferencias).",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Mensaje de Atención al Cliente",
+          "detail": "Dos reclamos por inventario el viernes por la tarde."
+        },
+        {
+          "id": "r4",
+          "name": "Procedimiento de cambios, ruta urgente",
+          "detail": "Aplica a fallas que no pueden esperar el flujo normal."
+        }
       ],
       "validated": true
     },
     {
       "id": "OPE5-05",
-      "text": "Un cambio urgente se publicó hace varias semanas con una excepción. ¿Cómo quedó su expediente?",
+      "text": "Revisa cómo quedó el expediente de un cambio urgente publicado hace varias semanas con una excepción.",
       "answer": "no_conformidad",
       "difficulty": 3,
       "why": "Una excepción bien autorizada no basta: el cambio urgente exige completar después revisión, prueba y cierre. Dejarlo abierto semanas deja el cambio sin la trazabilidad completa.",
-      "criteria": [
-        { "id": "c1", "text": "Reconoce que la excepción se autorizó antes de publicar." },
-        { "id": "c2", "text": "Identifica que el compromiso de revisión y pruebas en 48 h no se cumplió." },
-        { "id": "c3", "text": "Recomienda completar el expediente ya y vigilar los plazos de las excepciones." }
+      "finding": "EXC-009 se autorizó antes de publicar v3.7.1, pero CHG-141 sigue abierto tras 25 días, sin revisión ni pruebas pese al plazo de 48 h. Completar el expediente.",
+      "distractors": [
+        "EXC-009 se autorizó antes de publicar v3.7.1 y eso basta para cumplir el proceso de cambios urgentes. Cumple; archivar la excepción.",
+        "EXC-009 se autorizó después de publicar v3.7.1 y CHG-141 está cerrado sin pruebas. No cumple; exigir la autorización antes de publicar.",
+        "EXC-009 se autorizó antes de publicar v3.7.1, pero CHG-141 sigue abierto tras 25 días. No cumple; cerrar CHG-141 sin revisión ni pruebas para ponerse al día con el plazo de 48 h."
       ],
-      "model": "Hallazgo: EXC-009 se autorizó antes de publicar v3.7.1, pero el ticket CHG-141 sigue abierto tras 25 días, sin revisión posterior, sin pruebas y sin cierre, aunque se había fijado un plazo de 48 h. No cumple. Recomendación: completar el expediente y controlar los plazos de las excepciones.",
       "records": [
-        { "id": "r1", "name": "Excepción EXC-009", "detail": "Autorizada antes de publicar · versión v3.7.1 · compromiso: revisión posterior y pruebas en 48 h.", "key": true },
-        { "id": "r2", "name": "Estado del ticket CHG-141", "detail": "Abierto hace 25 días; sin revisión posterior, sin pruebas y sin cierre.", "key": true },
-        { "id": "r3", "name": "Registro de despliegue", "detail": "v3.7.1 publicada por pub-02, resultado: éxito, cita EXC-009." },
-        { "id": "r4", "name": "Mensajes del equipo", "detail": "Recordatorio enviado hace 2 semanas." }
+        {
+          "id": "r1",
+          "name": "Excepción EXC-009",
+          "detail": "Autorizada antes de publicar · versión v3.7.1 · compromiso: revisión posterior y pruebas en 48 h.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Estado del ticket CHG-141",
+          "detail": "Abierto hace 25 días; sin revisión posterior, sin pruebas y sin cierre.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Registro de despliegue",
+          "detail": "v3.7.1 publicada por pub-02, resultado: éxito, cita EXC-009."
+        },
+        {
+          "id": "r4",
+          "name": "Mensajes del equipo",
+          "detail": "Recordatorio enviado hace 2 semanas."
+        }
       ],
       "validated": true
     }

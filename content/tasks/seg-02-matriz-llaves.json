@@ -1,108 +1,200 @@
 {
   "id": "seg-02-matriz-llaves",
   "department": "seguridad",
-  "controlIds": ["A.5.15"],
+  "controlIds": [
+    "A.5.15"
+  ],
   "template": "case",
   "title": "Matriz de llaves",
   "npcLine": "Camila: «Esta es la matriz de llaves de SERRANEXO: quién lee, quién modifica, quién aprueba y quién publica. Compárala con las reglas y dime si cada llave está bien dada.»",
   "evidences": [
     {
       "id": "SEG2-01",
-      "text": "Revisa qué puede hacer el rol de revisor sobre las ramas del repositorio Git (ACT-01) y si coincide con lo que la empresa dispuso.",
+      "text": "Revisa si los permisos del rol de revisor sobre el repositorio Git coinciden con lo que la empresa dispuso.",
       "answer": "no_conformidad",
       "difficulty": 1,
       "why": "El acceso debe corresponder a la necesidad de cada rol según la regla definida; darle al revisor escritura en la rama de liberación le concede una llave que su función no requiere (R-01, R-03).",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que el revisor tiene lectura y escritura en la rama de liberación." },
-        { "id": "c2", "text": "Contrasta con la regla: allí escribe solo el publicador y el revisor lee y comenta." },
-        { "id": "c3", "text": "Recomienda quitar la escritura al revisor y revisar la matriz completa de Git." }
+      "finding": "El revisor tiene lectura y escritura en la rama de liberación sin excepción, aunque la regla la reserva al publicador. Retirar ese permiso y revisar la matriz.",
+      "distractors": [
+        "El revisor tiene lectura y escritura en la rama de liberación por su perfil estándar, que la regla permite. Se cumple; conservar la matriz con su fecha de revisión.",
+        "El publicador tiene lectura y escritura en la rama de liberación, sin excepción, aunque la regla reserva la escritura al revisor. Retirar ese permiso y revisar la matriz.",
+        "El revisor tiene lectura y escritura en la rama de liberación, sin excepción, contra la regla. Impedirle comentar las solicitudes de revisión y suspender sus cuentas."
       ],
-      "model": "Hallazgo: la matriz de Git concede al rol Revisor lectura y escritura en la rama de liberación, perfil estándar y sin excepción, pero la regla de SERRANEXO reserva esa escritura al publicador. Es un permiso de más (R-01, R-03). Recomendación: retirarlo y comprobar el resto de las filas contra la regla.",
       "records": [
-        { "id": "r1", "name": "Matriz de acceso de Git", "detail": "Revisor · Git, rama de liberación · Leer y escribir · Excepción: ninguna (perfil estándar). Publicador · misma rama · Leer y escribir.", "key": true },
-        { "id": "r2", "name": "Regla de acceso al código de SERRANEXO", "detail": "En la rama de liberación solo el publicador escribe; el revisor lee y comenta las solicitudes de revisión.", "key": true },
-        { "id": "r3", "name": "Solicitudes de revisión abiertas", "detail": "Tres solicitudes pendientes, todas con comentarios de rev-01 y rev-02." },
-        { "id": "r4", "name": "Calendario de capacitaciones", "detail": "Taller de Git el próximo trimestre." }
+        {
+          "id": "r1",
+          "name": "Matriz de acceso de Git",
+          "detail": "Revisor · Git, rama de liberación · Leer y escribir · Excepción: ninguna (perfil estándar). Publicador · misma rama · Leer y escribir.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Regla de acceso al código de SERRANEXO",
+          "detail": "En la rama de liberación solo el publicador escribe; el revisor lee y comenta las solicitudes de revisión.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Solicitudes de revisión abiertas",
+          "detail": "Tres solicitudes pendientes, todas con comentarios de rev-01 y rev-02."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de capacitaciones",
+          "detail": "Taller de Git el próximo trimestre."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG2-02",
-      "text": "Compara los permisos del ambiente de pruebas (ACT-05) con las reglas de acceso de SERRANEXO. ¿Qué concluirías?",
+      "text": "Compara los permisos del ambiente de pruebas con las reglas de acceso de SERRANEXO.",
       "answer": "conformidad",
       "difficulty": 1,
       "why": "Cada rol tiene solo lo que necesita: quien opera el ambiente opera, y el enlace del cliente solo consulta resultados, tal como lo establece la regla.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que el enlace del cliente solo tiene permiso de consulta de resultados." },
-        { "id": "c2", "text": "Verifica que Desarrollo y Revisión tienen las operaciones que la regla les asigna." },
-        { "id": "c3", "text": "Recomienda mantener la matriz revisada periódicamente como evidencia." }
+      "finding": "Cada rol tiene en pruebas solo lo que la regla le asigna, y el enlace del cliente solo consulta resultados. Se cumple; conservar la matriz con su fecha de revisión.",
+      "distractors": [
+        "El enlace del cliente puede ejecutar casos en el ambiente de pruebas, más de lo que la regla le asigna. No se cumple; limitarlo a consultar resultados y revisar la matriz.",
+        "El enlace del cliente consulta resultados con la cuenta de Revisión, sin perfil propio. Se cumple; mantener una cuenta compartida para facilitar el acceso del cliente.",
+        "Cada rol tiene en pruebas solo lo que la regla le asigna. Se cumple; quitar al enlace del cliente la consulta de resultados por prudencia y por seguridad."
       ],
-      "model": "Hallazgo: en la matriz del ambiente de pruebas, Desarrollo despliega, Revisión ejecuta casos y lee resultados, y el enlace del cliente solo consulta, lo que coincide con la regla vigente y no hay excepciones. Se cumple A.5.15. Recomendación: conservar la matriz con su fecha de revisión.",
       "records": [
-        { "id": "r1", "name": "Matriz de acceso del ambiente de pruebas", "detail": "Desarrollador: desplegar versión candidata. Revisor: ejecutar casos y leer resultados. Enlace del cliente: consultar resultados. Sin excepciones.", "key": true },
-        { "id": "r2", "name": "Regla de acceso a pruebas", "detail": "Desarrollo y Revisión operan el ambiente; el enlace del cliente solo consulta resultados.", "key": true },
-        { "id": "r3", "name": "Resultados de la última corrida", "detail": "128 casos ejecutados sobre v3.3.0; 126 aprobados." },
-        { "id": "r4", "name": "Calendario de ventanas", "detail": "Ventana de publicación del jueves, 18:00 a 20:00." }
+        {
+          "id": "r1",
+          "name": "Matriz de acceso del ambiente de pruebas",
+          "detail": "Desarrollador: desplegar versión candidata. Revisor: ejecutar casos y leer resultados. Enlace del cliente: consultar resultados. Sin excepciones.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Regla de acceso a pruebas",
+          "detail": "Desarrollo y Revisión operan el ambiente; el enlace del cliente solo consulta resultados.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Resultados de la última corrida",
+          "detail": "128 casos ejecutados sobre v3.3.0; 126 aprobados."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de ventanas",
+          "detail": "Ventana de publicación del jueves, 18:00 a 20:00."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG2-03",
-      "text": "Revisa los permisos de Desarrollo sobre producción (ACT-06) y cómo se justifican.",
+      "text": "Revisa los permisos de Desarrollo sobre producción y cómo se justifican.",
       "answer": "no_conformidad",
       "difficulty": 2,
       "why": "Las excepciones a la regla de acceso deben tener un aprobador identificado; un permiso de modificación sin aprobador no está respaldado por la regla ni por una autorización (R-03).",
-      "criteria": [
-        { "id": "c1", "text": "Señala que Desarrollo puede modificar la configuración de producción sin aprobador." },
-        { "id": "c2", "text": "Indica que la regla solo admite escritura de Desarrollo con excepción y aprobador nombrado." },
-        { "id": "c3", "text": "Recomienda retirar el permiso o regularizarlo con una excepción aprobada y con vigencia." }
+      "finding": "Desarrollo puede modificar la configuración de producción con una excepción «sin aprobador», aunque la regla exige uno nombrado. Retirar el permiso o regularizarlo.",
+      "distractors": [
+        "Desarrollo puede modificar la configuración de producción por una excepción vigente aprobada por un responsable. Se cumple; archivar la excepción cuando venza su vigencia.",
+        "Desarrollo puede leer los registros de producción sin aprobador, y la regla lo prohíbe. Retirar la lectura de registros a Desarrollo o regularizarla con un aprobador.",
+        "Desarrollo modifica la configuración de producción sin aprobador, contra la regla. Basta con registrar quién la modifica; el permiso puede quedar como está."
       ],
-      "model": "Hallazgo: la matriz de producción permite al rol Desarrollador modificar la configuración con la excepción «sin aprobador», aunque la regla exige un aprobador nombrado para cualquier escritura de Desarrollo en producción. Recomendación: retirar el permiso o regularizarlo con una excepción aprobada, con motivo y vigencia.",
       "records": [
-        { "id": "r1", "name": "Matriz de acceso de producción", "detail": "Desarrollador · Producción · Leer registros · estándar. Desarrollador · Producción · Modificar configuración · Excepción aprobada por: «sin aprobador».", "key": true },
-        { "id": "r2", "name": "Regla de acceso a producción", "detail": "Desarrollo no escribe en producción, salvo excepción con aprobador nombrado y motivo.", "key": true },
-        { "id": "r3", "name": "Registro de cambios de configuración", "detail": "Sin cambios de configuración registrados en los últimos 30 días." },
-        { "id": "r4", "name": "Lista de operadores", "detail": "ops-01 y ops-02 publican versiones aprobadas con perfil estándar." }
+        {
+          "id": "r1",
+          "name": "Matriz de acceso de producción",
+          "detail": "Desarrollador · Producción · Leer registros · estándar. Desarrollador · Producción · Modificar configuración · Excepción aprobada por: «sin aprobador».",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Regla de acceso a producción",
+          "detail": "Desarrollo no escribe en producción, salvo excepción con aprobador nombrado y motivo.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Registro de cambios de configuración",
+          "detail": "Sin cambios de configuración registrados en los últimos 30 días."
+        },
+        {
+          "id": "r4",
+          "name": "Lista de operadores",
+          "detail": "ops-01 y ops-02 publican versiones aprobadas con perfil estándar."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG2-04",
-      "text": "Revisa los permisos que tiene la cuenta de pub-02, que saca las versiones a producción.",
+      "text": "Revisa los permisos que reúne la cuenta que saca las versiones a producción.",
       "answer": "no_conformidad",
       "difficulty": 2,
       "why": "Reunir escribir en Git y publicar en producción son permisos incompatibles; solo se admiten con una excepción aprobada, que aquí no existe (R-01, R-02).",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que pub-02 escribe en Git y también publica en producción." },
-        { "id": "c2", "text": "Cita que no hay una excepción registrada con aprobador para esa combinación." },
-        { "id": "c3", "text": "Recomienda separar los permisos o formalizar la excepción con aprobador y vigencia." }
+      "finding": "pub-02 escribe en Git y publica en producción sin excepción registrada, combinación que la regla no admite. Separar los permisos o aprobar una excepción con vigencia.",
+      "distractors": [
+        "pub-02 escribe en Git y publica en producción, pero la combinación está amparada por una excepción vigente. Se cumple; archivar la excepción con su vigencia y su aprobador.",
+        "ops-01 escribe en Git y publica en producción sin excepción registrada, combinación que la regla no admite. Separar los permisos o aprobar una excepción con vigencia.",
+        "pub-02 escribe en Git y publica en producción sin excepción registrada. Basta con revisar cada publicación después de hecha y mantener ambos permisos en la cuenta."
       ],
-      "model": "Hallazgo: pub-02 tiene a la vez escritura en el repositorio y permiso de publicar en producción, y no hay ninguna excepción registrada. Es una combinación incompatible según la regla (R-01, R-02). Recomendación: separar ambos permisos o aprobar y documentar una excepción con vigencia.",
       "records": [
-        { "id": "r1", "name": "Lista de permisos de cuentas", "detail": "pub-02 · Git: Leer y escribir (todas las ramas) · Producción: Publicar versión aprobada.", "key": true },
-        { "id": "r2", "name": "Regla de acceso de SERRANEXO", "detail": "Nadie reúne escribir en Git y publicar en producción, salvo excepción aprobada y registrada.", "key": true },
-        { "id": "r3", "name": "Registro de excepciones de acceso", "detail": "Tres excepciones vigentes; ninguna menciona a pub-02." },
-        { "id": "r4", "name": "Bitácora de despliegues", "detail": "Los despliegues del mes los ejecutó ops-01 con tickets aprobados." }
+        {
+          "id": "r1",
+          "name": "Lista de permisos de cuentas",
+          "detail": "pub-02 · Git: Leer y escribir (todas las ramas) · Producción: Publicar versión aprobada.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Regla de acceso de SERRANEXO",
+          "detail": "Nadie reúne escribir en Git y publicar en producción, salvo excepción aprobada y registrada.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Registro de excepciones de acceso",
+          "detail": "Tres excepciones vigentes; ninguna menciona a pub-02."
+        },
+        {
+          "id": "r4",
+          "name": "Bitácora de despliegues",
+          "detail": "Los despliegues del mes los ejecutó ops-01 con tickets aprobados."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG2-05",
-      "text": "Un desarrollador figura con permiso de escritura en producción esta semana. ¿Qué concluirías?",
+      "text": "Revisa por qué un desarrollador figura con permiso de escritura en producción esta semana.",
       "answer": "conformidad",
       "difficulty": 3,
       "why": "La regla permite la escritura de Desarrollo en producción como excepción con aprobador; aquí hay motivo, aprobador y vigencia limitada, por lo que el acceso está autorizado y no es un incumplimiento.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica la excepción EXC-07 aprobada por ger-01 para el arreglo urgente." },
-        { "id": "c2", "text": "Comprueba que tiene motivo, aprobador y vigencia corta, y que está vigente." },
-        { "id": "c3", "text": "Recomienda verificar que el permiso se retire al vencer y archivar la excepción." }
+      "finding": "dev-03 escribe en producción por la excepción EXC-07, con aprobador, motivo y vigencia. Se cumple; confirmar el retiro del permiso al vencer.",
+      "distractors": [
+        "dev-03 escribe en producción sin ninguna excepción registrada que lo respalde. No se cumple; retirar el permiso de inmediato y reabrir el ticket CHG-142.",
+        "dev-03 escribe en producción por la excepción EXC-07, pero la aprobó el propio dev-03. No se cumple; exigir un aprobador distinto y vigencia.",
+        "dev-03 escribe en producción amparado por la excepción EXC-07, vigente. Se cumple; renovarla sin vigencia para evitar nuevas solicitudes."
       ],
-      "model": "Hallazgo: dev-03 tiene escritura en producción amparada por la excepción EXC-07, aprobada por ger-01 para el arreglo urgente CHG-142 y con vigencia de 48 horas, aún en curso. El acceso cumple la regla. Recomendación: confirmar el retiro del permiso al vencer y conservar el registro.",
       "records": [
-        { "id": "r1", "name": "Lista de permisos de producción", "detail": "dev-03 · Producción · Escritura · motivo: EXC-07 · vence en 24 h. Resto de Desarrollo: solo lectura.", "key": true },
-        { "id": "r2", "name": "Registro de excepciones de acceso", "detail": "EXC-07 · dev-03 · escribir en producción para arreglo urgente CHG-142 · aprobada por ger-01 · vigencia 48 h desde hace 1 día.", "key": true },
-        { "id": "r3", "name": "Regla de acceso a producción", "detail": "El perfil estándar de Desarrollo en producción es solo lectura; cualquier escritura requiere excepción con aprobador." },
-        { "id": "r4", "name": "Ticket CHG-142", "detail": "Corrección urgente de un error de cálculo de inventario; en curso." }
+        {
+          "id": "r1",
+          "name": "Lista de permisos de producción",
+          "detail": "dev-03 · Producción · Escritura · motivo: EXC-07 · vence en 24 h. Resto de Desarrollo: solo lectura.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registro de excepciones de acceso",
+          "detail": "EXC-07 · dev-03 · escribir en producción para arreglo urgente CHG-142 · aprobada por ger-01 · vigencia 48 h desde hace 1 día.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Regla de acceso a producción",
+          "detail": "El perfil estándar de Desarrollo en producción es solo lectura; cualquier escritura requiere excepción con aprobador."
+        },
+        {
+          "id": "r4",
+          "name": "Ticket CHG-142",
+          "detail": "Corrección urgente de un error de cálculo de inventario; en curso."
+        }
       ],
       "validated": true
     }

@@ -1,108 +1,200 @@
 {
   "id": "seg-03-sala-monitores",
   "department": "seguridad",
-  "controlIds": ["A.8.16"],
+  "controlIds": [
+    "A.8.16"
+  ],
   "template": "case",
   "title": "Sala de monitores",
   "npcLine": "Camila: «Esta es la sala de monitoreo. Mira qué se vigila y qué pasa con cada alerta; un monitor encendido no sirve si nadie decide qué hacer con lo que muestra.»",
   "evidences": [
     {
       "id": "SEG3-01",
-      "text": "Revisa cómo se vigiló la producción (ACT-06) durante el fin de semana pasado.",
+      "text": "Revisa cómo se vigiló la producción durante el fin de semana pasado.",
       "answer": "no_conformidad",
       "difficulty": 1,
       "why": "El monitoreo debe mantenerse activo para detectar actividad anómala; con el panel de alertas apagado y sin avisar a Seguridad, nadie habría detectado publicaciones fuera del flujo ni cambios de privilegios (R-02, R-03).",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que el panel de alertas estuvo apagado desde el viernes." },
-        { "id": "c2", "text": "Señala que no hubo revisión anotada el fin de semana ni aviso a Seguridad." },
-        { "id": "c3", "text": "Recomienda reactivar el panel y exigir aviso y revisión alterna cuando se apague." }
+      "finding": "El panel de alertas de producción estuvo apagado desde el viernes, sin aviso a Seguridad ni revisión anotada el fin de semana. Reactivarlo y exigir revisión alterna.",
+      "distractors": [
+        "El panel de eventos siguió activo y se revisó el lunes, así que la vigilancia se mantuvo. Se cumple; conservar la bitácora de la pauta de revisión del turno.",
+        "El panel de eventos estuvo apagado desde el viernes, sin aviso a Seguridad ni revisión anotada el fin de semana. Reactivarlo y exigir revisión alterna cuando se apague.",
+        "El panel de alertas estuvo apagado desde el viernes, sin revisión anotada el fin de semana. Sancionar a la persona de turno del lunes por escribir «sin novedades»."
       ],
-      "model": "Hallazgo: el panel de alertas de producción estuvo apagado desde el viernes por mantenimiento, sin fecha de reactivación, y no hay revisión anotada el sábado ni el domingo. Durante ese tiempo no se pudo detectar actividad anómala (R-02, R-03). Recomendación: reactivarlo y exigir aviso a Seguridad y revisión alterna cuando se apague.",
       "records": [
-        { "id": "r1", "name": "Estado de paneles de monitoreo", "detail": "Panel de eventos: activo. Panel de alertas de producción: apagado desde el viernes por mantenimiento; sin fecha de reactivación; no consta aviso a Seguridad.", "key": true },
-        { "id": "r2", "name": "Registro de revisión del turno", "detail": "Viernes: revisado. Sábado y domingo: sin anotaciones. Lunes: «sin novedades», sin detallar cómo se comprobó.", "key": true },
-        { "id": "r3", "name": "Pauta de revisión", "detail": "Define quién revisa, cada cuánto y dónde se anota la decisión." },
-        { "id": "r4", "name": "Panel de eventos de las últimas 24 h", "detail": "Muestra las publicaciones del día, actualizado hace 2 minutos." }
+        {
+          "id": "r1",
+          "name": "Estado de paneles de monitoreo",
+          "detail": "Panel de eventos: activo. Panel de alertas de producción: apagado desde el viernes por mantenimiento; sin fecha de reactivación; no consta aviso a Seguridad.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registro de revisión del turno",
+          "detail": "Viernes: revisado. Sábado y domingo: sin anotaciones. Lunes: «sin novedades», sin detallar cómo se comprobó.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Pauta de revisión",
+          "detail": "Define quién revisa, cada cuánto y dónde se anota la decisión."
+        },
+        {
+          "id": "r4",
+          "name": "Panel de eventos de las últimas 24 h",
+          "detail": "Muestra las publicaciones del día, actualizado hace 2 minutos."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG3-02",
-      "text": "Revisa qué ocurrió con las alertas de cambios de privilegios del repositorio (ACT-01) que se atendieron el lunes.",
+      "text": "Revisa qué ocurrió con las alertas de cambios de privilegios del repositorio atendidas el lunes.",
       "answer": "no_conformidad",
       "difficulty": 1,
       "why": "Cada alerta debe tener una decisión de seguimiento; un cambio de privilegios sin decisión deja abierto el riesgo de acceso indebido al código (R-01, R-03).",
-      "criteria": [
-        { "id": "c1", "text": "Identifica la alerta A-31, donde dev-04 pasó a administrador, sin decisión anotada." },
-        { "id": "c2", "text": "Nota que el resto de alertas sí quedó con decisión, pero la A-31 no." },
-        { "id": "c3", "text": "Recomienda decidir sobre la A-31 y exigir decisión en toda alerta antes de cerrar el turno." }
+      "finding": "La alerta A-31, que informó que dev-04 pasó a administrador, no tiene decisión de seguimiento. Decidir sobre ella y no cerrar turnos con alertas sin decisión.",
+      "distractors": [
+        "Las tres alertas del lunes tienen decisión de seguimiento anotada y enlace a su ticket de acceso. Se cumple; conservar la bitácora como evidencia del turno.",
+        "La alerta A-32, que informó el cambio de permiso de rev-02, no tiene decisión de seguimiento. Decidir sobre ella y no cerrar turnos con alertas sin decisión.",
+        "La alerta A-31, que informó que dev-04 pasó a administrador, no tiene decisión. Archivarla como falso positivo, pues dev-04 ya trabaja en el repositorio del proyecto."
       ],
-      "model": "Hallazgo: la alerta A-31 informó que dev-04 pasó a administrador del repositorio y la bitácora del lunes no registra ninguna decisión de seguimiento, mientras que las demás alertas sí la tienen. El riesgo sigue abierto (R-01, R-03). Recomendación: decidir ya sobre la A-31 y no cerrar turnos con alertas sin decisión.",
       "records": [
-        { "id": "r1", "name": "Alerta A-31", "detail": "dev-04 pasó de escritura a administrador del repositorio. Sin ticket de acceso asociado ni decisión de seguimiento anotada.", "key": true },
-        { "id": "r2", "name": "Bitácora de revisión del lunes", "detail": "Tres alertas revisadas. A-30 y A-32: decisión anotada. A-31: sin decisión de seguimiento.", "key": true },
-        { "id": "r3", "name": "Alerta A-32", "detail": "Cambio de permiso de rev-02 anotado como esperado, con enlace a su ticket de acceso." },
-        { "id": "r4", "name": "Archivador de bitácoras", "detail": "Guarda las bitácoras del trimestre, ordenadas por fecha." }
+        {
+          "id": "r1",
+          "name": "Alerta A-31",
+          "detail": "dev-04 pasó de escritura a administrador del repositorio. Sin ticket de acceso asociado ni decisión de seguimiento anotada.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Bitácora de revisión del lunes",
+          "detail": "Tres alertas revisadas. A-30 y A-32: decisión anotada. A-31: sin decisión de seguimiento.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Alerta A-32",
+          "detail": "Cambio de permiso de rev-02 anotado como esperado, con enlace a su ticket de acceso."
+        },
+        {
+          "id": "r4",
+          "name": "Archivador de bitácoras",
+          "detail": "Guarda las bitácoras del trimestre, ordenadas por fecha."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG3-03",
-      "text": "El monitoreo marcó actividad llamativa en producción esta semana. Revisa cómo se atendió.",
+      "text": "Revisa cómo se atendió la actividad llamativa que el monitoreo marcó en producción esta semana.",
       "answer": "conformidad",
       "difficulty": 2,
       "why": "El monitoreo detectó una publicación fuera del flujo y cada alerta de la semana tiene decisión y responsable, que es lo que se espera de la vigilancia de los sistemas.",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que la publicación D-209 fue detectada por el monitoreo y no por un tercero." },
-        { "id": "c2", "text": "Verifica que hubo decisión (revertir y abrir incidente) con responsable y plazo corto." },
-        { "id": "c3", "text": "Recomienda conservar la lista de alertas con sus decisiones como evidencia." }
+      "finding": "El monitoreo detectó la publicación D-209 fuera de ventana y rev-02 la revirtió y abrió un incidente; las siete alertas tienen decisión. Se cumple; conservar la lista.",
+      "distractors": [
+        "La publicación D-209 fuera de ventana la detectó Atención al Cliente, no el monitoreo, y no hubo decisión. No se cumple; ampliar la cobertura del monitoreo a esos eventos.",
+        "El monitoreo detectó la publicación D-209, pero solo 2 de las 7 alertas de la semana tienen decisión. No se cumple; exigir decisión y responsable en toda alerta.",
+        "El monitoreo detectó la publicación D-209 y rev-02 decidió revertirla. Se cumple; eliminar el resto de alertas de la semana para evitar ruido en el panel."
       ],
-      "model": "Hallazgo: el monitoreo detectó la publicación D-209 fuera de ventana; rev-02 decidió revertirla y abrir el incidente INC-05 en dos horas, y las siete alertas de la semana tienen decisión y responsable. Se cumple A.8.16. Recomendación: mantener la lista de alertas y revisar su tiempo de atención.",
       "records": [
-        { "id": "r1", "name": "Lista de alertas de la semana", "detail": "7 alertas: las 7 con decisión de seguimiento y responsable anotados. Tiempo medio de decisión: 3 horas.", "key": true },
-        { "id": "r2", "name": "Alerta D-209", "detail": "Publicación fuera de ventana detectada por el panel de despliegues. Decisión de rev-02 en 2 h: revertir y abrir INC-05. Reversión confirmada.", "key": true },
-        { "id": "r3", "name": "Calendario de ventanas", "detail": "Ventanas de publicación autorizadas de la semana, firmado por Operaciones." },
-        { "id": "r4", "name": "Pauta de revisión", "detail": "Indica quién revisa, cada cuánto y dónde se anota la decisión." }
+        {
+          "id": "r1",
+          "name": "Lista de alertas de la semana",
+          "detail": "7 alertas: las 7 con decisión de seguimiento y responsable anotados. Tiempo medio de decisión: 3 horas.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Alerta D-209",
+          "detail": "Publicación fuera de ventana detectada por el panel de despliegues. Decisión de rev-02 en 2 h: revertir y abrir INC-05. Reversión confirmada.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Calendario de ventanas",
+          "detail": "Ventanas de publicación autorizadas de la semana, firmado por Operaciones."
+        },
+        {
+          "id": "r4",
+          "name": "Pauta de revisión",
+          "detail": "Indica quién revisa, cada cuánto y dónde se anota la decisión."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG3-04",
-      "text": "Revisa qué tipos de actividad vigila el monitoreo de SERRANEXO y si cubre los casos que más preocupan (R-02 y R-03).",
+      "text": "Revisa qué tipos de actividad vigila el monitoreo y si cubre los casos que más preocupan.",
       "answer": "no_conformidad",
       "difficulty": 2,
       "why": "El monitoreo debe cubrir la actividad que puede salirse del flujo; no vigilar publicaciones manuales ni cambios de privilegios deja sin detectar justo los eventos de mayor riesgo (R-02, R-03).",
-      "criteria": [
-        { "id": "c1", "text": "Identifica que el monitoreo no cubre publicaciones manuales ni cambios de privilegios." },
-        { "id": "c2", "text": "Cita el caso real de ops-01, conocido por una queja y no por una alerta." },
-        { "id": "c3", "text": "Recomienda ampliar la cobertura a esos eventos y asignar alertas con decisión." }
+      "finding": "El monitoreo no vigila las publicaciones manuales ni los cambios de privilegios; lo de ops-01 se supo por una queja. Ampliar la cobertura a esos eventos y definir alertas.",
+      "distractors": [
+        "El monitoreo cubre despliegues del pipeline y cambios de ramas, que son los riesgos principales. Se cumple; revisar su cobertura una vez al año y conservar el alcance actual.",
+        "El monitoreo no vigila los despliegues del pipeline ni los cambios de ramas; lo de ops-01 se supo por una queja. Ampliar la cobertura y definir alertas con decisión.",
+        "El monitoreo no cubre las publicaciones manuales ni los cambios de privilegios. Pedir a Atención al Cliente que avise de las quejas y mantener el alcance actual."
       ],
-      "model": "Hallazgo: el monitoreo cubre solo los despliegues del pipeline y los cambios de ramas; no vigila publicaciones manuales en producción ni cambios de privilegios, y la publicación directa de ops-01 se supo por una queja de Atención al Cliente. Recomendación: ampliar la cobertura a esos eventos y definir alertas con decisión de seguimiento.",
       "records": [
-        { "id": "r1", "name": "Alcance del monitoreo", "detail": "Vigila: despliegues desde CI/CD y cambios en ramas. No vigila: publicaciones manuales directas en producción ni cambios de privilegios del repositorio.", "key": true },
-        { "id": "r2", "name": "Registro de incidentes", "detail": "Hace 3 semanas ops-01 publicó directo en producción; se supo por una queja de Atención al Cliente, no por una alerta del monitoreo.", "key": true },
-        { "id": "r3", "name": "Panel de eventos de las últimas 24 h", "detail": "Muestra los despliegues de CI/CD, actualizado hace 2 minutos." },
-        { "id": "r4", "name": "Pauta de revisión", "detail": "Indica quién revisa y cada cuánto." }
+        {
+          "id": "r1",
+          "name": "Alcance del monitoreo",
+          "detail": "Vigila: despliegues desde CI/CD y cambios en ramas. No vigila: publicaciones manuales directas en producción ni cambios de privilegios del repositorio.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registro de incidentes",
+          "detail": "Hace 3 semanas ops-01 publicó directo en producción; se supo por una queja de Atención al Cliente, no por una alerta del monitoreo.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Panel de eventos de las últimas 24 h",
+          "detail": "Muestra los despliegues de CI/CD, actualizado hace 2 minutos."
+        },
+        {
+          "id": "r4",
+          "name": "Pauta de revisión",
+          "detail": "Indica quién revisa y cada cuánto."
+        }
       ],
       "validated": true
     },
     {
       "id": "SEG3-05",
-      "text": "El panel de alertas de producción estuvo apagado un tiempo esta semana. ¿Qué concluirías?",
+      "text": "Revisa qué pasó cuando el panel de alertas de producción estuvo apagado un tiempo esta semana.",
       "answer": "conformidad",
       "difficulty": 3,
       "why": "El apagado fue breve, aprobado por Seguridad y compensado con una revisión manual registrada, de modo que el monitoreo no dejó de ejercerse; no es una pérdida de vigilancia.",
-      "criteria": [
-        { "id": "c1", "text": "Reconoce que el apagado fue planificado y aprobado por Seguridad." },
-        { "id": "c2", "text": "Identifica la revisión manual cada 30 minutos con registro firmado." },
-        { "id": "c3", "text": "Recomienda mantener este procedimiento de contingencia y su evidencia." }
+      "finding": "El apagado de 3 h lo aprobó Seguridad y se compensó con revisión manual firmada cada 30 min. Se cumple; conservar el procedimiento y su evidencia.",
+      "distractors": [
+        "El panel estuvo apagado 3 h sin aprobación de Seguridad ni revisión manual registrada. No se cumple; reactivarlo y exigir aviso previo.",
+        "El apagado se aprobó, pero la revisión manual no se firmó y quedaron alertas pendientes al reactivar. No se cumple; repetir la revisión de ese lapso.",
+        "El apagado de 3 h lo aprobó Seguridad y se compensó con revisión manual. Se cumple; prohibir en adelante cualquier mantenimiento del panel de alertas."
       ],
-      "model": "Hallazgo: el panel de alertas se apagó 3 horas por una migración aprobada por Seguridad; durante ese lapso se revisó a mano cada 30 minutos con registro firmado y luego se reactivó. La vigilancia se mantuvo. Recomendación: conservar este procedimiento y su evidencia para futuras interrupciones.",
       "records": [
-        { "id": "r1", "name": "Solicitud de mantenimiento M-12", "detail": "Apagar el panel de alertas 3 h por migración. Aprobada por Seguridad con revisión manual compensatoria cada 30 min. Reactivado a la hora prevista.", "key": true },
-        { "id": "r2", "name": "Registro de revisión manual", "detail": "Seis revisiones cada 30 min, firmadas por la persona de turno, sin alertas pendientes al reactivar.", "key": true },
-        { "id": "r3", "name": "Estado de paneles de monitoreo", "detail": "Todos los paneles activos desde la finalización de M-12." },
-        { "id": "r4", "name": "Calendario de ventanas", "detail": "Sin publicaciones durante el mantenimiento." }
+        {
+          "id": "r1",
+          "name": "Solicitud de mantenimiento M-12",
+          "detail": "Apagar el panel de alertas 3 h por migración. Aprobada por Seguridad con revisión manual compensatoria cada 30 min. Reactivado a la hora prevista.",
+          "key": true
+        },
+        {
+          "id": "r2",
+          "name": "Registro de revisión manual",
+          "detail": "Seis revisiones cada 30 min, firmadas por la persona de turno, sin alertas pendientes al reactivar.",
+          "key": true
+        },
+        {
+          "id": "r3",
+          "name": "Estado de paneles de monitoreo",
+          "detail": "Todos los paneles activos desde la finalización de M-12."
+        },
+        {
+          "id": "r4",
+          "name": "Calendario de ventanas",
+          "detail": "Sin publicaciones durante el mantenimiento."
+        }
       ],
       "validated": true
     }
