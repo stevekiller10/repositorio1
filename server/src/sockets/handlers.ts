@@ -1,17 +1,17 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import path from 'node:path';
-import fs from 'node:fs';
 import type { Server, Socket } from 'socket.io';
 import type { z } from 'zod';
 import {
   BACKUP_INTERVAL_MS,
   RATE_LIMIT_PER_SEC,
   STATE_BROADCAST_MS,
+  assessSchema,
   deptEnterSchema,
   emptyPayloadSchema,
   facilitatorActionSchema,
   facilitatorAuthSchema,
   gameSettingsSchema,
+  inspectSchema,
   joinPayloadSchema,
   rejoinPayloadSchema,
   taskRequestSchema,
@@ -25,11 +25,10 @@ import type {
   Welcome,
 } from '@auditas/shared';
 import { fail, ok } from '../errors';
-import { workbookBuffer } from '../export/excel';
-import { writeBackup } from '../export/session';
+import { clearBackups, writeBackup } from '../export/session';
+import type { Hub } from '../room/Hub';
 import type { Room } from '../room/Room';
 import type { Player } from '../room/types';
-import type { Content } from '../content/loader';
 import { clientIp } from '../security';
 import type { AuthGuard } from '../security';
 
@@ -44,6 +43,7 @@ interface SocketData {
 }
 
 const ROOM_FACILITATORS = 'facilitators';
+const ROOM_VIEWERS = 'viewers';
 
 export function pinMatches(given: string, expected: string): boolean {
   const a = createHash('sha256').update(given).digest();
@@ -53,8 +53,7 @@ export function pinMatches(given: string, expected: string): boolean {
 
 export interface SocketLayerOptions {
   io: IO;
-  room: Room;
-  content: Content;
+  hub: Hub;
   catalog: Catalog;
   pin: string;
   dataDir: string;
@@ -69,7 +68,7 @@ export interface SocketLayer {
 }
 
 export function attachSockets(opts: SocketLayerOptions): SocketLayer {
-  const { io, room, content, catalog, pin, dataDir, log, guard, trustProxy = false } = opts;
+  const { io, hub, catalog, pin, dataDir, log, guard, trustProxy = false } = opts;
   /** playerId -> id de socket vigente */
   const bound = new Map<string, string>();
 
@@ -78,68 +77,111 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
     const id = bound.get(playerId);
     return id ? sockets().get(id) : undefined;
   };
+  /** Cada auditoría es de una sola persona. */
+  const ownerOf = (room: Room): string | undefined => [...room.session.players.keys()][0];
+  const toOwner = (room: Room): Sock | undefined => {
+    const id = ownerOf(room);
+    return id ? socketOf(id) : undefined;
+  };
 
   // ---------- Difusión ----------
+  const dirtyRooms = new Set<Room>();
   let flushTimer: NodeJS.Timeout | null = null;
+  let panelDirty = false;
+  const flushPanel = () => {
+    panelDirty = false;
+    if (
+      io.sockets.adapter.rooms.get(ROOM_FACILITATORS)?.size ||
+      io.sockets.adapter.rooms.get(ROOM_VIEWERS)?.size
+    ) {
+      const state = hub.facilitatorState();
+      io.to(ROOM_FACILITATORS).to(ROOM_VIEWERS).emit('facilitator:state', state);
+    }
+  };
   const flush = () => {
     if (flushTimer) {
       clearTimeout(flushTimer);
       flushTimer = null;
     }
-    io.emit('state:update', room.publicState());
-    io.to(ROOM_FACILITATORS).emit('facilitator:state', room.facilitatorState());
+    for (const room of dirtyRooms) toOwner(room)?.emit('state:update', room.publicState());
+    dirtyRooms.clear();
+    if (panelDirty) flushPanel();
   };
   const scheduleFlush = () => {
     if (!flushTimer) flushTimer = setTimeout(flush, 120);
   };
 
-  room.on('dirty', scheduleFlush);
-  room.on('coverage', (cov) => io.emit('coverage:update', { ...cov, at: Date.now() }));
-  room.on('self', (playerId) => {
-    const self = room.selfState(playerId);
-    if (self) socketOf(playerId)?.emit('player:self', self);
-  });
-  room.on('closed', (playerId, instanceId) =>
-    socketOf(playerId)?.emit('task:closed', { instanceId }),
-  );
-  room.on('incident:start', (p) => io.emit('incident:start', p));
-  room.on('incident:progress', (p) => io.emit('incident:progress', p));
-  room.on('incident:end', (p) => io.emit('incident:end', p));
-
-  const persist = (final: boolean) => {
+  const persist = (room: Room) => {
     try {
       writeBackup(dataDir, room);
-      if (final && room.report) {
-        const target = path.join(dataDir, `${room.session.id}.xlsx`);
-        void workbookBuffer(
-          { report: room.report, players: [...room.session.players.values()], content },
-          'all',
-        )
-          .then((buf) => fs.promises.writeFile(target, buf))
-          .catch((err: unknown) => log(`No se pudo guardar el Excel de la sesión: ${String(err)}`));
-      }
     } catch (err) {
       log(`No se pudo guardar el respaldo: ${String(err)}`);
     }
   };
-  room.on('ended', (report) => {
-    io.emit('game:end', report);
-    flush();
-    persist(true);
+
+  const attachRoom = (room: Room) => {
+    room.on('dirty', () => {
+      dirtyRooms.add(room);
+      panelDirty = true;
+      scheduleFlush();
+    });
+    room.on('coverage', (cov) =>
+      toOwner(room)?.emit('coverage:update', { ...cov, at: Date.now() }),
+    );
+    room.on('self', (playerId) => {
+      const self = room.selfState(playerId);
+      if (self) socketOf(playerId)?.emit('player:self', self);
+    });
+    room.on('closed', (playerId, instanceId) =>
+      socketOf(playerId)?.emit('task:closed', { instanceId }),
+    );
+    room.on('incident:start', (p) => toOwner(room)?.emit('incident:start', p));
+    room.on('incident:progress', (p) => toOwner(room)?.emit('incident:progress', p));
+    room.on('incident:end', (p) => toOwner(room)?.emit('incident:end', p));
+    room.on('ended', (report) => {
+      toOwner(room)?.emit('game:end', report);
+      dirtyRooms.add(room);
+      panelDirty = true;
+      flush();
+      persist(room);
+    });
+  };
+  for (const room of hub.rooms()) attachRoom(room);
+  hub.on('created', attachRoom);
+  hub.on('dirty', () => {
+    panelDirty = true;
+    scheduleFlush();
   });
-  room.on('reset', flush);
+  hub.on('cleared', () => {
+    try {
+      clearBackups(dataDir);
+    } catch (err) {
+      log(`No se pudieron borrar los respaldos: ${String(err)}`);
+    }
+    // Quienes estaban jugando pierden su auditoría: vuelven a la pantalla de entrada.
+    for (const id of bound.values()) sockets().get(id)?.emit('audit:cleared');
+    bound.clear();
+    dirtyRooms.clear();
+  });
 
   const clock = setInterval(() => {
-    room.tick();
+    hub.tick();
+    // Los relojes de quienes juegan avanzan cada segundo; las auditorías terminadas ya no cambian.
+    for (const room of hub.rooms()) {
+      if (room.session.state !== 'ENDED') dirtyRooms.add(room);
+    }
+    panelDirty = true;
     flush();
   }, STATE_BROADCAST_MS);
   const backups = setInterval(() => {
-    const st = room.session.state;
-    if (st === 'TUTORIAL' || st === 'PLAYING' || st === 'PAUSED') persist(false);
+    for (const room of hub.rooms()) {
+      const st = room.session.state;
+      if (st === 'TUTORIAL' || st === 'PLAYING' || st === 'PAUSED') persist(room);
+    }
   }, BACKUP_INTERVAL_MS);
 
   // ---------- Conexiones ----------
-  const welcomeFor = (player: Player): Welcome => ({
+  const welcomeFor = (room: Room, player: Player): Welcome => ({
     token: player.token,
     playerId: player.id,
     self: room.selfState(player.id)!,
@@ -185,10 +227,10 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
       });
     };
 
-    const attach = (player: Player): void => {
+    const attach = (room: Room, player: Player): void => {
       const previous = bound.get(player.id);
       if (previous && previous !== socket.id) {
-        // Otra pestaña del mismo jugador: la anterior se desconecta sin marcarlo ausente.
+        // Otra pestaña de la misma persona: la anterior se desconecta sin marcarla ausente.
         bound.set(player.id, socket.id);
         sockets().get(previous)?.disconnect(true);
       }
@@ -197,34 +239,38 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
       room.setConnected(player.id, true);
     };
 
-    const playerOf = (reply: Reply): Player | null => {
-      const p = data.playerId ? room.getPlayer(data.playerId) : undefined;
-      if (!p) {
+    /** Auditoría y jugador de este socket. */
+    const mine = (reply: Reply): { room: Room; player: Player } | null => {
+      const room = data.playerId ? hub.roomOf(data.playerId) : undefined;
+      const player = room && data.playerId ? room.getPlayer(data.playerId) : undefined;
+      if (!room || !player) {
         reply(fail('NOT_JOINED'));
         return null;
       }
-      return p;
+      return { room, player };
     };
 
     bind('player:join', joinPayloadSchema, ({ name }, reply) => {
-      const res = room.join(name);
+      const res = hub.join(name);
       if (!res.ok) return reply(res);
-      attach(res.data);
-      reply(ok(welcomeFor(res.data)));
+      const { room, player } = res.data;
+      attach(room, player);
+      reply(ok(welcomeFor(room, player)));
       socket.emit('state:update', room.publicState());
     });
 
     bind('player:rejoin', rejoinPayloadSchema, ({ token }, reply) => {
-      const p = room.findByToken(token);
-      if (!p) return reply(fail('UNKNOWN_TOKEN'));
-      attach(p);
-      reply(ok(welcomeFor(p)));
-      socket.emit('state:update', room.publicState());
+      const found = hub.findByToken(token);
+      if (!found) return reply(fail('UNKNOWN_TOKEN'));
+      attach(found.room, found.player);
+      reply(ok(welcomeFor(found.room, found.player)));
+      socket.emit('state:update', found.room.publicState());
     });
 
     bind('viewer:join', emptyPayloadSchema, (_p, reply) => {
+      void socket.join(ROOM_VIEWERS);
       reply(ok({ catalog }));
-      socket.emit('state:update', room.publicState());
+      socket.emit('facilitator:state', hub.facilitatorState());
     });
 
     bind('facilitator:auth', facilitatorAuthSchema, ({ pin: given }, reply) => {
@@ -251,52 +297,79 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
       data.facilitator = true;
       void socket.join(ROOM_FACILITATORS);
       reply(ok({ catalog }));
-      socket.emit('state:update', room.publicState());
-      socket.emit('facilitator:state', room.facilitatorState());
+      socket.emit('facilitator:state', hub.facilitatorState());
     });
 
+    // El docente solo termina todas las auditorías en curso o borra los resultados.
     bind('facilitator:action', facilitatorActionSchema, ({ action }, reply) => {
       if (!data.facilitator) return reply(fail('NOT_AUTHORIZED'));
-      const res = room.facilitatorAction(action);
-      if (res.ok && (action === 'pause' || action === 'resume')) persist(false);
-      reply(res);
+      if (action === 'end') hub.endAll();
+      else if (action === 'reset') hub.clear();
+      else return reply(fail('INVALID_ACTION'));
+      reply(ok(null));
       flush();
     });
 
     bind('facilitator:settings', gameSettingsSchema, (settings, reply) => {
       if (!data.facilitator) return reply(fail('NOT_AUTHORIZED'));
-      const res = room.updateSettings(settings);
-      if (res.ok) log('Configuración de la partida actualizada por el facilitador.');
+      const res = hub.updateSettings(settings);
+      if (res.ok) log('Configuración de la auditoría actualizada por el docente.');
       reply(res);
       flush();
     });
 
+    // Acciones del propio jugador sobre su auditoría.
+    bind('audit:start', emptyPayloadSchema, (_p, reply) => {
+      const m = mine(reply);
+      if (!m) return;
+      if (!m.player.practiceDone) {
+        return reply(fail('INVALID_ACTION', 'Termina primero la práctica.'));
+      }
+      reply(m.room.facilitatorAction('start'));
+    });
+    bind('audit:resume', emptyPayloadSchema, (_p, reply) => {
+      const m = mine(reply);
+      if (m) reply(m.room.facilitatorAction('resume'));
+    });
+    bind('audit:end', emptyPayloadSchema, (_p, reply) => {
+      const m = mine(reply);
+      if (m) reply(m.room.facilitatorAction('end'));
+    });
+
     bind('practice:request', emptyPayloadSchema, (_p, reply) => {
-      const p = playerOf(reply);
-      if (p) reply(room.practiceRequest(p.id));
+      const m = mine(reply);
+      if (m) reply(m.room.practiceRequest(m.player.id));
     });
     bind('practice:submit', taskSubmitSchema, (payload, reply) => {
-      const p = playerOf(reply);
-      if (p) reply(room.practiceSubmit(p.id, payload));
+      const m = mine(reply);
+      if (m) reply(m.room.practiceSubmit(m.player.id, payload));
     });
     bind('dept:enter', deptEnterSchema, ({ department }, reply) => {
-      const p = playerOf(reply);
-      if (p) reply(room.enterDepartment(p.id, department));
+      const m = mine(reply);
+      if (m) reply(m.room.enterDepartment(m.player.id, department));
     });
     bind('task:request', taskRequestSchema, ({ taskId }, reply) => {
-      const p = playerOf(reply);
-      if (p) reply(room.taskRequest(p.id, taskId));
+      const m = mine(reply);
+      if (m) reply(m.room.taskRequest(m.player.id, taskId));
+    });
+    bind('evidence:inspect', inspectSchema, (payload, reply) => {
+      const m = mine(reply);
+      if (m) reply(m.room.inspectRecord(m.player.id, payload));
     });
     bind('task:submit', taskSubmitSchema, (payload, reply) => {
-      const p = playerOf(reply);
-      if (p) reply(room.taskSubmit(p.id, payload));
+      const m = mine(reply);
+      if (m) reply(m.room.taskSubmit(m.player.id, payload));
+    });
+    bind('task:assess', assessSchema, (payload, reply) => {
+      const m = mine(reply);
+      if (m) reply(m.room.taskAssess(m.player.id, payload));
     });
 
     socket.on('disconnect', () => {
       const id = data.playerId;
       if (id && bound.get(id) === socket.id) {
         bound.delete(id);
-        room.setConnected(id, false);
+        hub.roomOf(id)?.setConnected(id, false);
       }
     });
   });

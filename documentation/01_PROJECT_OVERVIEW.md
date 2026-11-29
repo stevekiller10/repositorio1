@@ -2,6 +2,9 @@
 
 > **Actualización (versión SERRANEXO):** la empresa ficticia es ahora SERRANEXO Software S.A.S., con 4 departamentos, 20 controles, tareas en cadena y no conformidades. Donde este documento dice SoftCorp o 3 departamentos, vale lo nuevo. Detalle en `06_IMPLEMENTATION_NOTES.md`, decisión 19.
 
+
+> **Actualización (versión individual):** el juego es individual: cada persona audita sola a SERRANEXO y el docente ve los resultados. Donde este documento habla de equipo, facilitador, sala o cooperación, vale lo nuevo. Detalle en `06_IMPLEMENTATION_NOTES.md`, decisión 20.
+
 > **Nombre de trabajo:** Auditas of Court. El nombre vive en un solo lugar del código (`GAME_NAME` en `shared/src/constants.ts`) y se puede cambiar sin tocar nada más. Los mockups muestran el nombre anterior "Operación 27001": hay que reemplazarlo por `GAME_NAME`.
 >
 > **Idioma:** todo el texto visible del juego y de estos documentos está en español. Solo los nombres técnicos del código (variables, tipos, archivos, eventos) van en inglés.

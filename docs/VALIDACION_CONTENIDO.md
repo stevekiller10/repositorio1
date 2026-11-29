@@ -68,3 +68,12 @@ El contenido de SoftCorp descrito arriba fue **sustituido** por el de SERRANEXO 
 - **Reglas de la empresa, no de ISO:** varias tablas y secuencias enuncian reglas propias de SERRANEXO (compromiso firmado en la primera semana, capacitación anual, orden de una ruta urgente, equivalencias de valores). Cada texto lo dice, pero un revisor puede discrepar.
 - **Puntos que los agentes marcaron para revisar:** orden de los pasos de las secuencias (TEC3-05, SEG4-07/08, OPE5-02/07/08), los `no_aplica` de las tareas de clasificar (TEC2-07, TEC4, OPE1, OPE3) y las matrices de Gerencia (GER5, en especial GER5-09).
 - **Límites:** sin el texto oficial de la norma; las evidencias de dificultad 3 son las más expuestas a más de una lectura razonable.
+
+## Segunda versión del contenido SERRANEXO (casos para razonar)
+
+Al pasar a la modalidad individual se **reescribió todo** el contenido de SERRANEXO: 20 tareas, un incidente y una práctica, 109 casos. Cada caso trae una situación general, 3 o 4 registros de la empresa (1 o 2 clave), la decisión correcta, por qué, 2 a 4 criterios de autoevaluación y un hallazgo modelo.
+
+- **Quién lo redactó y validó:** cuatro agentes de IA (uno por departamento) lo escribieron con una segunda lectura crítica; el asistente comprobó que todo cumple el esquema (`npm run validate:content -- --strict`). Todas las evidencias llevan `validated: true`. **Nadie con formación en ISO 27001 lo ha revisado**; la revisión de la versión anterior (47 evidencias corregidas) no aplica a este contenido.
+- **Controles diseñados sin ficha:** A.5.4, A.5.31, A.5.35 y A.5.36 (Gerencia) salen de ISO/IEC 27002:2022 sin acceso al texto oficial.
+- **Decisiones que merecen una segunda opinión** (las marcaron los agentes): los casos de dificultad 3 que dependen de una excepción vigente o de un matiz de fechas (TEC1-04, TEC2-04, TEC3-04, TEC4-04, TEC5-04, OPE2-05, OPE3-05, OPE4-05, OPE5-05, SEG4-05); los `no_aplica` que separan controles vecinos (TEC1-05, TEC3-05, GER1-04, GER2-04, GER3-04, PRA-03); si la falta de formación del rol (SEG4-03, SEG4-05) es incumplimiento de A.6.3; y las reglas internas de SERRANEXO que aparecen en los registros (rama de liberación protegida, retención de 24 y 36 meses, memorando GG-12, personal de 17 personas) y que no son exigencias de la norma.
+- **Límite del diseño:** el hallazgo redactado no se califica automáticamente; la autoevaluación depende de la honestidad de cada persona.

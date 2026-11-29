@@ -1,89 +1,109 @@
 {
   "id": "ope-01-manual-pared",
   "department": "operaciones",
-  "controlIds": [
-    "A.5.37"
-  ],
-  "template": "classify",
+  "controlIds": ["A.5.37"],
+  "template": "case",
   "title": "Manual en la pared",
-  "order": 1,
   "npcLine": "Tomás: «Cuando hay prisa, la gente abre el manual de la pared. Veamos si ese manual sirve.»",
-  "categories": [
-    "conformidad",
-    "no_conformidad",
-    "no_aplica"
-  ],
   "evidences": [
     {
       "id": "OPE1-01",
-      "text": "La instrucción de publicación de SERRANEXO lleva número de versión, fecha de aprobación y el rol de su propietario en la primera página.",
+      "text": "Una persona nueva en el rol de publicador va a hacer su primera liberación y busca cómo se hace según la empresa. ¿El procedimiento está en condiciones de servirle?",
       "answer": "conformidad",
       "difficulty": 1,
-      "why": "Un procedimiento operativo debe poder identificarse como el vigente y tener quien responda por él; versión, fecha y propietario lo permiten.",
+      "why": "Un procedimiento operativo debe estar documentado, identificado como la versión vigente, con un propietario y al alcance de quien lo aplica; aquí se dan las cuatro cosas.",
+      "criteria": [
+        { "id": "c1", "text": "Identifica que la instrucción tiene versión vigente y propietario definido." },
+        { "id": "c2", "text": "Señala que los publicadores pueden consultarla en un lugar conocido." },
+        { "id": "c3", "text": "Recomienda mantener el control de versiones y retirar las copias obsoletas." }
+      ],
+      "model": "Hallazgo: la instrucción de publicación es la v2.1, aprobada y con propietario (Jefe de Operaciones), y los publicadores tienen acceso de lectura en una carpeta fija, con la v2.0 marcada como obsoleta. Cumple. Recomendación: mantener este control de versiones y la revisión periódica.",
+      "records": [
+        { "id": "r1", "name": "Encabezado de la instrucción de publicación", "detail": "Versión 2.1 · aprobada hace 2 meses · propietario: Jefe de Operaciones · estado: vigente.", "key": true },
+        { "id": "r2", "name": "Permisos de la carpeta de procedimientos", "detail": "Operaciones/Procedimientos: lectura para publicadores y operadores; enlace fijado en el canal del equipo.", "key": true },
+        { "id": "r3", "name": "Historial del documento", "detail": "La v2.0 quedó reemplazada y marcada como obsoleta." },
+        { "id": "r4", "name": "Calendario de turnos de publicación", "detail": "pub-01 y pub-02 se alternan por semana." }
+      ],
       "validated": true
     },
     {
       "id": "OPE1-02",
-      "text": "El publicador necesita la instrucción de publicación, pero está en una carpeta a la que no tiene acceso y debe pedirla por correo a su autor.",
+      "text": "En la revisión aparecen varias copias del procedimiento de cambios en distintas carpetas del equipo. ¿Qué concluyes sobre cómo se gestiona ese documento?",
       "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Los procedimientos deben estar disponibles para quien los usa en el momento de aplicarlos; si hay que pedirlos, la instrucción no está a mano al publicar.",
+      "why": "Sin una versión identificada como vigente, cada persona sigue pasos distintos y el flujo de cambios deja de ser uniforme (R-02); el control exige documentos vigentes y controlados.",
+      "criteria": [
+        { "id": "c1", "text": "Nota que hay tres copias con pasos distintos y ninguna marcada como vigente." },
+        { "id": "c2", "text": "Usa la entrevista a los publicadores como prueba de que se sigue más de una versión." },
+        { "id": "c3", "text": "Recomienda fijar una versión vigente con propietario y retirar las demás." }
+      ],
+      "model": "Hallazgo: existen tres copias del procedimiento de cambios con pasos distintos y sin indicar cuál rige; pub-01 y pub-02 siguen versiones diferentes. No cumple. Recomendación: designar una versión vigente con propietario y fecha de aprobación, y retirar o archivar las demás.",
+      "records": [
+        { "id": "r1", "name": "Copias halladas del procedimiento de cambios", "detail": "Tres archivos (v1, v1-final, v2-nuevo) con pasos distintos; ninguno indica fecha de aprobación ni cuál rige.", "key": true },
+        { "id": "r2", "name": "Entrevista a los publicadores", "detail": "pub-01 sigue la copia «v1-final»; pub-02 usa «v2-nuevo». Ninguno sabe cuál es la vigente.", "key": true },
+        { "id": "r3", "name": "Regla interna de documentos", "detail": "Todo procedimiento debe tener una versión vigente y un propietario." },
+        { "id": "r4", "name": "Árbol de carpetas de Operaciones", "detail": "Cinco carpetas; el procedimiento aparece en tres de ellas." }
+      ],
       "validated": true
     },
     {
       "id": "OPE1-03",
-      "text": "Operaciones guarda tres copias del procedimiento de cambios con contenidos distintos y ninguna indica cuál está vigente.",
+      "text": "Durante una liberación en producción, el publicador necesita consultar el procedimiento de publicación. Revisa si lo tiene al alcance cuando lo necesita.",
       "answer": "no_conformidad",
-      "difficulty": 1,
-      "why": "Sin una versión identificada como vigente, cada persona puede seguir pasos diferentes y el flujo de publicación deja de ser uniforme (R-02).",
+      "difficulty": 2,
+      "why": "Los procedimientos deben estar disponibles para quienes los usan en el momento de aplicarlos; el documento puede estar bien redactado y aun así no cumplir si el publicador no llega a él.",
+      "criteria": [
+        { "id": "c1", "text": "Identifica que los publicadores no tienen acceso a la instrucción vigente." },
+        { "id": "c2", "text": "Distingue que el documento está bien identificado pero no está disponible." },
+        { "id": "c3", "text": "Recomienda dar acceso de lectura a los publicadores y fijar el enlace en un lugar visible." }
+      ],
+      "model": "Hallazgo: la instrucción de publicación v3.0 está vigente y tiene propietario, pero solo el Jefe de Operaciones y su autor pueden abrirla; pub-01 la pidió por correo y la respuesta llegó cuando la liberación ya estaba hecha. No cumple. Recomendación: dar lectura a los publicadores y fijar el enlace.",
+      "records": [
+        { "id": "r1", "name": "Permisos de la instrucción de publicación v3.0", "detail": "Acceso solo para Jefe de Operaciones y su autor. Publicadores: sin acceso.", "key": true },
+        { "id": "r2", "name": "Correo de pub-01 al autor", "detail": "Pidió la instrucción antes de liberar; la respuesta llegó 5 horas después, con la liberación ya hecha de memoria.", "key": true },
+        { "id": "r3", "name": "Encabezado de la instrucción", "detail": "Versión 3.0 · vigente · propietario: Jefe de Operaciones." },
+        { "id": "r4", "name": "Lista de publicadores autorizados", "detail": "pub-01 y pub-02." }
+      ],
       "validated": true
     },
     {
       "id": "OPE1-04",
-      "text": "El procedimiento de cambios incluye una ruta urgente: quién autoriza la excepción, qué se registra y en qué plazo se completa el expediente.",
+      "text": "Se te pide revisar si el procedimiento de cambios prevé qué hacer cuando una falla en producción no admite esperar el flujo normal.",
       "answer": "conformidad",
       "difficulty": 2,
-      "why": "Una instrucción útil prevé las situaciones excepcionales con pasos concretos, de modo que la persona que libera sepa cómo actuar sin improvisar.",
+      "why": "Un procedimiento útil contempla los casos urgentes con pasos concretos, de modo que quien libera sepa actuar sin improvisar; además aquí se probó con un simulacro.",
+      "criteria": [
+        { "id": "c1", "text": "Identifica que existe una ruta urgente con autorizador, registro y plazo definidos." },
+        { "id": "c2", "text": "Apoya la conclusión en el simulacro, que muestra que la ruta se puede aplicar." },
+        { "id": "c3", "text": "Recomienda repetir el simulacro y mantener la revisión anual del procedimiento." }
+      ],
+      "model": "Hallazgo: la v2.4 del procedimiento de cambios incluye una ruta urgente (autoriza el Jefe de Operaciones antes de publicar, ticket con motivo y versión, documentación en 48 h) y un simulacro mostró que pub-02 la aplicó sin ayuda. Cumple. Recomendación: repetir el simulacro y mantener la revisión anual.",
+      "records": [
+        { "id": "r1", "name": "Procedimiento de cambios v2.4, sección 7", "detail": "Ruta urgente: autoriza el Jefe de Operaciones antes de publicar; se registra ticket con motivo y versión; la documentación completa se cierra en 48 h.", "key": true },
+        { "id": "r2", "name": "Informe del simulacro del trimestre pasado", "detail": "pub-02 aplicó la ruta urgente leyendo el manual, sin consultas; expediente cerrado en 36 h.", "key": true },
+        { "id": "r3", "name": "Control de revisión del documento", "detail": "Última revisión hace 4 meses; regla interna: una revisión por año." },
+        { "id": "r4", "name": "Lista de distribución del procedimiento", "detail": "Operaciones, publicadores y revisores." }
+      ],
       "validated": true
     },
     {
       "id": "OPE1-05",
-      "text": "La regla de SERRANEXO exige revisar cada instrucción operativa una vez al año; la de publicación en producción se revisó por última vez hace tres años.",
-      "answer": "no_conformidad",
-      "difficulty": 2,
-      "why": "Los procedimientos deben mantenerse actualizados; incumplir la frecuencia de revisión que la propia empresa fijó deja instrucciones posiblemente desfasadas.",
-      "validated": true
-    },
-    {
-      "id": "OPE1-06",
-      "text": "La política general de seguridad la aprueba Gerencia y se comunica una vez al año a todo el personal de SERRANEXO.",
-      "answer": "no_aplica",
-      "difficulty": 2,
-      "why": "Es un asunto de políticas de seguridad (A.5.1, Gerencia General), no de los procedimientos operativos que usa Operaciones para liberar cambios.",
-      "validated": true
-    },
-    {
-      "id": "OPE1-07",
-      "text": "Cuando cambió la persona responsable de la instrucción de publicación, el documento anotó al nuevo titular y la fecha del traspaso.",
-      "answer": "conformidad",
-      "difficulty": 2,
-      "why": "Mantener nombrado a quien responde por el procedimiento evita que quede huérfano y sin actualización.",
-      "validated": true
-    },
-    {
-      "id": "OPE1-08",
-      "text": "Para un cambio urgente, la instrucción vigente solo dice «consultar con Gerencia»: no indica a quién, cómo se registra ni qué se completa después.",
+      "text": "El manual de publicación colgado en la pared tiene versión, fecha y propietario bien claros. Un auditor quiere saber si, además de estar completo en la forma, sigue sirviendo a quien libera.",
       "answer": "no_conformidad",
       "difficulty": 3,
-      "why": "Aunque el documento exista y esté vigente, no orienta la excepción: la persona que libera no puede aplicar una ruta que no está descrita (R-02, R-04).",
-      "validated": true
-    },
-    {
-      "id": "OPE1-09",
-      "text": "La portada del manual de publicación nombra a su propietario y a un suplente que lo actualiza cuando el titular está ausente.",
-      "answer": "conformidad",
-      "difficulty": 3,
-      "why": "Nombrar suplente asegura que el documento siga mantenido y que haya a quién consultar; cumple la idea de propietario y punto de consulta.",
+      "why": "Los procedimientos deben mantenerse actualizados; si describen un método que ya no se usa y la revisión periódica está vencida, no guían la operación real aunque estén bien identificados.",
+      "criteria": [
+        { "id": "c1", "text": "Reconoce que el manual está bien identificado pero describe un método ya abandonado." },
+        { "id": "c2", "text": "Contrasta el manual con la práctica real (la publicación por pipeline)." },
+        { "id": "c3", "text": "Recomienda actualizar el manual, aprobar la nueva versión y cumplir la revisión anual." }
+      ],
+      "model": "Hallazgo: el manual v1.3 está bien identificado, pero su paso 4 manda copiar el paquete por FTP, algo dado de baja hace 8 meses cuando se pasó al pipeline; además lleva 2 años sin revisión pese a la regla anual. No cumple. Recomendación: actualizarlo, aprobarlo y retirar la copia de la pared.",
+      "records": [
+        { "id": "r1", "name": "Manual de publicación colgado en la pared", "detail": "Versión 1.3 · propietario: Jefe de Operaciones · aprobado hace 2 años. Paso 4: copiar el paquete por FTP al servidor.", "key": true },
+        { "id": "r2", "name": "Registro de configuración del CI/CD", "detail": "Desde hace 8 meses la publicación se hace con un pipeline automatizado; el servidor FTP fue dado de baja.", "key": true },
+        { "id": "r3", "name": "Regla interna de revisión de documentos", "detail": "Cada procedimiento operativo se revisa al menos una vez al año." },
+        { "id": "r4", "name": "Inventario de documentos de Operaciones", "detail": "12 documentos; 9 con revisión al día." }
+      ],
       "validated": true
     }
   ]

@@ -3,9 +3,8 @@ import {
   ANSWERS,
   DEPARTMENT_IDS,
   FACILITATOR_ACTIONS,
-  ANSWER_MAX_LENGTH,
   NAME_MAX_LENGTH,
-  SPOT_KINDS,
+  NOTE_MAX_LENGTH,
   TEMPLATES,
 } from './constants';
 
@@ -50,44 +49,43 @@ export const npcSchema = z
   })
   .strict();
 
-// Identificadores de filas, pasos y objetos: sin separadores, porque se codifican en las respuestas.
+// Identificadores de registros y criterios: cortos y sin signos.
 const partId = z.string().regex(/^[A-Za-z0-9_-]{1,12}$/, 'id corto sin espacios ni signos');
-const labeled = z.object({ id: partId, label: z.string().min(1) }).strict();
 
-/** Tabla de la plantilla `table_review`. */
-export const tableSchema = z
-  .object({
-    columns: z.array(z.string().min(1)).min(2).max(5),
-    rows: z
-      .array(z.object({ id: partId, cells: z.array(z.string().min(1)).min(2).max(5) }).strict())
-      .min(3)
-      .max(8),
-  })
-  .strict();
-
-/** Objeto de la escena de la plantilla `hotspots`. */
-export const spotSchema = z
+/** Registro de la empresa que el jugador puede solicitar antes de decidir. */
+export const recordSchema = z
   .object({
     id: partId,
-    kind: z.enum(SPOT_KINDS),
-    name: z.string().min(1),
-    detail: z.string().min(1),
+    name: z.string().min(1).max(60),
+    detail: z.string().min(1).max(280),
+    /** Aporta un hecho necesario para decidir; los demás son de contexto o distractores. */
+    key: z.boolean().optional(),
   })
   .strict();
 
+/** Criterio con el que el jugador se autoevalúa su hallazgo redactado. */
+export const criterionSchema = z
+  .object({
+    id: partId,
+    text: z.string().min(1).max(150),
+  })
+  .strict();
+
+/** Un caso: situación general, registros por investigar, decisión y hallazgo redactado. */
 export const evidenceSchema = z
   .object({
     id: z.string().min(1),
-    text: z.string().min(1),
-    answer: z.string().min(1),
-    options: z.array(controlId).min(2).max(4).optional(),
-    rows: z.array(labeled).min(2).max(4).optional(), // matrix
-    table: tableSchema.optional(), // table_review
-    spots: z.array(spotSchema).min(4).max(8).optional(), // hotspots
-    steps: z.array(labeled).min(3).max(7).optional(), // sequence (en el orden correcto)
-    controlId: controlId.optional(),
+    /** Situación, planteada en general: los hechos precisos están en los registros. */
+    text: z.string().min(1).max(300),
+    answer: answerSchema,
     difficulty: difficultySchema,
+    /** Por qué esa es la decisión correcta. */
     why: z.string().min(1),
+    /** Criterios de una buena respuesta redactada (2 a 4). */
+    criteria: z.array(criterionSchema).min(2).max(4),
+    /** Hallazgo modelo (qué se encontró y qué se recomienda). */
+    model: z.string().min(1).max(450),
+    records: z.array(recordSchema).min(2).max(4),
     validated: z.boolean(),
   })
   .strict();
@@ -96,13 +94,11 @@ export const taskDefSchema = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/, 'id en minúsculas, números y guiones'),
     department: departmentIdSchema,
+    /** El control principal va primero. */
     controlIds: z.array(controlId).min(1),
     template: templateSchema,
     title: z.string().min(1),
-    /** Posición dentro de la cadena de su departamento (1, 2, 3…): cada tarea se hace una vez y en orden. */
-    order: z.number().int().min(1).max(9).optional(),
     npcLine: z.string().min(1).optional(),
-    categories: z.array(answerSchema).min(2).optional(),
     evidences: z.array(evidenceSchema).min(1),
     isIncident: z.boolean().optional(),
     isPractice: z.boolean().optional(),
@@ -128,7 +124,26 @@ export const taskSubmitSchema = z.object({
     .array(
       z.object({
         evidenceId: z.string().min(1).max(100),
-        given: z.string().max(ANSWER_MAX_LENGTH).nullable(),
+        given: answerSchema.nullable(),
+        /** Hallazgo redactado por el jugador. */
+        note: z.string().max(NOTE_MAX_LENGTH).default(''),
+      }),
+    )
+    .max(10),
+});
+export const inspectSchema = z.object({
+  instanceId: z.string().min(1).max(100),
+  evidenceId: z.string().min(1).max(100),
+  recordId: z.string().min(1).max(20),
+});
+export const assessSchema = z.object({
+  instanceId: z.string().min(1).max(100),
+  /** Criterios que el jugador marca como cumplidos, por caso. */
+  met: z
+    .array(
+      z.object({
+        evidenceId: z.string().min(1).max(100),
+        criteria: z.array(z.string().min(1).max(20)).max(6),
       }),
     )
     .max(10),
@@ -140,7 +155,9 @@ export type DepartmentDef = z.infer<typeof departmentSchema>;
 export type ControlDef = z.infer<typeof controlSchema>;
 export type NpcDef = z.infer<typeof npcSchema>;
 export type Evidence = z.infer<typeof evidenceSchema>;
-export type TableData = z.infer<typeof tableSchema>;
-export type SpotDef = z.infer<typeof spotSchema>;
 export type TaskDef = z.infer<typeof taskDefSchema>;
 export type TaskSubmitPayload = z.infer<typeof taskSubmitSchema>;
+export type InspectPayload = z.infer<typeof inspectSchema>;
+export type AssessPayload = z.infer<typeof assessSchema>;
+export type RecordDef = z.infer<typeof recordSchema>;
+export type CriterionDef = z.infer<typeof criterionSchema>;

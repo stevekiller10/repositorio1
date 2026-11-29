@@ -20,7 +20,7 @@ import type {
   TaskResult,
   Welcome,
 } from '@auditas/shared';
-import { DEPARTMENT_IDS, INCIDENT_DEPARTMENT } from '@auditas/shared';
+import { ANSWERS, DEPARTMENT_IDS, INCIDENT_DEPARTMENT } from '@auditas/shared';
 import { startServer } from '../server/src/index';
 import type { RunningServer } from '../server/src/index';
 
@@ -38,7 +38,7 @@ const N = Number(opt('n', '25'));
 const FAST = flag('fast');
 const EXTERNAL_URL = opt('url', '');
 const PIN = opt('pin', '123456');
-const MATCH_SECONDS = Number(opt('seconds', FAST ? '90' : '1200'));
+const MATCH_SECONDS = Number(opt('seconds', FAST ? '300' : '2700'));
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -132,9 +132,22 @@ class Bot {
     this.welcome = res.data;
   }
 
-  private async send<T>(event: string, payload: unknown): Promise<AckResponse<T>> {
+  /** Como una persona: nunca más de unos 8 mensajes por segundo (el servidor limita a 10). */
+  private lastSend = 0;
+
+  private async send<T>(
+    event: string,
+    payload: unknown,
+    track?: number[],
+  ): Promise<AckResponse<T>> {
     await this.ready;
-    return call<T>(this.socket, event, payload);
+    const wait = this.lastSend + 125 - Date.now();
+    this.lastSend = Math.max(Date.now(), this.lastSend + 125);
+    if (wait > 0) await sleep(wait);
+    const t0 = performance.now();
+    const res = await call<T>(this.socket, event, payload);
+    track?.push(performance.now() - t0);
+    return res;
   }
 
   private async rejoin(): Promise<void> {
@@ -149,37 +162,37 @@ class Bot {
     }
   }
 
-  /** Respuestas aleatorias pero bien formadas para cada plantilla. */
-  private answersFor(inst: TaskInstancePublic) {
-    const cats = inst.categories ?? ['conformidad', 'no_conformidad', 'no_aplica'];
-    const subset = (ids: string[]) =>
-      ids
-        .filter(() => Math.random() < 0.4)
-        .sort()
-        .join(',');
-    return inst.evidences.map((e) => {
-      let given: string;
-      switch (inst.template) {
-        case 'recognize':
-          given = pick(e.options ?? ['']);
-          break;
-        case 'matrix':
-          given = (e.rows ?? []).map((r) => `${r.id}:${pick(e.options ?? [''])}`).join(';');
-          break;
-        case 'table_review':
-          given = subset((e.table?.rows ?? []).map((r) => r.id));
-          break;
-        case 'hotspots':
-          given = subset((e.spots ?? []).map((s) => s.id));
-          break;
-        case 'sequence':
-          given = (e.steps ?? []).map((s) => s.id).join('>');
-          break;
-        default:
-          given = pick(cats);
+  /** Investiga al azar, decide al azar y redacta un hallazgo breve, como una persona apurada. */
+  private async answerCases(inst: TaskInstancePublic) {
+    const out: { evidenceId: string; given: (typeof ANSWERS)[number]; note: string }[] = [];
+    for (const e of inst.evidences) {
+      const wanted = Math.floor(rand(0, inst.queryLimit + 1));
+      for (const r of [...e.records].sort(() => Math.random() - 0.5).slice(0, wanted)) {
+        const res = await this.send('evidence:inspect', {
+          instanceId: inst.instanceId,
+          evidenceId: e.id,
+          recordId: r.id,
+        });
+        if (!res.ok) metrics.errors.push(`${this.name} inspect: ${res.error.code}`);
       }
-      return { evidenceId: e.id, given };
-    });
+      out.push({
+        evidenceId: e.id,
+        given: pick(ANSWERS),
+        note: `Hallazgo de ${this.name}: revisé los registros y recomiendo corregir.`,
+      });
+    }
+    return out;
+  }
+
+  /** Tutorial, práctica y arranque de la auditoría, y luego a jugar. */
+  async run(): Promise<void> {
+    await this.practice();
+    const start = await this.send('audit:start', {});
+    if (!start.ok) {
+      metrics.errors.push(`${this.name} audit:start: ${start.error.code}`);
+      return;
+    }
+    await this.playLoop();
   }
 
   async practice(): Promise<void> {
@@ -188,7 +201,7 @@ class Bot {
     await sleep(rand(this.delays.min, this.delays.max));
     const res = await this.send<TaskResult>('practice:submit', {
       instanceId: req.data.instanceId,
-      answers: this.answersFor(req.data),
+      answers: await this.answerCases(req.data),
     });
     if (!res.ok) metrics.errors.push(`${this.name} práctica envío: ${res.error.code}`);
   }
@@ -210,24 +223,23 @@ class Bot {
         await sleep(500);
         continue;
       }
+      // Libre elección: cualquier tarea pendiente del departamento, o el incidente si hay uno.
       const incident = enter.data.find((c) => c.isIncident);
-      // Cada tarea se hace una vez y en orden: solo se puede pedir la siguiente de la cadena.
-      const next = enter.data.filter((c) => c.status === 'available' && !c.isIncident);
-      const card = incident ?? next[0];
+      const pending = enter.data.filter((c) => c.status === 'available' && !c.isIncident);
+      const card = incident ?? pick(pending);
       if (!card) {
         this.exhausted.add(dept);
-        // Si ya no queda nada por hacer en ningún departamento, se espera a que termine la partida.
-        if (this.exhausted.size >= DEPARTMENT_IDS.length) await sleep(1000);
-        else await sleep(100);
+        // Si ya no queda nada por hacer en ningún departamento, se espera a que cierre la auditoría.
+        await sleep(this.exhausted.size >= DEPARTMENT_IDS.length ? 1000 : 100);
         continue;
       }
       this.exhausted.delete(dept);
 
-      const t0 = performance.now();
-      const req = await this.send<TaskInstancePublic>('task:request', {
-        taskId: card.taskId,
-      });
-      metrics.openMs.push(performance.now() - t0);
+      const req = await this.send<TaskInstancePublic>(
+        'task:request',
+        { taskId: card.taskId },
+        metrics.openMs,
+      );
       if (!req.ok) {
         if (this.matchOver) break;
         if (
@@ -241,15 +253,28 @@ class Bot {
       }
       await sleep(req.data.evidences.length * rand(this.delays.min, this.delays.max));
       if (this.matchOver) break;
-      const t1 = performance.now();
-      const res = await this.send<TaskResult>('task:submit', {
-        instanceId: req.data.instanceId,
-        answers: this.answersFor(req.data),
-      });
-      metrics.submitMs.push(performance.now() - t1);
+      const answers = await this.answerCases(req.data);
+      const res = await this.send<TaskResult>(
+        'task:submit',
+        { instanceId: req.data.instanceId, answers },
+        metrics.submitMs,
+      );
       if (res.ok) {
         this.tasks++;
         metrics.tasksDone++;
+        // Autoevaluación: marca al azar algunos criterios de los casos acertados.
+        if (res.data.kind === 'task') {
+          const met = res.data.items
+            .filter((i) => i.correct)
+            .map((i) => ({
+              evidenceId: i.evidenceId,
+              criteria: i.criteria.filter(() => Math.random() < 0.6).map((c) => c.id),
+            }));
+          const as = await this.send('task:assess', { instanceId: res.data.instanceId, met });
+          if (!as.ok && as.error.code !== 'GAME_ENDED') {
+            metrics.errors.push(`${this.name} assess: ${as.error.code}`);
+          }
+        }
       } else if (!['GAME_ENDED', 'ALREADY_SUBMITTED', 'GAME_PAUSED'].includes(res.error.code)) {
         metrics.errors.push(`${this.name} task:submit: ${res.error.code}`);
       }
@@ -297,16 +322,8 @@ async function main(): Promise<void> {
   await Promise.all(bots.map((b) => b.connect()));
   console.log(`  ${N} bots conectados.`);
 
-  const fac = io(url, { transports: ['websocket'], forceNew: true });
-  await new Promise<void>((r) => fac.once('connect', () => r()));
-  const auth = await call(fac, 'facilitator:auth', { pin: PIN });
-  if (!auth.ok) throw new Error(`PIN rechazado: ${auth.error.message}`);
-
-  await call(fac, 'facilitator:action', { action: 'tutorial' });
-  await Promise.all(bots.map((b) => b.practice()));
-  await call(fac, 'facilitator:action', { action: 'start' });
   const startedAt = Date.now();
-  console.log('  Auditoría iniciada…');
+  console.log('  Cada bot juega su propia auditoría…');
 
   // Si todo el proceso se congela (suspensión del equipo, antivirus...), lo anotamos para no culpar al servidor.
   let lastBeat = Date.now();
@@ -321,9 +338,6 @@ async function main(): Promise<void> {
     }
     lastBeat = now;
   }, 500);
-  server?.room.on('ended', () => {
-    console.log(`  Sala terminada a los ${Math.round((Date.now() - startedAt) / 1000)} s`);
-  });
 
   const progress = setInterval(() => {
     const s = Math.round((Date.now() - startedAt) / 1000);
@@ -331,7 +345,7 @@ async function main(): Promise<void> {
       `  ${s}s · tareas completadas: ${metrics.tasksDone} · desconexiones: ${metrics.disconnects}`,
     );
   }, 30_000);
-  await Promise.all(bots.map((b) => b.playLoop()));
+  await Promise.all(bots.map((b) => b.run()));
   clearInterval(progress);
   clearInterval(beat);
   await sleep(500);
@@ -341,7 +355,7 @@ async function main(): Promise<void> {
   let excelOk = false;
   let excelDetail: string;
   try {
-    const res = await fetch(`${url}/api/export?scope=all`, {
+    const res = await fetch(`${url}/api/export`, {
       headers: { 'x-facilitator-pin': PIN },
     });
     const wb = new ExcelJS.Workbook();
@@ -349,10 +363,10 @@ async function main(): Promise<void> {
     const names = wb.worksheets.map((w) => w.name);
     excelOk =
       res.ok &&
-      ['Resumen', 'Ranking', 'Detalle', 'Controles', 'No conformidades'].every((n) =>
+      ['Resumen', 'Resultados', 'Detalle', 'Controles', 'No conformidades'].every((n) =>
         names.includes(n),
       );
-    excelDetail = `hojas: ${names.join(', ')} · jugadores en Ranking: ${(wb.getWorksheet('Ranking')?.rowCount ?? 1) - 1}`;
+    excelDetail = `hojas: ${names.join(', ')} · estudiantes en Resultados: ${(wb.getWorksheet('Resultados')?.rowCount ?? 1) - 1}`;
   } catch (err) {
     excelDetail = String(err);
   }
@@ -363,7 +377,7 @@ async function main(): Promise<void> {
   const open = stats(metrics.openMs);
   const submit = stats(metrics.submitMs);
   const cov = stats(metrics.coverageLagMs);
-  const report = server?.room.report ?? null;
+  const reports = server ? server.hub.rooms().map((r) => server.hub.reportOf(r)) : [];
 
   console.log('\nResultados');
   console.log(
@@ -389,9 +403,11 @@ async function main(): Promise<void> {
   console.log(
     `  Difusión de cobertura (ms):              p50 ${cov.p50.toFixed(0)} · p95 ${cov.p95.toFixed(0)} · máx ${cov.max.toFixed(0)} (${cov.n} mensajes)`,
   );
-  if (report) {
+  if (reports.length > 0) {
+    const cov = reports.reduce((n, r) => n + r.coverage.total, 0) / reports.length;
+    const complete = reports.filter((r) => r.status === 'complete').length;
     console.log(
-      `  Auditoría:                               ${report.status === 'complete' ? 'completa' : 'parcial'} · cobertura ${Math.round(report.coverage.total * 100)} % · medalla ${report.medal}`,
+      `  Auditorías:                              ${reports.length} · ${complete} completas · cobertura media ${Math.round(cov * 100)} %`,
     );
   }
   console.log(
@@ -418,7 +434,6 @@ async function main(): Promise<void> {
   if (metrics.errors.length > 0) failures.push('hubo errores inesperados');
 
   for (const b of bots) b.socket.close();
-  fac.close();
   if (server) {
     await server.close();
     fs.rmSync(dataDir, { recursive: true, force: true });

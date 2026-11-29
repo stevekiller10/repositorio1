@@ -1,13 +1,12 @@
 import { useEffect } from 'react';
 import { Stage } from './components/Stage';
-import { ConnectionBanner, MuteButton, ToastLayer } from './components/ui';
+import { Button, ConnectionBanner, MuteButton, ToastLayer } from './components/ui';
 import { useNow } from './hooks/useNow';
 import { es } from './i18n/es';
 import { useGame } from './store/game';
 import type { Role } from './store/game';
 import { EntryScreen } from './screens/EntryScreen';
 import { FacilitatorScreen } from './screens/FacilitatorScreen';
-import { LobbyScreen } from './screens/LobbyScreen';
 import { MapScreen } from './screens/MapScreen';
 import { ProjectionScreen } from './screens/ProjectionScreen';
 import { ReportView } from './screens/ReportView';
@@ -35,13 +34,24 @@ function LevelUpToast() {
 }
 
 function PauseOverlay() {
+  const resume = useGame((s) => s.resumeAudit);
   return (
     <div className="overlay pause-overlay" role="alert">
       <div className="panel pause-box">
         <h2 className="screen-title">{es.map.paused}</h2>
         <p className="help-text">{es.map.pausedText}</p>
+        <Button onClick={() => void resume()}>{es.buttons.resume}</Button>
       </div>
     </div>
+  );
+}
+
+function NewAuditButton() {
+  const newAudit = useGame((s) => s.newAudit);
+  return (
+    <Button tone="green" className="btn-small" onClick={newAudit}>
+      {es.buttons.newAudit}
+    </Button>
   );
 }
 
@@ -59,13 +69,12 @@ function PlayerFlow() {
 
   const resultOpen = result !== null && (view === 'result' || result.kind === 'practice');
   if (state.state === 'ENDED' && !(resultOpen && result?.kind !== 'practice')) {
-    return report ? <ReportView report={report} selfId={self.id} /> : null;
+    return report ? <ReportView report={report} actions={<NewAuditButton />} /> : null;
   }
   if (resultOpen) return <ResultScreen />;
 
   switch (stage) {
     case 'lobby':
-      return <LobbyScreen />;
     case 'tutorial':
       return <TutorialScreen />;
     case 'practice':

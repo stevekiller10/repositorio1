@@ -43,7 +43,7 @@ function Crowd({ players, selfId }: { players: PublicPlayer[]; selfId: string | 
             <Avatar palette={p.palette} size={big ? 3 : 2} />
             <span className={`nameplate${mine ? ' me' : ''}`}>
               {truncateName(p.name)}
-              {mine ? ` ${es.lobby.you}` : ''}
+              {mine ? ' (tú)' : ''}
             </span>
           </div>
         );

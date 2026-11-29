@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import {
-  INCIDENT_PLAYERS_NEEDED,
   INCIDENT_POINTS,
   INCIDENT_STARTS_SEC,
   INCIDENT_WINDOW_SEC,
@@ -8,7 +7,6 @@ import {
   LEVEL_THRESHOLDS,
   MATCH_SECONDS,
   MAX_PLAYERS,
-  TASKS_PER_PLAYER_TARGET,
 } from './constants';
 import type { GameSettings } from './types';
 
@@ -17,7 +15,6 @@ import type { GameSettings } from './types';
 export const SETTINGS_LIMITS = {
   matchSeconds: { min: 60, max: 7200 },
   maxPlayers: { min: 1, max: 200 },
-  tasksPerPlayer: { min: 1, max: 50 },
   levelN: { min: 1, max: 15 },
   levelSeconds: { min: 10, max: 300 },
   threshold: { min: 1, max: 50 },
@@ -25,15 +22,15 @@ export const SETTINGS_LIMITS = {
   incidentStartMin: 5,
   incidentEndMargin: 10,
   windowSec: { min: 10, max: 600 },
-  playersNeeded: { min: 1, max: 30 },
   points: { min: 0, max: 2000 },
 } as const;
 
-export function defaultGameSettings(): GameSettings {
+/** Valores por defecto; con `matchSeconds` distinto de 45 min, los incidentes se reparten en la misma proporción. */
+export function defaultGameSettings(matchSeconds: number = MATCH_SECONDS): GameSettings {
+  const scale = matchSeconds / MATCH_SECONDS;
   return {
-    matchSeconds: MATCH_SECONDS,
+    matchSeconds,
     maxPlayers: MAX_PLAYERS,
-    tasksPerPlayer: TASKS_PER_PLAYER_TARGET,
     levels: {
       1: { ...LEVELS[1] },
       2: { ...LEVELS[2] },
@@ -41,9 +38,8 @@ export function defaultGameSettings(): GameSettings {
     },
     levelThresholds: { ...LEVEL_THRESHOLDS },
     incidents: {
-      startsSec: [...INCIDENT_STARTS_SEC],
-      windowSec: INCIDENT_WINDOW_SEC,
-      playersNeeded: INCIDENT_PLAYERS_NEEDED,
+      startsSec: INCIDENT_STARTS_SEC.map((s) => Math.round(s * scale)),
+      windowSec: Math.max(10, Math.round(INCIDENT_WINDOW_SEC * Math.min(1, scale * 2))),
       points: INCIDENT_POINTS,
     },
   };
@@ -67,7 +63,6 @@ export const gameSettingsSchema = z
   .object({
     matchSeconds: int('Duración de la partida (segundos)', L.matchSeconds.min, L.matchSeconds.max),
     maxPlayers: int('Máximo de jugadores', L.maxPlayers.min, L.maxPlayers.max),
-    tasksPerPlayer: int('Meta de tareas por jugador', L.tasksPerPlayer.min, L.tasksPerPlayer.max),
     levels: z.object({
       1: levelSchema('Nivel 1'),
       2: levelSchema('Nivel 2'),
@@ -82,11 +77,6 @@ export const gameSettingsSchema = z
         .array(int('Inicio de incidente (segundos)', L.incidentStartMin, 7200))
         .max(L.incidentMax, `Como máximo ${L.incidentMax} incidentes.`),
       windowSec: int('Ventana del incidente (segundos)', L.windowSec.min, L.windowSec.max),
-      playersNeeded: int(
-        'Jugadores necesarios por incidente',
-        L.playersNeeded.min,
-        L.playersNeeded.max,
-      ),
       points: int('Puntos por incidente', L.points.min, L.points.max),
     }),
   })

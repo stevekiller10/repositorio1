@@ -1,149 +1,109 @@
 {
   "id": "ger-05-revision-independiente",
   "department": "gerencia",
-  "controlIds": ["A.5.35", "A.5.31", "A.5.4", "A.5.36"],
-  "template": "matrix",
+  "controlIds": ["A.5.35"],
+  "template": "case",
   "title": "Revisión independiente",
-  "order": 5,
-  "npcLine": "Marta: «Cada tanto alguien de fuera mira cómo lo hacemos. Une cada situación con su control.»",
+  "npcLine": "Marta: «Yo no puedo juzgarme sola. Revisa si alguien independiente mira nuestro enfoque de seguridad y si yo hago caso de lo que dice.»",
   "evidences": [
     {
       "id": "GER5-01",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.5.35;b:A.5.31;c:A.5.4",
-      "options": ["A.5.35", "A.5.31", "A.5.4"],
-      "rows": [
-        { "id": "a", "label": "Una auditora externa, sin relación con el equipo, revisó el enfoque de seguridad y entregó su informe a la Gerencia." },
-        { "id": "b", "label": "El contrato del cliente exige conservar 5 años los registros de aprobación; se anotó con un responsable en el registro de requisitos." },
-        { "id": "c", "label": "La Gerencia comunicó por escrito a cada rol lo que espera de él en seguridad y le exigió aplicarlo." }
-      ],
-      "controlId": "A.5.35",
+      "text": "Marta dice que la gestión de seguridad de SERRANEXO la revisa alguien ajeno a las áreas revisadas. ¿Se sostiene?",
+      "answer": "conformidad",
       "difficulty": 1,
-      "why": "A.5.35 es la revisión hecha por alguien independiente; A.5.31 registra el requisito del cliente con responsable; A.5.4 es la dirección exigiendo y comunicando.",
+      "why": "A.5.35 pide una revisión independiente a intervalos planificados. Hay plan con frecuencia, una revisora externa sin función en la empresa y un informe entregado a la dirección.",
+      "criteria": [
+        { "id": "c1", "text": "Identifica el plan anual de revisión y que la ejecuta una consultora externa." },
+        { "id": "c2", "text": "Cita el informe reciente entregado a la Gerente General." },
+        { "id": "c3", "text": "Recomienda mantener el plan y las revisiones extraordinarias ante cambios significativos." }
+      ],
+      "model": "Conformidad: SERRANEXO tiene un plan de revisión independiente anual, ejecutado por una consultora sin función en la empresa; la última, de hace 5 meses, cubrió la gestión de cambios y se entregó a la Gerente General con 4 observaciones. Recomiendo mantener el plan y añadir revisiones ante cambios significativos.",
+      "records": [
+        { "id": "r1", "name": "Plan de revisión independiente", "detail": "Frecuencia: anual y ante cambios significativos. Ejecuta: consultora externa sin función en SERRANEXO. Última revisión: hace 5 meses. Próxima: dentro de 7 meses.", "key": true },
+        { "id": "r2", "name": "Informe de revisión independiente", "detail": "Emitido hace 5 meses por una revisora de la consultora. Alcance: gestión de cambios (ACT-01 a ACT-07). 4 observaciones. Entregado a la Gerente General.", "key": true },
+        { "id": "r3", "name": "Contrato con la consultora", "detail": "Incluye cláusulas de independencia y de confidencialidad." },
+        { "id": "r4", "name": "Calendario de comités", "detail": "Comité de seguridad el primer lunes de cada mes." }
+      ],
       "validated": true
     },
     {
       "id": "GER5-02",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.5.36;b:A.5.35;c:A.5.4",
-      "options": ["A.5.35", "A.5.36", "A.5.4"],
-      "rows": [
-        { "id": "a", "label": "El líder de Operaciones comprueba cada mes, con una lista, que su equipo sigue la ruta de excepción urgente." },
-        { "id": "b", "label": "Una persona ajena al proyecto revisa cada año el enfoque de seguridad, según el plan de la Gerencia." },
-        { "id": "c", "label": "La Gerencia exige al personal nuevo firmar el compromiso de seguridad en su primera semana." }
-      ],
-      "controlId": "A.5.35",
+      "text": "Tecnología y TI presenta un informe anual de revisión de la seguridad de su área. Marta quiere saber si sirve como revisión independiente.",
+      "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Quien comprueba su propia área aplica A.5.36; quien revisa de forma independiente y planificada aplica A.5.35; exigir el compromiso es A.5.4.",
+      "why": "A.5.35 exige que quien revisa sea independiente de lo revisado. Aquí quien administra los controles se revisó a sí mismo y nadie ajeno validó el resultado.",
+      "criteria": [
+        { "id": "c1", "text": "Identifica que el informe lo elaboró adm-01, administrador de los controles revisados." },
+        { "id": "c2", "text": "Explica que una autorevisión no cumple la independencia, aunque diga «sin observaciones»." },
+        { "id": "c3", "text": "Recomienda encargar la revisión a una persona independiente del área." }
+      ],
+      "model": "Hallazgo: el informe anual de TI lo elaboró adm-01, quien administra las cuentas y permisos (ACT-07) que revisó, sin otra firma. Es una autorevisión, no una revisión independiente. Recomiendo encargarla a una persona o entidad ajena al área revisada y entregar los resultados a la Gerencia.",
+      "records": [
+        { "id": "r1", "name": "Informe anual de seguridad de TI", "detail": "Autor: adm-01, administrador de TI. Revisó los controles de acceso y entornos que él mismo administra. Resultado: sin observaciones. Sin otra firma.", "key": true },
+        { "id": "r2", "name": "Organigrama y funciones", "detail": "adm-01 es responsable de las cuentas, roles y permisos (ACT-07) que revisó. El plan de revisión no prevé a nadie ajeno al área.", "key": true },
+        { "id": "r3", "name": "Plan anual de la Gerencia", "detail": "Revisión independiente anual: «cubierta con el informe de TI»." },
+        { "id": "r4", "name": "Calendario de comités", "detail": "Comité de seguridad el primer lunes de cada mes." }
+      ],
       "validated": true
     },
     {
       "id": "GER5-03",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.5.31;b:A.5.35;c:A.5.36;d:A.5.4",
-      "options": ["A.5.35", "A.5.31", "A.5.4", "A.5.36"],
-      "rows": [
-        { "id": "a", "label": "Cuando el cliente cambió su contrato, la Gerencia actualizó el requisito de conservación y asignó quién lo cumple." },
-        { "id": "b", "label": "Tras cambiar de proveedor de alojamiento, un revisor independiente evaluó de nuevo la seguridad del servicio." },
-        { "id": "c", "label": "La responsable de Seguridad comprobó con su lista que su área registra cada acceso al repositorio; anotó un desvío y lo corrigió." },
-        { "id": "d", "label": "La Gerencia exigió a todo el personal aplicar la política y lo dejó dicho en el compromiso que firma cada persona." }
-      ],
-      "controlId": "A.5.31",
+      "text": "En los últimos meses SERRANEXO cambió la forma de publicar sus versiones. Marta quiere saber si su enfoque de seguridad se volvió a revisar de forma independiente.",
+      "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "Actualizar el requisito contractual es A.5.31; revisar de forma independiente ante un cambio significativo es A.5.35; la comprobación del área es A.5.36; exigir a todos es A.5.4.",
+      "why": "A.5.35 pide la revisión a intervalos planificados y ante cambios significativos. Aquí no hay intervalo fijado y los cambios recientes no provocaron ninguna revisión independiente.",
+      "criteria": [
+        { "id": "c1", "text": "Identifica los cambios significativos: la adopción de CI/CD y el segundo cliente en producción." },
+        { "id": "c2", "text": "Señala que la única revisión independiente tiene 26 meses y no hay intervalo planificado." },
+        { "id": "c3", "text": "Recomienda fijar un intervalo y hacer una revisión extraordinaria por esos cambios." }
+      ],
+      "model": "Hallazgo: hace 4 meses se adoptó CI/CD (ACT-04) y se abrió producción a un segundo cliente, pero la única revisión independiente tiene 26 meses, no hay intervalo planificado ni revisión extraordinaria. Recomiendo fijar una frecuencia anual y encargar ya una revisión por los cambios.",
+      "records": [
+        { "id": "r1", "name": "Registro de cambios significativos", "detail": "Hace 4 meses se adoptó CI/CD (ACT-04) y se abrió producción a un segundo cliente (ACT-06).", "key": true },
+        { "id": "r2", "name": "Historial de revisiones independientes", "detail": "Una sola: hace 26 meses, por un revisor externo. Sin plan que fije el intervalo. Sin revisión extraordinaria tras los cambios recientes.", "key": true },
+        { "id": "r3", "name": "Informe de la revisión de hace 26 meses", "detail": "Entre sus recomendaciones: fijar una revisión independiente cada año." },
+        { "id": "r4", "name": "Calendario de comités", "detail": "Comité de seguridad el primer lunes de cada mes." }
+      ],
       "validated": true
     },
     {
       "id": "GER5-04",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.5.35;b:A.5.36;c:A.5.31",
-      "options": ["A.5.35", "A.5.36", "A.5.31"],
-      "rows": [
-        { "id": "a", "label": "La auditoría interna, formada por personal de otra área, revisó el enfoque de seguridad y la Gerencia aprobó un plan de acciones con responsables." },
-        { "id": "b", "label": "El jefe de Operaciones repasa cada trimestre si su área aplica el procedimiento de liberación y registra los incumplimientos." },
-        { "id": "c", "label": "El registro de requisitos incluye la exigencia del cliente de autorizar cada liberación con dos firmas, y quién la vigila." }
-      ],
-      "controlId": "A.5.35",
+      "text": "La última revisión independiente dejó varias observaciones. Marta pide ver qué hizo la Gerencia con ellas.",
+      "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "La revisión por personal ajeno al área con acciones de la dirección es A.5.35; el repaso del propio jefe es A.5.36; la exigencia del cliente registrada es A.5.31.",
+      "why": "La dirección debe atender los resultados de la revisión independiente y corregir las deficiencias que halla. Recibir el informe sin decidir acciones, responsables ni plazos deja todo abierto.",
+      "criteria": [
+        { "id": "c1", "text": "Cita que el informe trae 5 observaciones, 2 de ellas de prioridad alta." },
+        { "id": "c2", "text": "Señala que el acta solo «da por recibido» el informe, sin acciones, responsables ni plazos." },
+        { "id": "c3", "text": "Recomienda un plan de acción con responsable y fecha para cada observación y su seguimiento." }
+      ],
+      "model": "Hallazgo: el informe independiente de hace 8 meses dejó 5 observaciones (2 altas, entre ellas que quien aprueba también publica en urgencias), pero el acta GG-15 solo lo da por recibido y las 5 siguen abiertas. Recomiendo un plan de acción con responsable y fecha por observación, con seguimiento de la Gerencia.",
+      "records": [
+        { "id": "r1", "name": "Informe de revisión independiente", "detail": "Emitido hace 8 meses por un revisor externo. 5 observaciones, 2 de prioridad alta: (1) la misma persona aprueba y publica en urgencias; (2) no hay revisión periódica de permisos. Entregado a la Gerente General.", "key": true },
+        { "id": "r2", "name": "Acta GG-15 y plan de acción", "detail": "Acta: la Gerencia «da por recibido» el informe. Sin decisiones, responsables ni plazos. Plan de acción: vacío. Estado de las 5 observaciones: abiertas.", "key": true },
+        { "id": "r3", "name": "Calendario de comités", "detail": "Comité de seguridad el primer lunes de cada mes." },
+        { "id": "r4", "name": "Tablón de políticas", "detail": "Política general v2.0 y directriz de acceso v3, vigentes." }
+      ],
       "validated": true
     },
     {
       "id": "GER5-05",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.5.4;b:A.5.31;c:A.5.36",
-      "options": ["A.5.31", "A.5.4", "A.5.36"],
-      "rows": [
-        { "id": "a", "label": "La Gerencia asignó horas del plan anual a las medidas de seguridad que aprobó, para que el personal pueda aplicarlas." },
-        { "id": "b", "label": "Un abogado externo informó de una nueva obligación legal sobre los datos del cliente y quedó en el registro con un responsable." },
-        { "id": "c", "label": "El responsable de Tecnología revisó este mes si su equipo cumple la directriz de acceso al código y cerró los hallazgos." }
-      ],
-      "controlId": "A.5.4",
-      "difficulty": 2,
-      "why": "Dar recursos para aplicar la seguridad es parte de las responsabilidades de la dirección (A.5.4); registrar la obligación es A.5.31; la revisión del área es A.5.36.",
-      "validated": true
-    },
-    {
-      "id": "GER5-06",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.5.35;b:A.5.31;c:A.5.4;d:A.5.36",
-      "options": ["A.5.35", "A.5.31", "A.5.4", "A.5.36"],
-      "rows": [
-        { "id": "a", "label": "Una persona sin vínculo con el área de publicación evaluó si la ruta de liberación sigue la política y dio sus conclusiones a la Gerencia." },
-        { "id": "b", "label": "El cliente pide por contrato conservar el historial de despliegues; la Gerencia lo registró y nombró un responsable." },
-        { "id": "c", "label": "La Gerencia explicó a los publicadores qué espera de ellos en seguridad y les exigió aplicarlo en cada liberación." },
-        { "id": "d", "label": "Cada trimestre, el responsable de cada área firma una lista que confirma que su equipo sigue las reglas de seguridad." }
-      ],
-      "controlId": "A.5.35",
-      "difficulty": 2,
-      "why": "La revisión de alguien ajeno al área con conclusiones para la dirección es A.5.35; el requisito contractual es A.5.31; comunicar y exigir es A.5.4; la lista firmada por el responsable del área es A.5.36.",
-      "validated": true
-    },
-    {
-      "id": "GER5-07",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.5.36;b:A.5.35;c:A.5.31;d:A.5.4",
-      "options": ["A.5.35", "A.5.31", "A.5.4", "A.5.36"],
-      "rows": [
-        { "id": "a", "label": "Cada trimestre, el jefe de Operaciones revisa su propia área contra el procedimiento y anota los desvíos; es la comprobación habitual de su equipo." },
-        { "id": "b", "label": "Cada año una consultora distinta del equipo evalúa si el enfoque de seguridad sigue siendo adecuado, y la Gerencia atiende sus recomendaciones." },
-        { "id": "c", "label": "Una exigencia del cliente sobre quién autoriza las liberaciones se registró y se tradujo en una regla interna." },
-        { "id": "d", "label": "La Gerencia fijó qué espera de los operadores ante un cambio urgente y exigió que lo cumplan." }
-      ],
-      "controlId": "A.5.35",
+      "text": "La revisión independiente de este año la hizo una persona de SERRANEXO, no una consultora externa. ¿Qué concluirías?",
+      "answer": "conformidad",
       "difficulty": 3,
-      "why": "La diferencia clave es quién revisa: el jefe de su propia área (A.5.36) frente a un tercero independiente con seguimiento de la dirección (A.5.35).",
-      "validated": true
-    },
-    {
-      "id": "GER5-08",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.5.35;b:A.5.36;c:A.5.4",
-      "options": ["A.5.35", "A.5.36", "A.5.31", "A.5.4"],
-      "rows": [
-        { "id": "a", "label": "Se rediseñó el flujo de aprobación de cambios; antes de ponerlo en marcha, un revisor ajeno al proyecto evaluó su seguridad." },
-        { "id": "b", "label": "El jefe de Tecnología hizo la revisión mensual de su equipo, detectó dos permisos sobrantes y se retiraron." },
-        { "id": "c", "label": "La Gerencia exigió al personal de soporte aplicar la política y le explicó por escrito sus deberes." }
+      "why": "La independencia consiste en no estar involucrado en lo revisado. Una persona interna sin funciones ni dependencia en esas áreas puede cumplirla si la designa la dirección y reporta a ella.",
+      "criteria": [
+        { "id": "c1", "text": "Identifica que ate-02 no participa ni depende de las áreas revisadas." },
+        { "id": "c2", "text": "Cita su designación por la Gerente General y la entrega de resultados a ella." },
+        { "id": "c3", "text": "Concluye que cumple la independencia y recomienda documentar siempre ese criterio al designar al revisor." }
       ],
-      "controlId": "A.5.35",
-      "difficulty": 3,
-      "why": "Un rediseño importante es un cambio significativo que motiva una revisión independiente (A.5.35); la revisión mensual del propio jefe es A.5.36; A.5.31 sobra, no hay requisito legal ni contractual aquí.",
-      "validated": true
-    },
-    {
-      "id": "GER5-09",
-      "text": "Estos son hallazgos de una revisión. Une cada uno con el control que no se está cumpliendo.",
-      "answer": "a:A.5.31;b:A.5.35;c:A.5.36;d:A.5.4",
-      "options": ["A.5.35", "A.5.31", "A.5.4", "A.5.36"],
-      "rows": [
-        { "id": "a", "label": "El contrato del cliente subió a 5 años el plazo de conservación, pero el registro de requisitos sigue anotando 2." },
-        { "id": "b", "label": "La última revisión independiente de la seguridad fue hace cuatro años, aunque el plan la fija cada año." },
-        { "id": "c", "label": "El líder de Operaciones nunca comprobó si su equipo sigue la ruta de excepción urgente: no hay lista ni registro." },
-        { "id": "d", "label": "Los operadores dicen que nadie les explicó qué espera la Gerencia de ellos en seguridad." }
+      "model": "Conformidad: la revisora ate-02 (Atención al Cliente) no participa ni depende de desarrollo, revisión, publicación u operación, fue designada por la Gerente General y le entregó los resultados hace 3 meses, dentro del plan anual. Aunque es interna, es independiente de lo revisado. Recomiendo documentar ese criterio en cada designación.",
+      "records": [
+        { "id": "r1", "name": "Designación del revisor independiente", "detail": "Revisora: ate-02, de Atención al Cliente, designada por la Gerente General. No participa en desarrollo, revisión, publicación ni operación y no depende de TI ni de Operaciones. Formación como auditora interna.", "key": true },
+        { "id": "r2", "name": "Informe de revisión y plan", "detail": "Alcance: gestión de cambios. Realizada hace 3 meses; resultados entregados a la Gerente General. Plan: revisión anual y ante cambios significativos.", "key": true },
+        { "id": "r3", "name": "Informe de la revisión de hace 2 años", "detail": "Hecha por una consultora externa." },
+        { "id": "r4", "name": "Directorio del personal", "detail": "17 personas en 5 áreas." }
       ],
-      "controlId": "A.5.35",
-      "difficulty": 3,
-      "why": "Cada hallazgo rompe un control distinto: requisito contractual sin actualizar (A.5.31), revisión independiente vencida (A.5.35), comprobación de área inexistente (A.5.36), expectativas no comunicadas (A.5.4).",
       "validated": true
     }
   ]

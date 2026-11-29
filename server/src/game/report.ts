@@ -11,7 +11,7 @@ import type {
 } from '@auditas/shared';
 import type { IncidentRecord } from './incidents';
 import type { Player } from '../room/types';
-import { aggregatePlayer, buildRanking, computeAwards, medalFor, teamAccuracy } from './awards';
+import { accuracyOf, aggregatePlayer, buildSummary, medalFor, reasoningOf } from './summary';
 import { auditOpinion } from './nonconformity';
 
 export interface ReportInput {
@@ -131,10 +131,31 @@ export function computeDeptAccuracy(
 }
 
 export function buildReport(input: ReportInput): Report {
-  const aggs = input.players.map(aggregatePlayer);
-  const awards = computeAwards(aggs);
-  const ranking = buildRanking(aggs, awards);
-  const accuracy = teamAccuracy(aggs);
+  const player = input.players[0];
+  const agg = player ? aggregatePlayer(player) : null;
+  const summary = buildSummary(
+    agg ?? {
+      id: '',
+      name: '',
+      palette: 0,
+      points: 0,
+      correct: 0,
+      total: 0,
+      tasks: 0,
+      incidentTasks: 0,
+      totalTimeMs: 0,
+      taskTimeMs: 0,
+      tasksByDept: Object.fromEntries(DEPARTMENT_IDS.map((d) => [d, 0])) as Record<
+        DepartmentId,
+        number
+      >,
+      ncMajor: 0,
+      ncMinor: 0,
+      criteriaMet: 0,
+      criteriaTotal: 0,
+    },
+  );
+  const accuracy = agg ? accuracyOf(agg) : null;
   const controlStats = computeControlStats(input.players, input.controls);
   const nc = computeNc(input.players, input.controls);
   const incidents: IncidentSummary[] = input.incidents.map((i) => ({
@@ -150,11 +171,10 @@ export function buildReport(input: ReportInput): Report {
     status: input.coverage.total >= 1 ? 'complete' : 'partial',
     endReason: input.endReason,
     medal: medalFor(accuracy, nc.tasks > 0 ? nc.major / nc.tasks : 0),
-    teamAccuracy: accuracy,
+    accuracy,
+    reasoning: agg ? reasoningOf(agg) : null,
     coverage: input.coverage,
-    ranking,
-    podium: ranking.slice(0, 3),
-    awards,
+    summary,
     deptAccuracy: computeDeptAccuracy(input.players),
     controlStats,
     worstControls: controlStats.filter((c) => c.attempts > 0).slice(0, 3),
@@ -162,8 +182,6 @@ export function buildReport(input: ReportInput): Report {
     ncMinor: nc.minor,
     ncByControl: nc.byControl,
     opinion: auditOpinion(nc.major, nc.minor, nc.tasks),
-    playersAtStart: input.playersAtStart,
-    playersAtEnd: input.players.filter((p) => p.connected).length,
     disconnections: input.players.reduce((n, p) => n + p.disconnections, 0),
     incidents,
     startedAt: input.startedAt,

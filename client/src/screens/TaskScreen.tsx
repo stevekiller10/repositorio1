@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TIMER_WARNING_SEC } from '@auditas/shared';
+import type { Answer } from '@auditas/shared';
 import { sfx } from '../audio/sfx';
+import { CaseView } from '../components/CaseView';
 import { Chip, CoverageBar, DeptChip, deptColor } from '../components/ui';
 import { useNow } from '../hooks/useNow';
 import { es, formatClock, formatPct } from '../i18n/es';
 import { useGame } from '../store/game';
-import { templates } from '../templates';
+import type { SubmittedCase } from '../store/game';
 
-const ADVANCE_DELAY_MS = 220;
 const RETRY_SUBMIT_MS = 1500;
 
 /** Pantalla S07 (tarea) y S04 (práctica): el temporizador y el envío viven aquí. */
@@ -17,11 +18,14 @@ export function TaskScreen({ practice }: { practice: boolean }) {
   const catalog = useGame((s) => s.catalog);
   const state = useGame((s) => s.state);
   const busy = useGame((s) => s.busy);
+  const opened = useGame((s) => s.opened);
   const submitTask = useGame((s) => s.submitTask);
   const submitPractice = useGame((s) => s.submitPractice);
+  const inspectRecord = useGame((s) => s.inspectRecord);
 
   const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [decisions, setDecisions] = useState<Record<string, Answer>>({});
+  const [notes, setNotes] = useState<Record<string, string>>({});
   const [locked, setLocked] = useState(false);
   const submitted = useRef(false);
   const lastTick = useRef<number | null>(null);
@@ -33,24 +37,26 @@ export function TaskScreen({ practice }: { practice: boolean }) {
     setFrozenAt(paused ? Date.now() : null);
   }, [paused]);
 
-  // Nueva tarea: se reinicia todo el estado local.
+  // Tarea nueva: se reinicia todo el estado local.
   const instanceId = instance?.instanceId;
   useEffect(() => {
     setIndex(0);
-    setAnswers({});
+    setDecisions({});
+    setNotes({});
     setLocked(false);
     submitted.current = false;
     lastTick.current = null;
   }, [instanceId]);
 
   const submit = useCallback(
-    (current: Record<string, string>) => {
+    (d: Record<string, Answer>, n: Record<string, string>) => {
       if (submitted.current || !instance) return;
       submitted.current = true;
       setLocked(true);
-      const payload = instance.evidences.map((e) => ({
+      const payload: SubmittedCase[] = instance.evidences.map((e) => ({
         evidenceId: e.id,
-        given: current[e.id] ?? null,
+        given: d[e.id] ?? null,
+        note: n[e.id] ?? '',
       }));
       const id = instance.instanceId;
       // Si falla por la red, se reintenta mientras la tarea siga abierta.
@@ -73,8 +79,8 @@ export function TaskScreen({ practice }: { practice: boolean }) {
 
   // Se acabó el tiempo: se envía lo respondido hasta ahora.
   useEffect(() => {
-    if (instance && !paused && remaining <= 0) submit(answers);
-  }, [instance, paused, remaining, answers, submit]);
+    if (instance && !paused && remaining <= 0) submit(decisions, notes);
+  }, [instance, paused, remaining, decisions, notes, submit]);
 
   // Tictac discreto en los últimos segundos.
   useEffect(() => {
@@ -93,36 +99,21 @@ export function TaskScreen({ practice }: { practice: boolean }) {
 
   const total = instance.evidences.length;
   const evidence = instance.evidences[Math.min(index, total - 1)]!;
-  const Template = templates[instance.template];
   const dept = instance.department;
-  const control = catalog.controls.find(
-    (c) => c.id === (evidence.controlId ?? instance.controlIds[0]),
-  );
+  const control = catalog.controls.find((c) => c.id === instance.controlIds[0]);
   const isIncident = instance.kind === 'incident';
   const warn = remainingSec > 0 && remainingSec <= TIMER_WARNING_SEC;
   const fraction = instance.durationMs > 0 ? remaining / instance.durationMs : 0;
+  const last = index + 1 >= total;
 
-  const onAnswer = (given: string) => {
-    if (locked || submitted.current) return;
+  const onNext = () => {
+    if (locked || submitted.current || !(evidence.id in decisions)) return;
     sfx('answer');
-    const next = { ...answers, [evidence.id]: given };
-    setAnswers(next);
-    setLocked(true);
-    setTimeout(() => {
-      if (index + 1 < total) {
-        setIndex(index + 1);
-        setLocked(false);
-      } else {
-        submit(next);
-      }
-    }, ADVANCE_DELAY_MS);
+    if (last) submit(decisions, notes);
+    else setIndex(index + 1);
   };
 
   const deptCoverage = state?.coverage.byDept[dept] ?? 0;
-  // La ayuda lista los controles de esta evidencia (las plantillas con varias opciones los traen).
-  const helpIds =
-    evidence.options ?? (evidence.controlId ? [evidence.controlId] : instance.controlIds);
-  const multiControl = helpIds.length > 1;
 
   return (
     <div className="screen task-screen">
@@ -146,13 +137,10 @@ export function TaskScreen({ practice }: { practice: boolean }) {
           </span>
         </div>
         <div className="task-progress">
-          <span>{es.task.evidenceOf(Math.min(index + 1, total), total)}</span>
+          <span>{es.task.caseOf(Math.min(index + 1, total), total)}</span>
           <span className="progress-squares" aria-hidden="true">
             {instance.evidences.map((e, i) => (
-              <i
-                key={e.id}
-                className={i < index || e.id in answers ? 'done' : i === index ? 'current' : ''}
-              />
+              <i key={e.id} className={i < index ? 'done' : i === index ? 'current' : ''} />
             ))}
           </span>
           <Chip className="chip-cream">
@@ -163,48 +151,39 @@ export function TaskScreen({ practice }: { practice: boolean }) {
 
       <div className="task-body">
         <aside className="panel task-help">
-          {multiControl ? (
+          <p className="kicker">{es.task.control}</p>
+          <p className="control-id" style={{ color: deptColor(dept) }}>
+            {instance.controlIds[0]}
+          </p>
+          <p className="control-title">{control?.title}</p>
+          <hr className="rule" />
+          {control && (
             <>
-              <p className="kicker">{es.task.severalControls(helpIds.length)}</p>
-              <ul className="control-list">
-                {helpIds.map((id) => (
-                  <li key={id}>
-                    <b style={{ color: deptColor(dept) }}>{id}</b>
-                    <span>{catalog.controls.find((c) => c.id === id)?.summary}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <>
-              <p className="kicker">{es.task.control}</p>
-              <p className="control-id" style={{ color: deptColor(dept) }}>
-                {helpIds[0]}
-              </p>
-              <p className="control-title">{control?.title}</p>
-              <hr className="rule" />
-              {control && (
-                <>
-                  <p className="kicker">{es.task.whatAuditorLooks}</p>
-                  <p className="help-text">{control.summary}</p>
-                  <p className="kicker">{es.task.method}</p>
-                  <span className="chip-outline">{control.method}</span>
-                </>
-              )}
+              <p className="kicker">{es.task.whatAuditorLooks}</p>
+              <p className="help-text">{control.summary}</p>
+              <p className="kicker">{es.task.method}</p>
+              <span className="chip-outline">{control.method}</span>
             </>
           )}
           {instance.npcLine && <p className="help-note">{instance.npcLine}</p>}
         </aside>
 
         <main className="task-main">
-          <Template
+          <CaseView
             key={evidence.id}
-            instance={instance}
             evidence={evidence}
             position={index + 1}
-            controls={catalog.controls}
+            total={total}
+            queryLimit={instance.queryLimit}
+            opened={opened[evidence.id] ?? []}
+            decision={decisions[evidence.id] ?? null}
+            note={notes[evidence.id] ?? ''}
             locked={locked || busy}
-            onAnswer={onAnswer}
+            last={last}
+            onDecision={(a) => setDecisions((d) => ({ ...d, [evidence.id]: a }))}
+            onNote={(text) => setNotes((n) => ({ ...n, [evidence.id]: text }))}
+            onInspect={(recordId) => void inspectRecord(evidence.id, recordId)}
+            onNext={onNext}
           />
           {busy && (
             <p className="grading" role="status">

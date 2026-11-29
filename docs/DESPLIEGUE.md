@@ -33,7 +33,7 @@ se hicieron en el equipo de desarrollo, no en un servidor remoto; repítelas con
 |---|---|
 | `PORT` | Puerto interno (3000 por defecto; muchas plataformas lo asignan) |
 | `PUBLIC_URL` | Dirección pública, p. ej. `https://juego.midominio.com`. Es la que sale en el QR de `/proyeccion` y activa el modo público |
-| `FACILITATOR_PIN` | Contraseña del facilitador. En modo público, mínimo 8 caracteres; si no la defines se genera una de 12 y se imprime en el log |
+| `FACILITATOR_PIN` | Contraseña del docente. En modo público, mínimo 8 caracteres; si no la defines se genera una de 12 y se imprime en el log |
 | `TRUST_PROXY` | `1` si hay proxy inverso delante (por defecto se activa con `PUBLIC_URL`; `0` lo desactiva). Sin esto, el bloqueo por IP vería siempre la IP del proxy |
 | `DATA_DIR` | Carpeta de respaldos (`/data` en Docker) |
 | `MAX_PLAYERS`, `MATCH_SECONDS`, `RESTORE_SESSION` | Como en local. La duración y las reglas se ajustan mejor desde la pestaña Configuración |
@@ -64,7 +64,7 @@ Sin Docker: `npm ci && npm run build`, y ejecuta `node server/dist/index.js` con
 ## Qué cambia al estar en internet
 
 - **El PIN protege el panel.** Hay bloqueo por IP (5 fallos → 15 min) además del límite por conexión. Usa una
-  contraseña larga y no la compartas con los jugadores. `/facilitador` y `/proyeccion` son accesibles para
+  contraseña larga y no la compartas con los estudiantes. `/facilitador` y `/proyeccion` son accesibles para
   cualquiera que conozca la dirección; el PIN solo protege las acciones y el Excel.
 - **Datos personales.** Los nombres reales de los estudiantes quedan en `DATA_DIR` (JSON y Excel). Descarga el
   Excel al terminar y ejecuta `npm run clean:sessions` en el servidor (o borra el volumen). Valora con la

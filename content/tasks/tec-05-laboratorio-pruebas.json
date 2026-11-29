@@ -1,282 +1,109 @@
 {
   "id": "tec-05-laboratorio-pruebas",
   "department": "tecnologia",
-  "controlIds": [
-    "A.8.29",
-    "A.8.28",
-    "A.8.25",
-    "A.8.4"
-  ],
-  "template": "matrix",
+  "controlIds": ["A.8.29"],
+  "template": "case",
   "title": "Laboratorio de pruebas",
-  "order": 5,
-  "npcLine": "Ivana: «Tengo situaciones del laboratorio y del flujo. Júntalas con el control que las cubre.»",
+  "npcLine": "Ivana: «Dime si las pruebas de seguridad respaldan de verdad lo que publicamos y si alguien decidió aceptarlo antes de liberar.»",
   "evidences": [
     {
       "id": "TEC5-01",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.8.29;b:A.8.4;c:A.8.28",
-      "options": [
-        "A.8.29",
-        "A.8.4",
-        "A.8.28"
-      ],
-      "rows": [
-        {
-          "id": "a",
-          "label": "El resultado de la prueba de autorización corresponde a la versión candidata y es anterior a su liberación."
-        },
-        {
-          "id": "b",
-          "label": "Un colaborador con escritura en la rama de liberación no figura en el perfil autorizado."
-        },
-        {
-          "id": "c",
-          "label": "Una consulta del inventario se arma pegando texto del usuario sin parámetros."
-        }
-      ],
-      "controlId": "A.8.29",
+      "text": "Ivana te entrega el material de pruebas de seguridad de la versión candidata más reciente y quiere saber si respalda la liberación. ¿Qué concluyes?",
+      "answer": "conformidad",
       "difficulty": 1,
-      "why": "La prueba de seguridad de la versión candidata previa a liberar es A.8.29, los derechos sobre el repositorio son A.8.4 y la consulta insegura es una práctica de A.8.28.",
+      "why": "Las pruebas corresponden a la versión que se libera, tienen un resultado registrado y hay una decisión de aceptación anterior a la liberación; se cumple lo que pide el control.",
+      "criteria": [
+        { "id": "c1", "text": "Verifica que el informe corresponde a la versión v3.2.0, la que se liberó." },
+        { "id": "c2", "text": "Señala el resultado registrado y la aceptación previa a la liberación." },
+        { "id": "c3", "text": "Recomienda conservar el informe y el acta de cada versión." }
+      ],
+      "model": "Hallazgo: el informe de pruebas corresponde a v3.2.0, con resultado registrado (14 de 14 casos aprobados), y el acta de aceptación del enlace del cliente es anterior a la liberación. Se cumple el control. Recomendación: conservar informe y acta de cada versión.",
+      "records": [
+        { "id": "r1", "name": "Informe de pruebas de seguridad", "detail": "Versión probada: v3.2.0 · 14 casos ejecutados · 14 aprobados · ejecutado en el ambiente de pruebas hace 6 días.", "key": true },
+        { "id": "r2", "name": "Acta de aceptación de v3.2.0", "detail": "Aceptada por enlace-01 hace 5 días, con referencia al informe. Liberación a producción hace 4 días.", "key": true },
+        { "id": "r3", "name": "Plan de pruebas de seguridad", "detail": "Incluye control de permisos, validación de entradas y manejo de errores." },
+        { "id": "r4", "name": "Calendario de liberaciones", "detail": "Liberación de v3.2.0 prevista para esa semana." }
+      ],
       "validated": true
     },
     {
       "id": "TEC5-02",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.8.29;b:A.8.25;c:A.8.4",
-      "options": [
-        "A.8.29",
-        "A.8.25",
-        "A.8.4"
-      ],
-      "rows": [
-        {
-          "id": "a",
-          "label": "El informe de prueba de seguridad es de una versión anterior a la que se quiere liberar."
-        },
-        {
-          "id": "b",
-          "label": "El ticket pasó a desarrollo sin que nadie decidiera su impacto en seguridad."
-        },
-        {
-          "id": "c",
-          "label": "Las librerías internas las puede modificar cualquier colaborador del repositorio."
-        }
-      ],
-      "controlId": "A.8.29",
+      "text": "Ivana te entrega el informe de pruebas de seguridad de un cambio ya liberado, con todos los casos aprobados. Quiere saber si ese informe respalda lo que se publicó.",
+      "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Una prueba de otra versión no sirve para aceptar la candidata (A.8.29). Una puerta sin decisión es A.8.25 y el acceso a librerías es A.8.4.",
+      "why": "Las pruebas deben hacerse sobre la versión candidata; un informe de otra versión no demuestra que lo liberado sea seguro.",
+      "criteria": [
+        { "id": "c1", "text": "Observa que el informe es de v3.1.4 y lo liberado fue v3.2.0." },
+        { "id": "c2", "text": "Explica que los cambios de v3.2.0 quedaron sin probar." },
+        { "id": "c3", "text": "Recomienda repetir las pruebas sobre v3.2.0 y exigir que el informe indique la versión candidata." }
+      ],
+      "model": "Hallazgo: el informe aprobado corresponde a v3.1.4, pero lo liberado fue v3.2.0, que modificó el módulo de pedidos. Los cambios nuevos no se probaron en seguridad. Recomendación: ejecutar las pruebas sobre v3.2.0 y exigir que el informe identifique la versión candidata antes de aceptar.",
+      "records": [
+        { "id": "r1", "name": "Informe de pruebas de seguridad", "detail": "Versión probada: v3.1.4 · 14 casos ejecutados · 14 aprobados · hace 20 días.", "key": true },
+        { "id": "r2", "name": "Expediente del cambio", "detail": "Versión candidata liberada: v3.2.0, que incluye cambios al módulo de pedidos. Liberada hace 4 días.", "key": true },
+        { "id": "r3", "name": "Plan de pruebas de seguridad", "detail": "Debe ejecutarse sobre la versión candidata antes de la aceptación." },
+        { "id": "r4", "name": "Inventario de ambientes", "detail": "Ambiente de pruebas (ACT-05) y producción (ACT-06), ambos con responsable." }
+      ],
       "validated": true
     },
     {
       "id": "TEC5-03",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.8.28;b:A.8.4;c:A.8.25",
-      "options": [
-        "A.8.28",
-        "A.8.4",
-        "A.8.25"
+      "text": "Ivana te pide verificar el orden de los hechos de una liberación: las pruebas se hicieron, pero ella quiere saber si hubo una decisión de aceptación en el momento adecuado.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "La decisión de aceptación debe ser anterior a la liberación; firmarla después solo formaliza algo ya publicado y no cumple su función de puerta.",
+      "criteria": [
+        { "id": "c1", "text": "Compara la fecha de despliegue de v3.3.0 con la de firma del acta de aceptación." },
+        { "id": "c2", "text": "Concluye que la aceptación fue posterior a la liberación y no cumple su función." },
+        { "id": "c3", "text": "Recomienda condicionar el despliegue a una aceptación registrada." }
       ],
-      "rows": [
-        {
-          "id": "a",
-          "label": "El revisor observó una falta de validación de entradas y el commit que la corrige quedó enlazado."
-        },
-        {
-          "id": "b",
-          "label": "La rama de liberación rechaza la escritura directa y solo admite cambios revisados."
-        },
-        {
-          "id": "c",
-          "label": "La etapa de revisión se dio por terminada sin que nadie registrara si aprobó o devolvió el cambio."
-        }
+      "model": "Hallazgo: v3.3.0 se desplegó a producción hace 6 días, pero el acta de aceptación se firmó hace 4, después de la liberación; aunque las pruebas están registradas, la decisión no fue previa. Recomendación: exigir en el flujo la aceptación firmada antes de poder desplegar.",
+      "records": [
+        { "id": "r1", "name": "Acta de aceptación de v3.3.0", "detail": "Firmada por enlace-01 hace 4 días. Resultado: aceptada.", "key": true },
+        { "id": "r2", "name": "Registro de despliegue en producción", "detail": "v3.3.0 desplegada por pub-02 hace 6 días.", "key": true },
+        { "id": "r3", "name": "Informe de pruebas de seguridad de v3.3.0", "detail": "Versión probada: v3.3.0 · 16 casos · 16 aprobados · ejecutado hace 8 días." },
+        { "id": "r4", "name": "Ficha de la versión v3.3.0", "detail": "Mejora los reportes de existencias por bodega." }
       ],
-      "controlId": "A.8.28",
-      "difficulty": 1,
-      "why": "La observación de código y su resolución son A.8.28, la protección de la rama es acceso al código (A.8.4) y la etapa sin decisión es una puerta fallida del flujo (A.8.25).",
       "validated": true
     },
     {
       "id": "TEC5-04",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.8.29;b:A.8.28;c:A.8.25;d:A.8.4",
-      "options": [
-        "A.8.29",
-        "A.8.28",
-        "A.8.25",
-        "A.8.4"
+      "text": "El informe de pruebas de seguridad de una versión candidata muestra un caso fallido y, aun así, la versión se liberó. Ivana quiere saber si eso incumple el control.",
+      "answer": "conformidad",
+      "difficulty": 3,
+      "why": "El control pide resultados registrados y una decisión de aceptación previa a la liberación; un fallo de bajo riesgo puede aceptarse si la decisión es formal, anterior y con plan de corrección.",
+      "criteria": [
+        { "id": "c1", "text": "Identifica el único caso fallido de v3.4.0 y su severidad baja." },
+        { "id": "c2", "text": "Verifica que Gerencia y el enlace aceptaron el riesgo antes de liberar." },
+        { "id": "c3", "text": "Menciona la corrección programada en CHG-250 y recomienda dar seguimiento." }
       ],
-      "rows": [
-        {
-          "id": "a",
-          "label": "La prueba de seguridad se ejecutó después de publicar la versión, no antes."
-        },
-        {
-          "id": "b",
-          "label": "La clave de la base de datos estaba escrita en el código y el revisor lo observó."
-        },
-        {
-          "id": "c",
-          "label": "Las etapas del flujo no tienen criterio de paso y cualquiera puede saltarse sin dejar decisión."
-        },
-        {
-          "id": "d",
-          "label": "Una persona que cambió de área conserva escritura sobre el código."
-        }
+      "model": "Hallazgo: en v3.4.0 falló un caso de severidad baja, registrado en el informe; Gerencia y el enlace aceptaron el riesgo por escrito antes de liberar y programaron la corrección en CHG-250. Hay resultado y decisión previos. Recomendación: seguir CHG-250 hasta su cierre.",
+      "records": [
+        { "id": "r1", "name": "Informe de pruebas de seguridad de v3.4.0", "detail": "18 casos: 17 aprobados, 1 fallido. Fallo: un mensaje de error muestra de más con textos muy largos. Severidad baja.", "key": true },
+        { "id": "r2", "name": "Acta de aceptación con riesgo registrado", "detail": "Firmada hace 5 días por Gerencia y enlace-01, antes de la liberación. Riesgo aceptado; corrección programada en CHG-250.", "key": true },
+        { "id": "r3", "name": "Registro de despliegue en producción", "detail": "v3.4.0 desplegada por pub-01 hace 4 días." },
+        { "id": "r4", "name": "Ticket CHG-250", "detail": "Limitar el texto del mensaje de error. Prioridad media; planificado para la versión siguiente." }
       ],
-      "controlId": "A.8.29",
-      "difficulty": 2,
-      "why": "La prueba debe ser previa a liberar (A.8.29). El secreto en código es A.8.28, la falta de criterios de paso es A.8.25 y el permiso sobrante sobre el código es A.8.4.",
       "validated": true
     },
     {
       "id": "TEC5-05",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.8.29;b:A.8.25;c:A.8.28",
-      "options": [
-        "A.8.29",
-        "A.8.25",
-        "A.8.28"
-      ],
-      "rows": [
-        {
-          "id": "a",
-          "label": "El aceptante registró su decisión tras comparar el resultado esperado con el obtenido de la prueba de seguridad."
-        },
-        {
-          "id": "b",
-          "label": "El flujo del proyecto no define quién decide el paso del ticket a desarrollo."
-        },
-        {
-          "id": "c",
-          "label": "El código valida la cantidad de un pedido solo en el navegador y el servidor acepta cualquier valor."
-        }
-      ],
-      "controlId": "A.8.29",
+      "text": "Un cambio añadió un rol nuevo a la aplicación de inventario. Ivana quiere saber si las pruebas verificaron los requisitos de seguridad de ese cambio. ¿Qué concluyes?",
+      "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "Comparar esperado y obtenido y decidir la aceptación es A.8.29. La falta de responsable de una puerta es A.8.25 y la validación solo en el navegador es A.8.28.",
-      "validated": true
-    },
-    {
-      "id": "TEC5-06",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.8.29;b:A.8.4;c:A.8.28;d:A.8.25",
-      "options": [
-        "A.8.29",
-        "A.8.4",
-        "A.8.28",
-        "A.8.25"
+      "why": "Las pruebas de seguridad deben comprobar los requisitos de seguridad del cambio; que todo apruebe no basta si ningún caso prueba lo que la solicitud exigía.",
+      "criteria": [
+        { "id": "c1", "text": "Identifica el requisito: el rol de consulta no puede modificar inventario." },
+        { "id": "c2", "text": "Nota que los 12 casos probados son funcionales y ninguno comprueba ese requisito." },
+        { "id": "c3", "text": "Recomienda añadir pruebas de permisos y no aceptar el cambio hasta tenerlas." }
       ],
-      "rows": [
-        {
-          "id": "a",
-          "label": "El caso de prueba de autorización indica versión candidata, fecha, resultado esperado y resultado obtenido."
-        },
-        {
-          "id": "b",
-          "label": "Cualquier desarrollador puede subir cambios directamente a la rama de liberación."
-        },
-        {
-          "id": "c",
-          "label": "El código muestra al usuario el detalle técnico completo de los errores."
-        },
-        {
-          "id": "d",
-          "label": "Cada puerta del flujo exige una decisión registrada antes de pasar a la etapa siguiente."
-        }
+      "model": "Hallazgo: la solicitud CHG-260 exige que el rol de consulta no pueda modificar el inventario, pero los 12 casos aprobados son funcionales y ninguno lo comprueba. Hay resultado, pero no cubre el requisito. Recomendación: añadir pruebas de permisos y condicionar la aceptación a su resultado.",
+      "records": [
+        { "id": "r1", "name": "Solicitud de cambio CHG-260", "detail": "Agrega el rol de consulta para el enlace del cliente. Requisito de seguridad: el rol de consulta no puede modificar el inventario.", "key": true },
+        { "id": "r2", "name": "Plan y resultados de prueba de CHG-260", "detail": "12 casos funcionales, todos aprobados. Ningún caso intenta modificar inventario con el rol de consulta.", "key": true },
+        { "id": "r3", "name": "Resumen ejecutivo del cambio", "detail": "Estado verde: pruebas aprobadas, pendiente de aceptación." },
+        { "id": "r4", "name": "Manual de usuario del rol de consulta", "detail": "Explica cómo ver existencias y descargar reportes." }
       ],
-      "controlId": "A.8.29",
-      "difficulty": 2,
-      "why": "El caso de prueba con versión y resultado es A.8.29. La escritura abierta en la rama es A.8.4, el manejo de errores del código es A.8.28 y las puertas con decisión son A.8.25.",
-      "validated": true
-    },
-    {
-      "id": "TEC5-07",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.8.29;b:A.8.4;c:A.8.28;d:A.8.25",
-      "options": [
-        "A.8.29",
-        "A.8.4",
-        "A.8.28",
-        "A.8.25"
-      ],
-      "rows": [
-        {
-          "id": "a",
-          "label": "La prueba de seguridad se hizo sobre la versión candidata, pero su resultado se registró después de liberarla."
-        },
-        {
-          "id": "b",
-          "label": "El administrador de TI exportó colaboradores y roles del repositorio y los comparó con el perfil autorizado."
-        },
-        {
-          "id": "c",
-          "label": "La observación sobre una consulta sin parámetros se cerró con el commit que la corrigió."
-        },
-        {
-          "id": "d",
-          "label": "El diseño del flujo exige que el ticket declare su impacto en seguridad antes de pasar a desarrollo."
-        }
-      ],
-      "controlId": "A.8.29",
-      "difficulty": 3,
-      "why": "Un resultado registrado tras liberar no sirve para aceptar (A.8.29). Comparar roles con el perfil es A.8.4, cerrar una observación de código es A.8.28 y definir la puerta del ticket es A.8.25.",
-      "validated": true
-    },
-    {
-      "id": "TEC5-08",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.8.29;b:A.8.4;c:A.8.28",
-      "options": [
-        "A.8.29",
-        "A.8.4",
-        "A.8.28"
-      ],
-      "rows": [
-        {
-          "id": "a",
-          "label": "La prueba de autorización falló, se rechazó la versión candidata y la prueba se repitió sobre la versión corregida."
-        },
-        {
-          "id": "b",
-          "label": "Un desarrollador mantiene escritura sobre librerías compartidas que su perfil no prevé."
-        },
-        {
-          "id": "c",
-          "label": "El revisor verificó que las contraseñas de los usuarios se guardan de forma que no se leen en claro."
-        }
-      ],
-      "controlId": "A.8.29",
-      "difficulty": 3,
-      "why": "Rechazar la candidata que falla y repetir la prueba es A.8.29. El permiso sobre librerías es A.8.4 y la revisión de cómo se guardan las contraseñas es A.8.28.",
-      "validated": true
-    },
-    {
-      "id": "TEC5-09",
-      "text": "Une cada situación con el control que le corresponde.",
-      "answer": "a:A.8.25;b:A.8.28;c:A.8.4",
-      "options": [
-        "A.8.25",
-        "A.8.28",
-        "A.8.4"
-      ],
-      "rows": [
-        {
-          "id": "a",
-          "label": "La corrección urgente siguió el flujo con sus puertas, y la excepción quedó autorizada y registrada en el ticket."
-        },
-        {
-          "id": "b",
-          "label": "El código del módulo de pedidos arma rutas de archivo con texto del usuario sin comprobarlo."
-        },
-        {
-          "id": "c",
-          "label": "El pipeline usa una cuenta técnica cuya escritura sobre la rama de liberación consta en el perfil autorizado."
-        }
-      ],
-      "controlId": "A.8.25",
-      "difficulty": 3,
-      "why": "Una ruta urgente con puertas y excepción registrada es A.8.25. La entrada sin comprobar en el código es A.8.28 y la cuenta técnica con permiso documentado es A.8.4.",
       "validated": true
     }
   ]

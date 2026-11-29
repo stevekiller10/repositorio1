@@ -17,9 +17,12 @@ export interface AnswerItem {
   text: string;
   given: string | null;
   answer: string;
-  givenLabel?: string;
-  answerLabel?: string;
+  /** Hallazgo redactado por el jugador. */
+  note: string;
   correct: boolean;
+  /** Criterios que el jugador marcó como cumplidos (ausente si no se autoevaluó) y criterios del caso. */
+  criteriaMet?: number;
+  criteriaTotal: number;
 }
 
 export interface AnswerRecord {
@@ -35,6 +38,8 @@ export interface AnswerRecord {
   timedOut: boolean;
   items: AnswerItem[];
   pointsAwarded: number;
+  /** Puntos de la autoevaluación (ya incluidos en pointsAwarded). */
+  reasoningPoints?: number;
   /** No conformidad de la tarea (ausente en respaldos anteriores: se toma como ninguna). */
   nc?: NcLevel;
   ncPenalty?: number;
@@ -50,10 +55,15 @@ export interface TaskInstance {
   startedAt: number;
   limitMs: number;
   evidences: Evidence[];
-  /** Lo que ve el jugador (sin respuestas; los pasos de `sequence` ya mezclados). */
+  /** Lo que ve el jugador (sin respuestas ni contenido de los registros). */
   presented: PublicEvidence[];
   incidentId: number | null;
   submitted: boolean;
+  /** Registros solicitados por caso. */
+  consulted: Map<string, Set<string>>;
+  /** Tras entregar: casos con decisión correcta (los únicos que puntúan en la autoevaluación). */
+  correctIds: Set<string> | null;
+  assessed: boolean;
 }
 
 export interface Player {

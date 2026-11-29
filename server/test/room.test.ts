@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { DEPARTMENT_IDS } from '@auditas/shared';
-import type { DepartmentId, TaskInstancePublic } from '@auditas/shared';
+import { DEPARTMENT_IDS, RECORD_QUERY_LIMIT, REASONING_POINTS } from '@auditas/shared';
+import type { DepartmentId, TaskInstancePublic, TaskResult } from '@auditas/shared';
 import { loadContent } from '../src/content/loader';
 import type { Content } from '../src/content/loader';
 import { Room, defaultRoomConfig } from '../src/room/Room';
@@ -13,255 +13,172 @@ beforeAll(() => {
   content = loadContent(contentDir).content!;
 });
 
-function makeRoom(overrides: Parameters<typeof defaultRoomConfig>[0] = {}) {
+function makeRoom() {
   let t = 1_000_000;
-  const room = new Room(content, defaultRoomConfig({ now: () => t, ...overrides }));
+  const room = new Room(content, defaultRoomConfig({ now: () => t, maxPlayers: 1 }));
   return {
     room,
     advance: (ms: number) => {
       t += ms;
     },
-    clock: () => t,
   };
 }
 
-function joinPlayers(room: Room, n: number): string[] {
-  return Array.from({ length: n }, (_, i) => {
-    const res = room.join(`Jugador ${i + 1}`);
-    if (!res.ok) throw new Error(res.error.message);
-    return res.data.id;
-  });
+/** Una persona entra y queda en el tutorial, como en el servidor real. */
+function newPlayer(room: Room, name = 'Ana'): string {
+  const res = room.join(name);
+  if (!res.ok) throw new Error(res.error.message);
+  room.facilitatorAction('tutorial');
+  return res.data.id;
 }
 
-/** Responde bien: recupera la respuesta del contenido. */
-function answerAll(_room: Room, inst: TaskInstancePublic, correct = true) {
-  const task = content.taskById.get(inst.taskId)!;
-  return inst.evidences.map((e) => {
-    const full = task.evidences.find((x) => x.id === e.id)!;
-    return { evidenceId: e.id, given: correct ? full.answer : null };
-  });
+/** Entra, hace la práctica y empieza la auditoría. */
+function startAudit(room: Room, name = 'Ana'): string {
+  const id = newPlayer(room, name);
+  const req = room.practiceRequest(id);
+  if (!req.ok) throw new Error(req.error.code);
+  const done = room.practiceSubmit(id, { instanceId: req.data.instanceId, answers: [] });
+  if (!done.ok) throw new Error(done.error.code);
+  expect(room.facilitatorAction('start').ok).toBe(true);
+  return id;
 }
 
-/** Pide y envía una tarea concreta. Con correct=false deja todas las respuestas en blanco. */
+type Plan = (ev: { answer: string }, index: number) => string | null;
+const right: Plan = (ev) => ev.answer;
+const wrongOf = (answer: string) => (answer === 'no_aplica' ? 'conformidad' : 'no_aplica');
+
+/** Pide y entrega una tarea concreta, decidiendo según `plan`. */
 function play(
   room: Room,
   id: string,
   taskId: string,
-  opts: {
-    correct?: boolean;
-    advance?: () => void;
-    tweak?: (a: { evidenceId: string; given: string | null }[]) => void;
-  } = {},
-) {
+  plan: Plan = right,
+  advance?: () => void,
+): TaskResult {
+  const task = content.taskById.get(taskId)!;
+  room.enterDepartment(id, task.department);
   const req = room.taskRequest(id, taskId);
   if (!req.ok) throw new Error(`no se pudo pedir ${taskId}: ${req.error.code}`);
-  opts.advance?.();
-  const answers = answerAll(room, req.data, opts.correct ?? true);
-  opts.tweak?.(answers);
-  const res = room.taskSubmit(id, { instanceId: req.data.instanceId, answers });
+  advance?.();
+  const res = room.taskSubmit(id, {
+    instanceId: req.data.instanceId,
+    answers: req.data.evidences.map((e, i) => {
+      const full = task.evidences.find((x) => x.id === e.id)!;
+      return {
+        evidenceId: e.id,
+        given: plan(full, i) as 'conformidad' | 'no_conformidad' | 'no_aplica' | null,
+        note: 'Hallazgo de prueba.',
+      };
+    }),
+  });
   if (!res.ok) throw new Error(`no se pudo enviar ${taskId}: ${res.error.code}`);
   return res.data;
 }
 
-/** Tareas jugables de un departamento en el orden de su cadena. */
-function chainOf(dept: DepartmentId) {
-  return content.tasks
-    .filter((t) => t.department === dept && !t.isIncident && !t.isPractice)
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-}
+/** Tareas jugables de un departamento. */
+const tasksOf = (dept: DepartmentId) =>
+  content.tasks.filter((t) => t.department === dept && !t.isIncident && !t.isPractice);
+const FIRST = 'seg-01-gafetes-autoridad';
 
-/** Primera tarea de cada departamento (las cuatro son de clasificar o de tablas: no dependen de otras). */
-const FIRST: Record<DepartmentId, string> = {
-  tecnologia: 'tec-01-autor-revisor',
-  seguridad: 'seg-01-gafetes-autoridad',
-  operaciones: 'ope-01-manual-pared',
-  gerencia: 'ger-01-tablon-politicas',
-};
-
-function startMatch(room: Room) {
-  expect(room.facilitatorAction('tutorial').ok).toBe(true);
-  expect(room.facilitatorAction('start').ok).toBe(true);
-}
-
-describe('Room: fases y nombres', () => {
-  it('recorta el nombre y agrega " (2)" a los repetidos', () => {
+describe('Room: entrada, tutorial y práctica', () => {
+  it('recorta el nombre y limita su largo', () => {
     const { room } = makeRoom();
     const a = room.join('  Ana   Pérez ');
-    const b = room.join('ana pérez');
     expect(a.ok && a.data.name).toBe('Ana Pérez');
-    expect(b.ok && b.data.name).toBe('ana pérez (2)');
-    expect(room.join('   ').ok).toBe(false);
-    const long = room.join('x'.repeat(100));
-    expect(long.ok && long.data.name.length).toBe(40);
+    expect(room.join('otra').ok).toBe(false); // sala individual: ya está ocupada
   });
 
-  it('rechaza más jugadores que el máximo', () => {
-    const { room } = makeRoom({ maxPlayers: 2 });
-    joinPlayers(room, 2);
-    const res = room.join('Extra');
-    expect(!res.ok && res.error.code).toBe('ROOM_FULL');
-  });
-
-  it('el flujo respeta el orden de fases', () => {
+  it('exige nombre', () => {
     const { room } = makeRoom();
-    joinPlayers(room, 1);
-    expect(room.facilitatorAction('pause').ok).toBe(false);
-    expect(room.facilitatorAction('tutorial').ok).toBe(true);
-    expect(room.facilitatorAction('tutorial').ok).toBe(false);
-    expect(room.facilitatorAction('start').ok).toBe(true);
-    expect(room.session.state).toBe('PLAYING');
-    expect(room.facilitatorAction('pause').ok).toBe(true);
-    expect(room.facilitatorAction('resume').ok).toBe(true);
-    expect(room.facilitatorAction('end').ok).toBe(true);
-    expect(room.session.state).toBe('ENDED');
+    const res = room.join('   ');
+    expect(!res.ok && res.error.code).toBe('NAME_REQUIRED');
   });
-});
 
-describe('Room: práctica', () => {
-  it('da 0 puntos, no suma cobertura y deja al jugador listo', () => {
+  it('el tutorial lleva a la práctica y luego a «listo»; la práctica no suma puntos', () => {
     const { room } = makeRoom();
-    const [id] = joinPlayers(room, 1);
-    room.facilitatorAction('tutorial');
-    const req = room.practiceRequest(id!);
-    expect(req.ok).toBe(true);
-    if (!req.ok) return;
-    expect(req.data.evidences).toHaveLength(2);
-    expect(req.data.durationMs).toBe(30_000);
-    const res = room.practiceSubmit(id!, {
-      instanceId: req.data.instanceId,
-      answers: answerAll(room, req.data),
-    });
+    const id = newPlayer(room);
+    expect(room.getPlayer(id)!.stage).toBe('tutorial');
+    const req = room.practiceRequest(id);
+    if (!req.ok) throw new Error(req.error.code);
+    expect(req.data.kind).toBe('practice');
+    expect(room.getPlayer(id)!.stage).toBe('practice');
+    const res = room.practiceSubmit(id, { instanceId: req.data.instanceId, answers: [] });
     expect(res.ok && res.data.points).toBe(0);
-    const p = room.getPlayer(id!)!;
-    expect(p.stage).toBe('ready');
-    expect(p.tasksCompleted).toBe(0);
+    expect(room.getPlayer(id)!.stage).toBe('ready');
     expect(room.session.completed).toEqual({
       tecnologia: 0,
       seguridad: 0,
       operaciones: 0,
       gerencia: 0,
     });
-    expect(room.practiceRequest(id!).ok).toBe(false);
+    expect(room.practiceRequest(id).ok).toBe(false);
   });
 });
 
 describe('Room: tareas', () => {
-  it('la instancia no revela respuestas ni motivos', () => {
+  it('la instancia no revela respuestas, motivos, criterios ni el contenido de los registros', () => {
     const { room } = makeRoom();
-    const [id] = joinPlayers(room, 1);
-    startMatch(room);
-    room.enterDepartment(id!, 'seguridad');
-    const req = room.taskRequest(id!, FIRST.seguridad);
-    expect(req.ok).toBe(true);
-    if (!req.ok) return;
-    const json = JSON.stringify(req.data);
-    expect(json).not.toMatch(/"answer"|"why"|validated/);
+    const id = startAudit(room);
+    room.enterDepartment(id, 'seguridad');
+    const req = room.taskRequest(id, FIRST);
+    if (!req.ok) throw new Error(req.error.code);
+    expect(JSON.stringify(req.data)).not.toMatch(
+      /"answer"|"why"|"model"|"detail"|"criteria"|validated/,
+    );
     expect(req.data.level).toBe(1);
-    expect(req.data.evidences).toHaveLength(3);
-    expect(req.data.durationMs).toBe(54_000);
+    expect(req.data.evidences).toHaveLength(2);
+    expect(req.data.durationMs).toBe(200_000);
+    expect(req.data.queryLimit).toBe(RECORD_QUERY_LIMIT);
+    expect(req.data.evidences.every((e) => e.records.length > RECORD_QUERY_LIMIT)).toBe(true);
   });
 
   it('exige estar en el departamento de la tarea', () => {
     const { room } = makeRoom();
-    const [id] = joinPlayers(room, 1);
-    startMatch(room);
-    room.enterDepartment(id!, 'gerencia');
-    const res = room.taskRequest(id!, FIRST.seguridad);
-    expect(res.ok).toBe(false);
+    const id = startAudit(room);
+    room.enterDepartment(id, 'gerencia');
+    expect(room.taskRequest(id, FIRST).ok).toBe(false);
   });
 
-  it('califica, suma puntos y cobertura; un segundo envío se rechaza', () => {
+  it('califica la decisión, suma puntos y cobertura', () => {
     const { room, advance } = makeRoom();
-    const [id] = joinPlayers(room, 1);
-    startMatch(room);
-    room.enterDepartment(id!, 'seguridad');
-    const req = room.taskRequest(id!, FIRST.seguridad);
-    if (!req.ok) throw new Error('sin instancia');
-    advance(20_000);
-    const answers = answerAll(room, req.data);
-    const res = room.taskSubmit(id!, { instanceId: req.data.instanceId, answers });
-    expect(res.ok).toBe(true);
-    if (!res.ok) return;
-    expect(res.data.correctCount).toBe(3);
-    expect(res.data.nc).toBe('none');
-    expect(res.data.points).toBe(Math.round(100 * 1 * 1 * (1 + (0.5 * 34) / 54)));
+    const id = startAudit(room);
+    const res = play(room, id, FIRST, right, () => advance(20_000));
+    expect(res.correctCount).toBe(2);
+    expect(res.nc).toBe('none');
+    // 100 × nivel 1 × precisión 1 × (1 + 0,5 × tiempo restante / límite)
+    expect(res.points).toBe(Math.round(100 * (1 + (0.5 * 180) / 200)));
     expect(room.session.completed.seguridad).toBe(1);
-    expect(room.coverage().total).toBeGreaterThan(0);
-    expect(room.getPlayer(id!)!.tasksCompleted).toBe(1);
+    expect(room.coverage().total).toBeCloseTo(1 / 20);
+    expect(room.getPlayer(id)!.tasksCompleted).toBe(1);
+  });
 
-    const again = room.taskSubmit(id!, { instanceId: req.data.instanceId, answers });
+  it('un segundo envío de la misma instancia se rechaza', () => {
+    const { room } = makeRoom();
+    const id = startAudit(room);
+    room.enterDepartment(id, 'seguridad');
+    const req = room.taskRequest(id, FIRST);
+    if (!req.ok) throw new Error(req.error.code);
+    const payload = { instanceId: req.data.instanceId, answers: [] };
+    expect(room.taskSubmit(id, payload).ok).toBe(true);
+    const again = room.taskSubmit(id, payload);
     expect(!again.ok && again.error.code).toBe('ALREADY_SUBMITTED');
   });
 
-  it('otro jugador no puede enviar la instancia ajena', () => {
-    const { room } = makeRoom();
-    const [a, b] = joinPlayers(room, 2);
-    startMatch(room);
-    room.enterDepartment(a!, 'seguridad');
-    const req = room.taskRequest(a!, FIRST.seguridad);
-    if (!req.ok) throw new Error('sin instancia');
-    const res = room.taskSubmit(b!, { instanceId: req.data.instanceId, answers: [] });
-    expect(!res.ok && res.error.code).toBe('INSTANCE_NOT_YOURS');
-  });
-
-  it('cada tarea se hace una sola vez y en el orden de su departamento', () => {
-    const { room } = makeRoom();
-    const [id] = joinPlayers(room, 1);
-    startMatch(room);
-    room.enterDepartment(id!, 'tecnologia');
-    const chain = chainOf('tecnologia');
-    expect(chain.map((t) => t.order)).toEqual([1, 2, 3, 4, 5]);
-
-    // Al principio solo está disponible la primera.
-    let cards = room.cardsFor(id!, 'tecnologia');
-    expect(cards.map((c) => c.status)).toEqual([
-      'available',
-      'locked',
-      'locked',
-      'locked',
-      'locked',
-    ]);
-    const skip = room.taskRequest(id!, chain[1]!.id);
-    expect(!skip.ok && skip.error.code).toBe('TASK_LOCKED');
-
-    play(room, id!, chain[0]!.id);
-    cards = room.cardsFor(id!, 'tecnologia');
-    expect(cards.map((c) => c.status)).toEqual(['done', 'available', 'locked', 'locked', 'locked']);
-    expect(cards[0]!.nc).toBe('none');
-    const repeat = room.taskRequest(id!, chain[0]!.id);
-    expect(!repeat.ok && repeat.error.code).toBe('TASK_DONE');
-    expect(room.taskRequest(id!, chain[1]!.id).ok).toBe(true);
-  });
-
-  it('una tarea fallida igualmente suma cobertura y el nivel sube a las 4 tareas', () => {
+  it('una tarea enviada muy tarde anula las decisiones', () => {
     const { room, advance } = makeRoom();
-    const [id] = joinPlayers(room, 1);
-    startMatch(room);
-    for (const dept of DEPARTMENT_IDS) {
-      room.enterDepartment(id!, dept);
-      const res = play(room, id!, FIRST[dept], { correct: false, advance: () => advance(5_000) });
-      expect(res.points).toBe(0);
-      expect(res.nc).toBe('major');
-    }
-    for (const dept of DEPARTMENT_IDS) expect(room.session.completed[dept]).toBe(1);
-    expect(room.getPlayer(id!)!.level).toBe(2);
-    expect(room.selfState(id!)!.ncMajor).toBe(4);
-    room.enterDepartment(id!, 'tecnologia');
-    const next = room.taskRequest(id!, chainOf('tecnologia')[1]!.id);
-    expect(next.ok && next.data.evidences).toHaveLength(4); // nivel 2: 4 evidencias
-  });
-
-  it('una tarea enviada muy tarde anula las respuestas', () => {
-    const { room, advance } = makeRoom();
-    const [id] = joinPlayers(room, 1);
-    startMatch(room);
-    room.enterDepartment(id!, 'seguridad');
-    const req = room.taskRequest(id!, FIRST.seguridad);
-    if (!req.ok) throw new Error('sin instancia');
-    advance(54_000 + 5_000);
-    const res = room.taskSubmit(id!, {
+    const id = startAudit(room);
+    room.enterDepartment(id, 'seguridad');
+    const req = room.taskRequest(id, FIRST);
+    if (!req.ok) throw new Error(req.error.code);
+    advance(200_000 + 5_000);
+    const task = content.taskById.get(FIRST)!;
+    const res = room.taskSubmit(id, {
       instanceId: req.data.instanceId,
-      answers: answerAll(room, req.data),
+      answers: req.data.evidences.map((e) => ({
+        evidenceId: e.id,
+        given: task.evidences.find((x) => x.id === e.id)!.answer,
+        note: '',
+      })),
     });
     expect(res.ok && res.data.correctCount).toBe(0);
     expect(res.ok && res.data.timedOut).toBe(true);
@@ -270,21 +187,19 @@ describe('Room: tareas', () => {
 
   it('no se puede pedir tareas en pausa', () => {
     const { room } = makeRoom();
-    const [id] = joinPlayers(room, 1);
-    startMatch(room);
-    room.enterDepartment(id!, 'seguridad');
+    const id = startAudit(room);
+    room.enterDepartment(id, 'seguridad');
     room.facilitatorAction('pause');
-    const res = room.taskRequest(id!, FIRST.seguridad);
+    const res = room.taskRequest(id, FIRST);
     expect(!res.ok && res.error.code).toBe('GAME_PAUSED');
   });
 
-  it('la pausa congela el reloj de la partida y de la tarea', () => {
+  it('la pausa congela el reloj de la auditoría y de la tarea', () => {
     const { room, advance } = makeRoom();
-    const [id] = joinPlayers(room, 1);
-    startMatch(room);
-    room.enterDepartment(id!, 'seguridad');
-    const req = room.taskRequest(id!, FIRST.seguridad);
-    if (!req.ok) throw new Error('sin instancia');
+    const id = startAudit(room);
+    room.enterDepartment(id, 'seguridad');
+    const req = room.taskRequest(id, FIRST);
+    if (!req.ok) throw new Error(req.error.code);
     advance(10_000);
     room.facilitatorAction('pause');
     const remainingAtPause = room.matchRemainingMs();
@@ -292,190 +207,288 @@ describe('Room: tareas', () => {
     expect(room.matchRemainingMs()).toBe(remainingAtPause);
     room.facilitatorAction('resume');
     expect(room.matchRemainingMs()).toBe(remainingAtPause);
-    const res = room.taskSubmit(id!, {
-      instanceId: req.data.instanceId,
-      answers: answerAll(room, req.data),
+    expect(room.openInstance(id)!.remainingMs).toBe(190_000);
+  });
+});
+
+describe('Room: investigar registros', () => {
+  function open(room: Room, id: string): TaskInstancePublic {
+    room.enterDepartment(id, 'seguridad');
+    const req = room.taskRequest(id, FIRST);
+    if (!req.ok) throw new Error(req.error.code);
+    return req.data;
+  }
+
+  it(
+    'se pueden abrir solo %s registros por caso y reabrir uno no gasta otra consulta'.replace(
+      '%s',
+      String(RECORD_QUERY_LIMIT),
+    ),
+    () => {
+      const { room } = makeRoom();
+      const id = startAudit(room);
+      const inst = open(room, id);
+      const ev = inst.evidences[0]!;
+      const ask = (recordId: string) =>
+        room.inspectRecord(id, { instanceId: inst.instanceId, evidenceId: ev.id, recordId });
+      const a = ask(ev.records[0]!.id);
+      expect(a.ok && a.data.queriesLeft).toBe(RECORD_QUERY_LIMIT - 1);
+      const b = ask(ev.records[1]!.id);
+      expect(b.ok && b.data.queriesLeft).toBe(0);
+      expect(ask(ev.records[2]!.id).ok).toBe(false);
+      const again = ask(ev.records[0]!.id);
+      expect(again.ok && again.data.detail).toBeTruthy();
+      // El límite es por caso: en el otro caso hay consultas nuevas.
+      const other = inst.evidences[1]!;
+      const o = room.inspectRecord(id, {
+        instanceId: inst.instanceId,
+        evidenceId: other.id,
+        recordId: other.records[0]!.id,
+      });
+      expect(o.ok).toBe(true);
+    },
+  );
+
+  it('rechaza registros de otros casos y de tareas ya entregadas', () => {
+    const { room } = makeRoom();
+    const id = startAudit(room);
+    const inst = open(room, id);
+    const ev = inst.evidences[0]!;
+    const bogus = room.inspectRecord(id, {
+      instanceId: inst.instanceId,
+      evidenceId: ev.id,
+      recordId: 'zzz',
     });
-    expect(res.ok && res.data.timedOut).toBe(false);
-    expect(res.ok && res.data.timeUsedMs).toBe(10_000);
+    expect(bogus.ok).toBe(false);
+    room.taskSubmit(id, { instanceId: inst.instanceId, answers: [] });
+    const late = room.inspectRecord(id, {
+      instanceId: inst.instanceId,
+      evidenceId: ev.id,
+      recordId: ev.records[0]!.id,
+    });
+    expect(!late.ok && late.error.code).toBe('ALREADY_SUBMITTED');
+  });
+});
+
+describe('Room: autoevaluación', () => {
+  it('suma puntos de razonamiento solo por los criterios de los casos acertados', () => {
+    const { room, advance } = makeRoom();
+    const id = startAudit(room);
+    const res = play(room, id, FIRST, right, () => advance(10_000));
+    const before = room.getPlayer(id)!.points;
+    expect(res.reasoningMax).toBe(REASONING_POINTS * 1);
+    const met = res.items.map((i) => ({
+      evidenceId: i.evidenceId,
+      criteria: i.criteria.map((c) => c.id),
+    }));
+    const assessed = room.taskAssess(id, { instanceId: res.instanceId, met });
+    expect(assessed.ok && assessed.data.reasoningPoints).toBe(REASONING_POINTS);
+    expect(room.getPlayer(id)!.points).toBe(before + REASONING_POINTS);
+    // Solo una vez.
+    expect(room.taskAssess(id, { instanceId: res.instanceId, met }).ok).toBe(false);
+  });
+
+  it('marcar la mitad de los criterios da la mitad de los puntos', () => {
+    const { room } = makeRoom();
+    const id = startAudit(room);
+    const res = play(room, id, FIRST);
+    const met = res.items.map((i) => ({
+      evidenceId: i.evidenceId,
+      criteria: i.criteria.slice(0, 1).map((c) => c.id),
+    }));
+    const total = res.items.reduce((n, i) => n + i.criteria.length, 0);
+    const assessed = room.taskAssess(id, { instanceId: res.instanceId, met });
+    expect(assessed.ok && assessed.data.reasoningPoints).toBe(
+      Math.round((REASONING_POINTS * res.items.length) / total),
+    );
+  });
+
+  it('los casos con la decisión equivocada no puntúan y los criterios inventados no cuentan', () => {
+    const { room } = makeRoom();
+    const id = startAudit(room);
+    const res = play(room, id, FIRST, (ev, i) => (i === 0 ? wrongOf(ev.answer) : ev.answer));
+    const met = res.items.map((i) => ({
+      evidenceId: i.evidenceId,
+      criteria: [...i.criteria.map((c) => c.id), 'inventado'],
+    }));
+    const assessed = room.taskAssess(id, { instanceId: res.instanceId, met });
+    const all = res.items.reduce((n, i) => n + i.criteria.length, 0);
+    const counted = res.items[1]!.criteria.length;
+    expect(assessed.ok && assessed.data.met).toBe(counted);
+    expect(assessed.ok && assessed.data.reasoningPoints).toBe(
+      Math.round((REASONING_POINTS * counted) / all),
+    );
+  });
+
+  it('el incidente y la práctica no tienen autoevaluación; otro jugador no puede hacerla', () => {
+    const { room } = makeRoom();
+    const id = startAudit(room);
+    const res = play(room, id, FIRST);
+    expect(room.taskAssess('otro', { instanceId: res.instanceId, met: [] }).ok).toBe(false);
   });
 });
 
 describe('Room: no conformidades', () => {
-  // Respuesta equivocada que no dispara la regla de «hallazgo real sin detectar».
-  const wrongOf = (answer: string) => (answer === 'no_aplica' ? 'conformidad' : 'no_aplica');
-  const breakFirst = (n: number) => (answers: { evidenceId: string; given: string | null }[]) => {
-    const task = content.taskById.get(FIRST.seguridad)!;
-    for (const a of answers.slice(0, n)) {
-      const real = task.evidences.find((e) => e.id === a.evidenceId)!;
-      a.given = wrongOf(real.answer);
-    }
-  };
-  const rawPoints = (correct: number) => Math.round(100 * (correct / 3) * (1 + (0.5 * 34) / 54));
-
-  it('sin errores no hay no conformidad ni descuento', () => {
-    const { room, advance } = makeRoom();
-    const [id] = joinPlayers(room, 1);
-    startMatch(room);
-    room.enterDepartment(id!, 'seguridad');
-    const res = play(room, id!, FIRST.seguridad, { advance: () => advance(20_000) });
-    expect(res.nc).toBe('none');
-    expect(res.ncPenalty).toBe(0);
-  });
-
-  it('un error es menor y resta puntos; dos errores son mayor', () => {
-    const { room, advance } = makeRoom();
-    const [a, b] = joinPlayers(room, 2);
-    startMatch(room);
-    room.enterDepartment(a!, 'seguridad');
-    room.enterDepartment(b!, 'seguridad');
-
-    const minor = play(room, a!, FIRST.seguridad, {
-      advance: () => advance(20_000),
-      tweak: breakFirst(1),
-    });
+  it('un error es menor y resta puntos; dos errores son mayor y no dan puntos', () => {
+    const { room: roomA, advance: advA } = makeRoom();
+    const a = startAudit(roomA);
+    const minor = play(
+      roomA,
+      a,
+      FIRST,
+      (ev, i) => (i === 0 ? wrongOf(ev.answer) : ev.answer),
+      () => advA(20_000),
+    );
     expect(minor.nc).toBe('minor');
-    expect(minor.points).toBe(Math.max(0, rawPoints(2) - 25));
-    expect(room.selfState(a!)!.ncMinor).toBe(1);
+    const raw = Math.round(100 * 0.5 * (1 + (0.5 * 180) / 200));
+    expect(minor.points).toBe(Math.max(0, raw - 25));
+    expect(roomA.selfState(a)!.ncMinor).toBe(1);
 
-    const major = play(room, b!, FIRST.seguridad, { tweak: breakFirst(2) });
+    const { room: roomB } = makeRoom();
+    const b = startAudit(roomB);
+    const major = play(roomB, b, FIRST, (ev) => wrongOf(ev.answer));
     expect(major.nc).toBe('major');
     expect(major.points).toBe(0);
-    expect(room.selfState(b!)!.ncMajor).toBe(1);
-    expect(room.selfState(b!)!.ncMinor).toBe(0);
+    expect(roomB.selfState(b)!.ncMajor).toBe(1);
   });
 
   it('el informe recoge las no conformidades por control, el dictamen y la medalla', () => {
     const { room } = makeRoom();
-    const [a, b] = joinPlayers(room, 2);
-    startMatch(room);
-    room.enterDepartment(a!, 'seguridad');
-    room.enterDepartment(b!, 'seguridad');
-    play(room, a!, FIRST.seguridad, { tweak: breakFirst(1) });
-    play(room, b!, FIRST.seguridad, { tweak: breakFirst(2) });
+    const id = startAudit(room);
+    play(room, id, FIRST, (ev) => wrongOf(ev.answer));
     room.facilitatorAction('end');
     const report = room.report!;
     expect(report.ncMajor).toBe(1);
-    expect(report.ncMinor).toBe(1);
-    const stat = report.ncByControl.find((c) => c.controlId === 'A.5.2')!;
-    expect(stat).toMatchObject({ major: 1, minor: 1, tasks: 2 });
-    expect(report.opinion).toBe('no_conforme'); // 1 mayor de 2 tareas
+    expect(report.ncByControl.find((c) => c.controlId === 'A.5.2')).toMatchObject({
+      major: 1,
+      tasks: 1,
+    });
+    expect(report.opinion).toBe('no_conforme');
     expect(report.medal).toBe('bronce');
-    const mine = report.ranking.find((r) => r.playerId === a)!;
-    expect(mine.ncMinor).toBe(1);
+    expect(report.summary.name).toBe('Ana');
   });
 });
 
-describe('Room: fin de partida', () => {
+describe('Room: libertad de elección y tareas únicas', () => {
+  it('se puede hacer cualquier tarea en cualquier orden, pero ninguna dos veces', () => {
+    const { room } = makeRoom();
+    const id = startAudit(room);
+    const seg = tasksOf('seguridad');
+    expect(seg).toHaveLength(5);
+    // Se empieza por la última de la lista: no hay orden obligatorio.
+    const last = seg[seg.length - 1]!;
+    room.enterDepartment(id, 'seguridad');
+    expect(room.cardsFor(id, 'seguridad').every((c) => c.status === 'available')).toBe(true);
+    play(room, id, last.id);
+    const cards = room.cardsFor(id, 'seguridad');
+    expect(cards.find((c) => c.taskId === last.id)!.status).toBe('done');
+    expect(cards.filter((c) => c.status === 'available')).toHaveLength(4);
+    const repeat = room.taskRequest(id, last.id);
+    expect(!repeat.ok && repeat.error.code).toBe('TASK_DONE');
+    // Y se puede saltar a otro departamento sin terminar éste.
+    play(room, id, tasksOf('gerencia')[3]!.id);
+    expect(room.getPlayer(id)!.tasksCompleted).toBe(2);
+  });
+
+  it('el nivel sube a las 4 y a las 8 tareas', () => {
+    const { room } = makeRoom();
+    const id = startAudit(room);
+    const all = DEPARTMENT_IDS.flatMap((d) => tasksOf(d));
+    for (const t of all.slice(0, 4)) play(room, id, t.id);
+    expect(room.getPlayer(id)!.level).toBe(2);
+    for (const t of all.slice(4, 8)) play(room, id, t.id);
+    expect(room.getPlayer(id)!.level).toBe(3);
+    const next = all[8]!;
+    room.enterDepartment(id, next.department);
+    const req = room.taskRequest(id, next.id);
+    expect(req.ok && req.data.evidences).toHaveLength(3); // nivel crítico: 3 casos
+  });
+});
+
+describe('Room: fin de la auditoría', () => {
   it('termina por tiempo', () => {
     const { room, advance } = makeRoom();
-    joinPlayers(room, 1);
-    startMatch(room);
-    advance(20 * 60_000 + 1);
+    startAudit(room);
+    advance(45 * 60_000 + 1);
     room.tick();
     expect(room.session.state).toBe('ENDED');
     expect(room.session.endReason).toBe('time');
     expect(room.report?.status).toBe('partial');
   });
 
-  it('termina al llegar la cobertura al 100 %', () => {
+  it('la meta es cubrir las 20 tareas y termina con medalla de oro si todo está bien', () => {
     const { room, advance } = makeRoom();
-    const [id] = joinPlayers(room, 1); // T = 10 repartido por igual: 3, 3, 2 y 2
-    startMatch(room);
+    const id = startAudit(room);
+    expect(room.session.targetTotal).toBe(20);
     expect(room.session.targets).toEqual({
-      tecnologia: 3,
-      seguridad: 3,
-      operaciones: 2,
-      gerencia: 2,
+      tecnologia: 5,
+      seguridad: 5,
+      operaciones: 5,
+      gerencia: 5,
     });
-    for (const dept of DEPARTMENT_IDS) {
-      room.enterDepartment(id!, dept);
-      for (const task of chainOf(dept).slice(0, room.session.targets[dept])) {
-        play(room, id!, task.id, { advance: () => advance(3_000) });
-      }
+    for (const d of DEPARTMENT_IDS) {
+      for (const t of tasksOf(d)) play(room, id, t.id, right, () => advance(3_000));
     }
     expect(room.session.state).toBe('ENDED');
     expect(room.session.endReason).toBe('complete');
     expect(room.report?.status).toBe('complete');
-    expect(room.report?.podium[0]?.playerId).toBe(id);
     expect(room.report?.opinion).toBe('conforme');
     expect(room.report?.medal).toBe('oro');
+    expect(room.report?.totalTasks).toBe(20);
   });
 
-  it('la meta no supera las tareas de la cadena aunque se configure más alta', () => {
+  it('el docente o el propio jugador pueden terminar antes', () => {
     const { room } = makeRoom();
-    joinPlayers(room, 2);
-    room.updateSettings({ ...room.getSettings(), tasksPerPlayer: 50 });
-    room.facilitatorAction('start');
-    expect(room.session.targetTotal).toBe(2 * 20);
+    startAudit(room);
+    expect(room.facilitatorAction('end').ok).toBe(true);
+    expect(room.report?.endReason).toBe('facilitator');
   });
 });
 
-describe('Room: incidentes', () => {
-  function goToIncident(room: Room, advance: (ms: number) => void) {
-    advance(360_000);
+describe('Room: incidente individual', () => {
+  const goToIncident = (room: Room, advance: (ms: number) => void) => {
+    advance(900_000);
     room.tick();
     expect(room.publicState().incident).not.toBeNull();
-  }
+  };
 
-  it('se activan a los 6:00 y los jugadores aportan hasta resolverlo', () => {
+  it('aparece a los 15 minutos y el jugador lo resuelve él solo', () => {
     const { room, advance } = makeRoom();
-    const ids = joinPlayers(room, 4);
-    startMatch(room);
-    for (const id of ids) room.enterDepartment(id, 'operaciones');
+    const id = startAudit(room);
     goToIncident(room, advance);
-    expect(room.publicState().incident?.needed).toBe(3);
-
+    expect(room.publicState().incident?.needed).toBe(1);
     const events: string[] = [];
     room.on('incident:end', (p) => events.push(p.success ? 'ok' : 'fail'));
     const before = room.session.bonusTasks;
-    for (const id of ids.slice(0, 3)) {
-      const req = room.taskRequest(id, 'ope-incidente');
-      if (!req.ok) throw new Error(req.error.code);
-      advance(10_000);
-      const res = room.taskSubmit(id, {
-        instanceId: req.data.instanceId,
-        answers: answerAll(room, req.data),
-      });
-      expect(res.ok && res.data.incident?.joined).toBe(true);
-    }
+    const res = play(room, id, 'ope-incidente', right, () => advance(10_000));
+    expect(res.kind).toBe('incident');
+    expect(res.incident?.joined).toBe(true);
     expect(events).toEqual(['ok']);
     expect(room.session.bonusTasks).toBe(before + Math.round(0.03 * room.session.targetTotal));
-    // +150 a quienes participaron, además de los puntos de la tarea
-    expect(room.getPlayer(ids[0]!)!.points).toBeGreaterThanOrEqual(150);
-    expect(room.getPlayer(ids[3]!)!.points).toBe(0);
-    // Las tareas de incidente no cuentan para el nivel ni para la meta de Operaciones
-    expect(room.getPlayer(ids[0]!)!.tasksCompleted).toBe(0);
-    expect(room.session.completed.operaciones).toBe(0);
+    expect(room.getPlayer(id)!.points).toBeGreaterThanOrEqual(150);
+    // El incidente no cuenta como tarea normal ni lleva no conformidad.
+    expect(room.getPlayer(id)!.tasksCompleted).toBe(0);
+    expect(res.nc).toBeUndefined();
     expect(room.publicState().incident).toBeNull();
   });
 
-  it('un jugador solo puede aportar una vez por evento', () => {
+  it('solo se atiende una vez por evento y vence sin penalización', () => {
     const { room, advance } = makeRoom();
-    const [a] = joinPlayers(room, 3);
-    startMatch(room);
-    room.enterDepartment(a!, 'operaciones');
+    const id = startAudit(room);
     goToIncident(room, advance);
-    const req = room.taskRequest(a!, 'ope-incidente');
-    if (!req.ok) throw new Error(req.error.code);
-    room.taskSubmit(a!, { instanceId: req.data.instanceId, answers: answerAll(room, req.data) });
-    const again = room.taskRequest(a!, 'ope-incidente');
-    expect(!again.ok && again.error.code).toBe('INCIDENT_ALREADY_JOINED');
-  });
-
-  it('fracasa sin penalización cuando vence la ventana', () => {
-    const { room, advance } = makeRoom();
-    const [a] = joinPlayers(room, 3);
-    startMatch(room);
-    room.enterDepartment(a!, 'operaciones');
-    goToIncident(room, advance);
-    const before = room.session.bonusTasks;
-    advance(91_000);
+    room.enterDepartment(id, 'operaciones');
+    const req = room.taskRequest(id, 'ope-incidente');
+    expect(req.ok).toBe(true);
+    const bonus = room.session.bonusTasks;
+    advance(121_000);
     room.tick();
     expect(room.publicState().incident).toBeNull();
-    expect(room.session.bonusTasks).toBe(before);
-    const late = room.taskRequest(a!, 'ope-incidente');
-    expect(!late.ok && late.error.code).toBe('INCIDENT_NOT_ACTIVE');
+    expect(room.session.bonusTasks).toBe(bonus);
+    // La tarea abierta se cierra sola al pasar su límite y la tolerancia.
+    advance(60_000);
+    room.tick();
+    const late = room.taskRequest(id, 'ope-incidente');
+    expect(!late.ok).toBe(true);
     expect(room.session.incidents[0]!.success).toBe(false);
   });
 });

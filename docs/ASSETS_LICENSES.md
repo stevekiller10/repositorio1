@@ -23,7 +23,7 @@ Todo recurso nuevo debe registrarse aquí (aunque no haya créditos en pantalla)
 
 ## Software
 
-React, Vite, Zustand, @dnd-kit, Socket.IO, Express, zod, exceljs, qrcode, Vitest, ESLint y Prettier: licencia MIT. TypeScript: Apache-2.0.
+React, Vite, Zustand, Socket.IO, Express, zod, exceljs, qrcode, Vitest, ESLint y Prettier: licencia MIT. TypeScript: Apache-2.0.
 
 ## Contenido ISO
 

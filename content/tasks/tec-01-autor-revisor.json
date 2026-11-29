@@ -1,564 +1,109 @@
 {
   "id": "tec-01-autor-revisor",
   "department": "tecnologia",
-  "controlIds": [
-    "A.5.3"
-  ],
-  "template": "table_review",
+  "controlIds": ["A.5.3"],
+  "template": "case",
   "title": "Autor ≠ revisor",
-  "order": 1,
-  "npcLine": "Ivana: «Te paso unos expedientes de cambio. Marca los que no deberían estar así.»",
+  "npcLine": "Ivana: «Revisa quién escribe, quién revisa y quién publica nuestros cambios, y dime si esas funciones están bien separadas.»",
   "evidences": [
     {
       "id": "TEC1-01",
-      "text": "Regla de SERRANEXO: quien escribe un cambio no lo aprueba. Marca los expedientes donde autor y revisor son la misma identidad.",
-      "answer": "t2",
-      "table": {
-        "columns": [
-          "Cambio",
-          "Autor",
-          "Revisor",
-          "Publicó"
-        ],
-        "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "CHG-101",
-              "dev-01",
-              "rev-01",
-              "pub-02"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "CHG-102",
-              "dev-02",
-              "dev-02",
-              "pub-01"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "CHG-103",
-              "dev-03",
-              "rev-02",
-              "pub-02"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "CHG-104",
-              "dev-04",
-              "rev-01",
-              "pub-01"
-            ]
-          }
-        ]
-      },
+      "text": "Ivana te entrega el expediente de un cambio reciente a la aplicación de pedidos y quiere saber si la revisión la hizo alguien independiente. ¿Qué concluyes?",
+      "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "En CHG-102 la misma identidad escribió y aprobó el cambio, así que nadie lo contrastó. Esa revisión por otra persona es lo que frena R-02.",
+      "why": "Las tareas en conflicto deben repartirse entre personas distintas; si la misma identidad escribe y aprueba, nadie contrasta el cambio y se debilita la defensa frente a R-02.",
+      "criteria": [
+        { "id": "c1", "text": "Identifica que dev-02 figura como autor y también como quien aprobó CHG-102." },
+        { "id": "c2", "text": "Explica que sin una segunda persona nadie contrasta el cambio (riesgo R-02)." },
+        { "id": "c3", "text": "Recomienda que la aprobación sea de otra identidad y que el flujo bloquee la autoaprobación." }
+      ],
+      "model": "Hallazgo: en CHG-102 dev-02 escribió el cambio y también lo aprobó, por lo que ninguna otra persona lo revisó. Esto contradice la regla de la empresa y la separación de funciones, y expone a errores no detectados (R-02). Recomendación: reasignar la revisión a otra identidad y configurar el repositorio para impedir que el autor apruebe su propio cambio.",
+      "records": [
+        { "id": "r1", "name": "Expediente de cambio CHG-102", "detail": "Autor: dev-02 · Aprobado por: dev-02 · Publicó: pub-01 · Estado: liberado a producción hace 6 días.", "key": true },
+        { "id": "r2", "name": "Historial de commits y aprobaciones de CHG-102", "detail": "4 commits de dev-02. Un único registro de aprobación, hecho con la cuenta dev-02. Ninguna otra identidad comentó el cambio.", "key": true },
+        { "id": "r3", "name": "Regla de la empresa sobre revisión de cambios", "detail": "Todo cambio debe ser aprobado por una persona distinta de quien lo escribió antes de publicarse." },
+        { "id": "r4", "name": "Calendario de liberaciones del trimestre", "detail": "Dos liberaciones menores y una mayor programadas; ventana de publicación los jueves." }
+      ],
       "validated": true
     },
     {
       "id": "TEC1-02",
-      "text": "Regla: quien escribe un cambio no lo publica. Marca los tickets donde el autor del commit y quien publicó son la misma identidad.",
-      "answer": "t2,t4",
-      "table": {
-        "columns": [
-          "Ticket",
-          "Autor del commit",
-          "Aprobó",
-          "Publicó"
-        ],
-        "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "TK-210",
-              "dev-01",
-              "rev-01",
-              "pub-01"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "TK-211",
-              "dev-03",
-              "rev-02",
-              "dev-03"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "TK-212",
-              "dev-02",
-              "rev-01",
-              "pub-02"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "TK-213",
-              "dev-05",
-              "rev-02",
-              "dev-05"
-            ]
-          }
-        ]
-      },
+      "text": "Antes de cerrar su revisión, Ivana quiere que compruebes un cambio de punta a punta: cómo se repartieron las tareas entre las personas que intervinieron. ¿Qué encuentras?",
+      "answer": "conformidad",
       "difficulty": 1,
-      "why": "En TK-211 y TK-213 quien escribió el código también lo llevó a producción, sin que otra persona controlara la liberación. Los otros dos tienen identidades distintas.",
+      "why": "Cuando quien escribe, quien aprueba y quien publica son identidades distintas, las funciones en conflicto están separadas, que es lo que busca el control.",
+      "criteria": [
+        { "id": "c1", "text": "Señala que CHG-115 tuvo tres identidades distintas: autor, revisor y publicador." },
+        { "id": "c2", "text": "Apoya la conclusión en el expediente y en el registro de publicación." },
+        { "id": "c3", "text": "Sugiere conservar esos registros y repetir la comprobación con otras muestras." }
+      ],
+      "model": "Hallazgo: en CHG-115 el autor (dev-03), el revisor (rev-01) y quien publicó (pub-02) son identidades distintas, y el registro de publicación coincide con el expediente. Hay separación de funciones. Recomendación: mantener estos registros y seguir muestreando cambios para confirmar que la práctica es constante.",
+      "records": [
+        { "id": "r1", "name": "Expediente de cambio CHG-115", "detail": "Autor: dev-03 · Aprobado por: rev-01 · Publicó: pub-02 · Estado: liberado hace 3 días.", "key": true },
+        { "id": "r2", "name": "Registro de publicación del CI/CD", "detail": "Despliegue de v3.1.2 a producción ejecutado con la cuenta pub-02, posterior a la aprobación de rev-01.", "key": true },
+        { "id": "r3", "name": "Lista de roles del equipo de tecnología", "detail": "dev-01 a dev-04: desarrollo. rev-01 y rev-02: revisión. pub-01 y pub-02: publicación." },
+        { "id": "r4", "name": "Registro de capacitaciones", "detail": "Taller de buenas prácticas de revisión de código programado para el próximo mes." }
+      ],
       "validated": true
     },
     {
       "id": "TEC1-03",
-      "text": "Regla: ninguna identidad aprueba su propia solicitud de integración. Marca las solicitudes del historial que la incumplen.",
-      "answer": "t2,t5",
-      "table": {
-        "columns": [
-          "Solicitud",
-          "Abierta por",
-          "Aprobada por"
-        ],
-        "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "PR-31",
-              "dev-02",
-              "rev-01"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "PR-32",
-              "dev-04",
-              "dev-04"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "PR-33",
-              "dev-01",
-              "rev-02"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "PR-34",
-              "dev-03",
-              "rev-01"
-            ]
-          },
-          {
-            "id": "t5",
-            "cells": [
-              "PR-35",
-              "dev-05",
-              "dev-05"
-            ]
-          }
-        ]
-      },
-      "difficulty": 1,
-      "why": "PR-32 y PR-35 fueron aprobadas por quien las abrió: autoaprobación. En las demás la aprobación viene de otra identidad.",
+      "text": "Ivana quiere confirmar que la separación de funciones se mantuvo de principio a fin en otro cambio, no solo en la revisión. Observa quién lo escribió y quién lo llevó a producción.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "La separación debe cubrir también la publicación: si el autor del cambio es quien lo despliega, conserva el control completo del recorrido hasta producción.",
+      "criteria": [
+        { "id": "c1", "text": "Reconoce que dev-05 lanzó el despliegue de su propio cambio aunque otra persona lo revisó." },
+        { "id": "c2", "text": "Explica que el autor controló el recorrido hasta producción sin otra persona que publicara." },
+        { "id": "c3", "text": "Recomienda restringir el paso de publicación a los publicadores autorizados en el CI/CD." }
+      ],
+      "model": "Hallazgo: CHG-131 fue revisado por rev-02, pero el despliegue a producción lo lanzó dev-05, su autor, con su propia cuenta; dev-05 no figura entre los publicadores autorizados. Falta separar la publicación. Recomendación: limitar el paso de publicación del CI/CD a pub-01 y pub-02 y revisar si hubo otros despliegues similares.",
+      "records": [
+        { "id": "r1", "name": "Expediente de cambio CHG-131", "detail": "Autor: dev-05 · Aprobado por: rev-02 · Fecha de aprobación: hace 8 días · Publicación: ver bitácora del CI/CD.", "key": true },
+        { "id": "r2", "name": "Bitácora del CI/CD", "detail": "Despliegue de v3.2.1 a producción lanzado por dev-05 hace 7 días. El paso de publicación no pidió otra identidad.", "key": true },
+        { "id": "r3", "name": "Lista de publicadores autorizados", "detail": "Autorizados a publicar en producción: pub-01 y pub-02. Aprobada por la gerencia de tecnología." },
+        { "id": "r4", "name": "Ficha de la versión v3.2.1", "detail": "Corrige el cálculo de existencias mínimas en el módulo de inventario." }
+      ],
       "validated": true
     },
     {
       "id": "TEC1-04",
-      "text": "Regla: escribir, aprobar la revisión y autorizar la liberación son tres funciones y tres identidades distintas. Marca los expedientes que la rompen.",
-      "answer": "t2,t3",
-      "table": {
-        "columns": [
-          "Expediente",
-          "Escribió",
-          "Aprobó la revisión",
-          "Autorizó la liberación"
-        ],
-        "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "CHG-301",
-              "dev-02",
-              "rev-01",
-              "adm-01"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "CHG-302",
-              "dev-04",
-              "rev-02",
-              "dev-04"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "CHG-303",
-              "dev-01",
-              "rev-03",
-              "rev-03"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "CHG-304",
-              "dev-05",
-              "rev-01",
-              "pub-01"
-            ]
-          },
-          {
-            "id": "t5",
-            "cells": [
-              "CHG-305",
-              "dev-03",
-              "rev-02",
-              "adm-01"
-            ]
-          }
-        ]
-      },
-      "difficulty": 2,
-      "why": "En CHG-302 el autor autorizó su propia liberación y en CHG-303 el revisor autorizó lo que había aprobado. En ambos dos funciones recaen en una sola identidad.",
+      "text": "Una madrugada hubo que corregir un fallo grave en producción y quien escribió la corrección también la publicó. Ivana pregunta si esto incumple la separación de funciones. ¿Qué opinas?",
+      "answer": "conformidad",
+      "difficulty": 3,
+      "why": "Si no se puede separar funciones, la medida admite una excepción autorizada, acotada y compensada con otra revisión; aquí la excepción existía antes de publicar y se cumplió su condición.",
+      "criteria": [
+        { "id": "c1", "text": "Nota que autor y publicador coinciden, pero que existe la excepción EXC-07 vigente." },
+        { "id": "c2", "text": "Justifica que la excepción fue autorizada antes de publicar y con un control compensatorio." },
+        { "id": "c3", "text": "Recomienda conservar la excepción y la revisión posterior y vigilar que sea algo puntual." }
+      ],
+      "model": "Hallazgo: en CHG-140 dev-01 escribió y publicó el cambio urgente, pero lo hizo bajo la excepción EXC-07, autorizada por Gerencia antes de la publicación, con vigencia acotada y revisión posterior de rev-01 cumplida. No hay incumplimiento. Recomendación: conservar estos registros y vigilar que las excepciones sigan siendo puntuales.",
+      "records": [
+        { "id": "r1", "name": "Expediente de cambio urgente CHG-140", "detail": "Autor: dev-01 · Publicó: dev-01 · Revisión previa: no · Referencia: excepción EXC-07 · Estado: liberado y revisado después.", "key": true },
+        { "id": "r2", "name": "Registro de excepciones EXC-07", "detail": "Autorizada por Gerencia el día anterior a la publicación. Alcance: correcciones urgentes en producción. Vigencia: 7 días. Condición: revisión posterior por rev-01 en 24 h.", "key": true },
+        { "id": "r3", "name": "Revisión posterior de CHG-140", "detail": "rev-01 revisó el cambio 11 horas después de publicarse, sin observaciones; quedó anotado en el expediente." },
+        { "id": "r4", "name": "Alerta de monitoreo de esa madrugada", "detail": "Error al guardar pedidos desde las 02:10; resuelto a las 03:05." }
+      ],
       "validated": true
     },
     {
       "id": "TEC1-05",
-      "text": "Regla: todo cambio se publica con una revisión aprobada por una identidad distinta del autor. Marca los cambios que no la tienen.",
-      "answer": "t2,t4",
-      "table": {
-        "columns": [
-          "Cambio",
-          "Autor del commit",
-          "Revisión",
-          "Publicación"
-        ],
-        "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "CHG-410",
-              "dev-02",
-              "Aprobada por rev-01",
-              "Automática (CI/CD)"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "CHG-411",
-              "dev-03",
-              "Aprobada por dev-03",
-              "Automática (CI/CD)"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "CHG-412",
-              "dev-01",
-              "Aprobada por dev-04",
-              "Automática (CI/CD)"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "CHG-413",
-              "dev-05",
-              "Sin revisión registrada",
-              "Automática (CI/CD)"
-            ]
-          },
-          {
-            "id": "t5",
-            "cells": [
-              "CHG-414",
-              "dev-02",
-              "Aprobada por rev-02",
-              "Manual por pub-01"
-            ]
-          }
-        ]
-      },
+      "text": "Un cambio llegó a producción con una observación del revisor todavía abierta. Ivana quiere saber qué dice esto sobre la separación de funciones en ese cambio.",
+      "answer": "no_aplica",
       "difficulty": 2,
-      "why": "CHG-411 se autoaprobó y CHG-413 se publicó sin revisión, y el pipeline las dejó pasar. Que la publicación sea automática no sustituye la revisión por otra persona.",
-      "validated": true
-    },
-    {
-      "id": "TEC1-06",
-      "text": "Regla para correcciones urgentes: autor, aprobador de la excepción y publicador deben ser identidades distintas. Marca las que la incumplen.",
-      "answer": "t2,t3",
-      "table": {
-        "columns": [
-          "Corrección",
-          "Autor",
-          "Aprobó la excepción",
-          "Publicó"
-        ],
-        "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "URG-01",
-              "dev-02",
-              "adm-01",
-              "pub-01"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "URG-02",
-              "dev-04",
-              "dev-04",
-              "pub-01"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "URG-03",
-              "dev-01",
-              "gerencia-01",
-              "dev-01"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "URG-04",
-              "dev-03",
-              "adm-01",
-              "pub-02"
-            ]
-          }
-        ]
-      },
-      "difficulty": 2,
-      "why": "URG-02 tiene al autor aprobando su propia excepción y URG-03 al autor publicando su corrección. La urgencia justifica una excepción, no que una sola identidad cumpla dos funciones.",
-      "validated": true
-    },
-    {
-      "id": "TEC1-07",
-      "text": "Regla: quien escribe en desarrollo no aprueba revisiones ni publica en producción. Marca las cuentas que acumulan esas funciones.",
-      "answer": "t2,t5",
-      "table": {
-        "columns": [
-          "Cuenta",
-          "Escribe en desarrollo",
-          "Aprueba revisiones",
-          "Publica en producción"
-        ],
-        "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "dev-01",
-              "Sí",
-              "No",
-              "No"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "dev-02",
-              "Sí",
-              "Sí",
-              "No"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "rev-01",
-              "No",
-              "Sí",
-              "No"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "pub-01",
-              "No",
-              "No",
-              "Sí"
-            ]
-          },
-          {
-            "id": "t5",
-            "cells": [
-              "dev-04",
-              "Sí",
-              "No",
-              "Sí"
-            ]
-          },
-          {
-            "id": "t6",
-            "cells": [
-              "adm-01",
-              "No",
-              "No",
-              "Sí"
-            ]
-          }
-        ]
-      },
-      "difficulty": 2,
-      "why": "dev-02 reúne escribir y aprobar, y dev-04 escribir y publicar. Rev-01, pub-01 y adm-01 solo cumplen una de esas funciones, que la regla no prohíbe.",
-      "validated": true
-    },
-    {
-      "id": "TEC1-08",
-      "text": "Regla: el revisor no puede ser autor ni coautor del cambio que revisa. Marca los expedientes que la incumplen.",
-      "answer": "t2,t5",
-      "table": {
-        "columns": [
-          "Cambio",
-          "Autor",
-          "Coautor",
-          "Revisor"
-        ],
-        "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "CHG-501",
-              "dev-01",
-              "dev-02",
-              "rev-01"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "CHG-502",
-              "dev-02",
-              "dev-04",
-              "dev-04"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "CHG-503",
-              "dev-04",
-              "Ninguno",
-              "dev-02"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "CHG-504",
-              "dev-05",
-              "dev-01",
-              "rev-02"
-            ]
-          },
-          {
-            "id": "t5",
-            "cells": [
-              "CHG-505",
-              "dev-01",
-              "dev-05",
-              "dev-01"
-            ]
-          },
-          {
-            "id": "t6",
-            "cells": [
-              "CHG-506",
-              "dev-02",
-              "Ninguno",
-              "dev-05"
-            ]
-          }
-        ]
-      },
-      "difficulty": 3,
-      "why": "En CHG-502 el revisor es coautor y en CHG-505 es el autor. En CHG-503 y CHG-506 revisa un desarrollador que escribió otros cambios, pero no el que revisa.",
-      "validated": true
-    },
-    {
-      "id": "TEC1-09",
-      "text": "Regla: quien aprueba la revisión no autoriza la liberación, y quien la autoriza no ejecuta el despliegue. Marca las versiones que la rompen.",
-      "answer": "t2,t3",
-      "table": {
-        "columns": [
-          "Versión",
-          "Aprobó la revisión",
-          "Autorizó la liberación",
-          "Ejecutó el despliegue"
-        ],
-        "rows": [
-          {
-            "id": "t1",
-            "cells": [
-              "2.4.1",
-              "rev-01",
-              "adm-01",
-              "pub-01"
-            ]
-          },
-          {
-            "id": "t2",
-            "cells": [
-              "2.4.2",
-              "rev-02",
-              "rev-02",
-              "pub-01"
-            ]
-          },
-          {
-            "id": "t3",
-            "cells": [
-              "2.4.3",
-              "rev-01",
-              "adm-01",
-              "adm-01"
-            ]
-          },
-          {
-            "id": "t4",
-            "cells": [
-              "2.4.4",
-              "rev-03",
-              "gerencia-01",
-              "pub-02"
-            ]
-          },
-          {
-            "id": "t5",
-            "cells": [
-              "2.5.0",
-              "rev-02",
-              "adm-01",
-              "pub-02"
-            ]
-          }
-        ]
-      },
-      "difficulty": 3,
-      "why": "En la 2.4.2 quien aprobó la revisión también autorizó la liberación, y en la 2.4.3 quien la autorizó la desplegó. Cada una incumple una de las dos mitades de la regla.",
+      "why": "La segregación sí se cumplió: autor, revisor y publicador son distintos. La observación abierta es un asunto de resolución de hallazgos de la revisión, propio de A.8.28 (Codificación segura).",
+      "criteria": [
+        { "id": "c1", "text": "Observa que en CHG-152 autor, revisor y publicador son tres identidades distintas." },
+        { "id": "c2", "text": "Distingue que la observación abierta no es un fallo de separación de funciones." },
+        { "id": "c3", "text": "Remite el hecho al control A.8.28 para que se evalúe allí." }
+      ],
+      "model": "Hallazgo: en CHG-152 el autor (dev-04), el revisor (rev-02) y quien publicó (pub-01) son distintos, así que A.5.3 se cumple y no aplica como incumplimiento. La observación abierta corresponde a A.8.28. Recomendación: derivarla a ese control y confirmar que se resuelva antes de publicar.",
+      "records": [
+        { "id": "r1", "name": "Expediente de cambio CHG-152", "detail": "Autor: dev-04 · Revisor: rev-02 · Publicó: pub-01. Tres identidades distintas; sin excepciones registradas.", "key": true },
+        { "id": "r2", "name": "Comentarios de revisión de CHG-152", "detail": "Observación de rev-02 sobre la validación de un campo de cantidad: abierta al momento de publicar. Sin respuesta del autor.", "key": true },
+        { "id": "r3", "name": "Lista de roles del equipo de tecnología", "detail": "dev-04: desarrollo. rev-02: revisión. pub-01: publicación." },
+        { "id": "r4", "name": "Notas de la versión v3.3.0", "detail": "Mejora la búsqueda de pedidos por fecha." }
+      ],
       "validated": true
     }
   ]

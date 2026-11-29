@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { medalFor } from '../src/game/awards';
+import { medalFor } from '../src/game/summary';
 import { auditOpinion, classifyNc, ncPenalty } from '../src/game/nonconformity';
 
 const item = (
@@ -14,47 +14,32 @@ const item = (
 
 describe('no conformidades', () => {
   it('sin errores no hay no conformidad', () => {
-    expect(classifyNc('classify', [item(true), item(true), item(true)])).toBe('none');
+    expect(classifyNc([item(true), item(true), item(true)])).toBe('none');
   });
 
-  it('un error en 3 evidencias es menor; dos son mayor', () => {
-    expect(classifyNc('classify', [item(true), item(true), item(false, 'no_aplica')])).toBe(
-      'minor',
+  it('con 2 casos, un error es menor y dos son mayor', () => {
+    expect(classifyNc([item(true), item(false, 'no_aplica')])).toBe('minor');
+    expect(classifyNc([item(false, 'no_aplica'), item(false, 'no_aplica')])).toBe('major');
+  });
+
+  it('con 3 casos, un error es menor y dos pasan de la mitad: mayor', () => {
+    expect(classifyNc([item(true), item(true), item(false, 'no_aplica')])).toBe('minor');
+    expect(classifyNc([item(true), item(false, 'no_aplica'), item(false, 'no_aplica')])).toBe(
+      'major',
     );
-    expect(
-      classifyNc('classify', [item(true), item(false, 'no_aplica'), item(false, 'no_aplica')]),
-    ).toBe('major');
-  });
-
-  it('un error en 5 evidencias es menor; dos pasan del tercio y son mayor', () => {
-    const base = [item(true), item(true), item(true), item(true)];
-    expect(classifyNc('table_review', [...base, item(false, 't1')])).toBe('minor');
-    expect(
-      classifyNc('table_review', [...base.slice(0, 3), item(false, 't1'), item(false, 't2')]),
-    ).toBe('major');
   });
 
   it('no responder nada es mayor', () => {
-    expect(classifyNc('sequence', [item(false, null), item(true, null)])).toBe('major');
-    expect(classifyNc('sequence', [item(false, null), item(false, null), item(false, null)])).toBe(
-      'major',
-    );
+    expect(classifyNc([item(false, null), item(true, null)])).toBe('major');
+    expect(classifyNc([item(false, null), item(false, null), item(false, null)])).toBe('major');
   });
 
   it('dar por conforme un incumplimiento real es mayor aunque sea un solo error', () => {
     const missed = item(false, 'conformidad', 'no_conformidad');
-    expect(classifyNc('classify', [item(true), item(true), item(true), item(true), missed])).toBe(
-      'major',
-    );
+    expect(classifyNc([item(true), item(true), item(true), item(true), missed])).toBe('major');
     // El error contrario (acusar de más) sigue siendo menor.
     const falseAlarm = item(false, 'no_conformidad', 'conformidad');
-    expect(
-      classifyNc('classify', [item(true), item(true), item(true), item(true), falseAlarm]),
-    ).toBe('minor');
-    // En otras plantillas esa regla no aplica.
-    expect(classifyNc('matrix', [item(true), item(true), item(true), item(true), missed])).toBe(
-      'minor',
-    );
+    expect(classifyNc([item(true), item(true), item(true), item(true), falseAlarm])).toBe('minor');
   });
 
   it('la penalización de puntos es mayor para la no conformidad mayor', () => {
@@ -64,11 +49,11 @@ describe('no conformidades', () => {
   });
 
   it('el dictamen depende de la parte de tareas con no conformidad', () => {
-    expect(auditOpinion(0, 0, 100)).toBe('conforme');
-    expect(auditOpinion(5, 25, 100)).toBe('conforme');
-    expect(auditOpinion(6, 10, 100)).toBe('observaciones');
-    expect(auditOpinion(0, 40, 100)).toBe('observaciones');
-    expect(auditOpinion(16, 0, 100)).toBe('no_conforme');
+    expect(auditOpinion(0, 0, 20)).toBe('conforme');
+    expect(auditOpinion(1, 5, 20)).toBe('conforme');
+    expect(auditOpinion(2, 4, 20)).toBe('observaciones');
+    expect(auditOpinion(0, 8, 20)).toBe('observaciones');
+    expect(auditOpinion(4, 0, 20)).toBe('no_conforme');
     expect(auditOpinion(0, 0, 0)).toBe('observaciones');
   });
 

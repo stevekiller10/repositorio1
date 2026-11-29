@@ -1,9 +1,10 @@
 # Auditas of Court
 
-Videojuego web cooperativo y multijugador que gamifica el trabajo de un auditor de TI frente a ISO/IEC 27001:2022. Los jugadores auditan a **SERRANEXO Software S.A.S.** (empresa ficticia; caso: gestión de cambios de su aplicación de pedidos e inventario). Recorren 4 departamentos, revisan evidencias de 20 controles del Anexo A y, entre todos, deben cubrir la auditoría antes de que se acabe el tiempo (20 minutos por defecto).
+Videojuego web **individual** que gamifica el trabajo de un auditor de TI frente a ISO/IEC 27001:2022. Cada persona audita sola a **SERRANEXO Software S.A.S.** (empresa ficticia; caso: gestión de cambios de su aplicación de pedidos e inventario): elige libremente entre 4 departamentos, investiga casos de 20 controles del Anexo A, decide y redacta sus hallazgos. El docente ve el avance de cada estudiante y descarga los resultados en Excel.
 
-- **Cadena de tareas:** cada departamento tiene 5 tareas, una por control; cada jugador las hace **una sola vez y en orden**.
-- **No conformidades:** cada tarea con errores registra una no conformidad **menor** o **mayor**; restan puntos, pesan en la medalla del equipo y definen el dictamen final (conforme, con observaciones o no conforme). Ver `documentation/06_IMPLEMENTATION_NOTES.md`, decisión 19.
+- **Casos para razonar:** cada tarea trae casos con una situación general. La persona puede solicitar registros de la empresa (máximo 2 por caso), decide (cumple, no cumple o no aplica) y redacta su hallazgo; después lo compara con un hallazgo modelo y se autoevalúa con criterios.
+- **Libertad y progreso:** cualquier departamento y cualquier tarea, en cualquier orden; cada tarea se hace **una sola vez** y el avance de cada persona queda registrado.
+- **No conformidades:** cada tarea con errores registra una **menor** o **mayor**; restan puntos, pesan en la medalla y definen el dictamen final. Ver `documentation/06_IMPLEMENTATION_NOTES.md`, decisiones 19 y 20.
 
 El nombre del juego vive en un solo lugar: `GAME_NAME` en [shared/src/constants.ts](shared/src/constants.ts).
 
@@ -25,9 +26,9 @@ La consola muestra las direcciones:
 
 | Quién | Dirección |
 |---|---|
-| Jugadores | `http://<IP-del-portátil>:3000` (la IP sale de `ipconfig`) |
-| Facilitador | `http://localhost:3000/facilitador` (pide el PIN) |
-| Proyección | `http://localhost:3000/proyeccion` (QR, mapa y cobertura, solo lectura) |
+| Estudiantes | `http://<IP-del-portátil>:3000` (la IP sale de `ipconfig`) |
+| Docente | `http://localhost:3000/facilitador` (pide el PIN) |
+| Proyección | `http://localhost:3000/proyeccion` (QR y avance de cada estudiante) |
 
 Para que los demás equipos entren, permite el puerto en el firewall (PowerShell como administrador):
 
@@ -37,17 +38,15 @@ New-NetFirewallRule -DisplayName "Auditas of Court" -Direction Inbound -Protocol
 
 **Publicarlo en internet** (VPS, Docker, HTTPS, qué hostings no sirven): ver [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md). Variables nuevas: `PUBLIC_URL`, `TRUST_PROXY`.
 
-Variables de entorno opcionales: `PORT` (3000), `FACILITATOR_PIN`, `MAX_PLAYERS` (30), `MATCH_SECONDS` (1200; útil para pruebas), `RESTORE_SESSION=0` (no restaurar la última sesión sin terminar), `DATA_DIR`, `CONTENT_DIR`.
+Variables de entorno opcionales: `PORT` (3000), `FACILITATOR_PIN`, `MAX_PLAYERS` (60 auditorías simultáneas), `MATCH_SECONDS` (2700, es decir 45 min; útil para pruebas), `RESTORE_SESSION=0` (no restaurar las auditorías guardadas), `DATA_DIR`, `CONTENT_DIR`.
 
-## Cómo se juega una sesión
+## Cómo se usa en clase
 
-1. El facilitador abre `/facilitador`, entra con el PIN y deja la proyección en `/proyeccion`.
-2. Los estudiantes entran con su nombre oficial y esperan en la sala.
-3. El facilitador lanza el **tutorial**; cada jugador hace una práctica de 30 s (sin puntos).
-4. (Opcional) En la pestaña **Configuración** del panel el facilitador ajusta las reglas antes de iniciar: duración, máximo de jugadores, meta de tareas, niveles e incidentes. Solo se puede cambiar en sala y tutorial; «Valores por defecto» vuelve a las reglas del diseño.
-5. Cuando están listos, **Iniciar auditoría**: 20 minutos por defecto, dificultad creciente, dos incidentes cooperativos (6:00 y 13:00).
-6. Al terminar (cobertura 100 %, tiempo agotado o decisión del facilitador) se muestra el informe con podio, reconocimientos y medalla del equipo.
-7. El facilitador descarga el Excel (todos los resultados o solo el podio). El respaldo JSON y un Excel se guardan además en `data/sessions/`.
+1. El docente abre `/facilitador` con el PIN, puede ajustar la **Configuración** (duración, niveles, incidentes) y deja la proyección en `/proyeccion` con el QR.
+2. Cada estudiante entra con su nombre oficial desde su propio dispositivo, ve el tutorial, hace una práctica (sin puntos) y pulsa **Iniciar auditoría** cuando quiera. El reloj es solo suyo (45 minutos por defecto).
+3. Juega a su ritmo: elige departamento y tarea, investiga, decide, redacta y se autoevalúa. Aparece un incidente individual (publicación sin aprobación) a los 15 y a los 31 minutos.
+4. Al terminar (20 tareas hechas, tiempo agotado o cuando decida) ve su informe: puntos, decisiones correctas, razonamiento, no conformidades, dictamen y medalla.
+5. El docente ve cómo va cada estudiante y descarga el Excel con todos (**Resultados**, **Detalle** con el hallazgo de cada uno, **Controles** y **No conformidades**). «Terminar todas» cierra las auditorías en curso y «Borrar resultados» elimina todo del servidor. Los respaldos de cada auditoría se guardan en `data/sessions/`.
 
 ## Scripts
 
@@ -61,35 +60,35 @@ Variables de entorno opcionales: `PORT` (3000), `FACILITATOR_PIN`, `MAX_PLAYERS`
 | `npm run check-tasks -- <archivos>` | Valida uno o varios archivos de tarea sin necesitar el contenido completo |
 | `npm run validate:content` | Valida los JSON de `content/` (`-- --strict` exige `validated: true`) |
 | `npm run content:export-review` | Genera `docs/content-review.xlsx` para revisar el contenido |
-| `npm run bots -- --n 25 --fast` | Prueba de carga con bots: partida corta y rápida |
-| `npm run bots -- --n 25 --think 7000-15000 --rest 60000-90000` | Bots con ritmo de personas: dura casi los 20 min y cubre los dos incidentes. Dejar el equipo despierto mientras corre |
+| `npm run bots -- --n 25 --fast` | Prueba de carga: 25 bots, cada uno con su auditoría, a toda velocidad |
+| `npm run bots -- --n 25 --seconds 600 --think 4000-9000 --rest 3000-8000` | Bots con ritmo de personas durante 10 minutos (cubre un incidente). Dejar el equipo despierto mientras corre |
 | `npm run clean:sessions` | Borra los datos de sesiones anteriores (contienen nombres reales) |
 
 ## Agregar contenido (sin tocar código)
 
-- Una tarea nueva es un archivo `content/tasks/<id>.json` (ver el ejemplo en `02_GAME_DESIGN.md` §10). Debe tener al menos 8 evidencias: 3 de dificultad 1, 3 de 2 y 2 de 3. Las tareas jugables llevan `order` (1, 2, 3…): es su posición en la cadena de su departamento, sin huecos ni repetidos; el incidente y la práctica no lo llevan. El control principal va primero en `controlIds`.
-- Los controles se declaran en `content/controls.json`. Una tarea con varios controles necesita `controlId` en cada evidencia (salvo en `recognize`).
-- Cada tarea elige una plantilla con `"template"`. Qué campos lleva cada evidencia:
+- Una tarea nueva es un archivo `content/tasks/<id>.json`. Cada tarea es de **un control** (`controlIds` con uno solo) y trae un banco de **al menos 4 casos** (se recomiendan 5) con al menos uno de dificultad 1, uno de 2 y uno de 3; al jugarla se sortean 2 o 3 según el nivel.
+- Los controles se declaran en `content/controls.json`. Todas las tareas usan `"template": "case"`.
+- Campos de cada caso (`evidences`):
 
-| `template` | Se juega como | Campos de la evidencia (además de `id`, `text`, `difficulty`, `why`, `validated`) |
-|---|---|---|
-| `classify` | Cumple / No cumple / No aplica | `answer`: una de las `categories` de la tarea |
-| `recognize` | Elegir el control de la situación | `options` (2 a 4 controles) y `answer` (uno de ellos) |
-| `matrix` | Unir situaciones con controles | `rows` (`id`, `label`), `options` y `answer` = `fila:control;fila:control` |
-| `table_review` | Marcar las filas que no cumplen | `table` (`columns`, `rows` con `id` y `cells`) y `answer` = ids separados por coma |
-| `hotspots` | Marcar los objetos con problema | `spots` (`id`, `kind`, `name`, `detail`) y `answer` = ids separados por coma |
-| `sequence` | Ordenar los pasos de un proceso | `steps` **en el orden correcto** y `answer` = ids unidos con `>` |
+| Campo | Qué es |
+|---|---|
+| `id`, `difficulty` (1 a 3), `validated` | Identificador único en todo el proyecto, dificultad y si ya se revisó |
+| `text` | La situación, en términos **generales** (el dato decisivo no va aquí) |
+| `records` | 3 o 4 registros de la empresa (`id`, `name`, `detail`); `key: true` en 1 o 2: los que aportan el hecho decisivo. Se pueden consultar 2 por caso |
+| `answer` | `conformidad`, `no_conformidad` o `no_aplica` (se califica sola) |
+| `why` | Por qué esa es la decisión |
+| `criteria` | 2 a 4 criterios de una buena redacción, para la autoevaluación |
+| `model` | Hallazgo modelo (qué se encontró, por qué importa y qué se recomienda) |
 
-  El detalle y las reglas de validación están en `documentation/04_TECHNICAL_GUIDELINES.md` §12.1. Los tipos de objeto de `hotspots` (`kind`) son: `screen`, `note`, `paper`, `usb`, `door`, `cabinet`, `badge`, `camera`, `laptop` y `server`.
-- Todo contenido nuevo nace con `"validated": false`; se revisa contra ISO/IEC 27002:2022 (`npm run content:export-review`) y se marca `true`. El contenido actual está validado: ver `docs/VALIDACION_CONTENIDO.md`.
-- Ejecuta `npm run validate:content` y reinicia el servidor.
+- Todo contenido nuevo nace con `"validated": false`; se revisa contra ISO/IEC 27002:2022 (`npm run content:export-review`) y se marca `true`. Ver `docs/VALIDACION_CONTENIDO.md`.
+- Ejecuta `npm run check-tasks -- content/tasks/<archivo>.json` mientras lo escribes, `npm run validate:content` al terminar y reinicia el servidor.
 
 ## Estructura
 
 ```
 shared/      tipos, constantes de reglas y esquemas zod (usados por cliente y servidor)
-server/      Express + Socket.IO; lógica pura en src/game, sala en src/room, Excel en src/export
-client/      React + Vite; pantallas en src/screens, plantillas de minijuego en src/templates
+server/      Express + Socket.IO; lógica pura en src/game, una sala por estudiante y el concentrador en src/room, Excel y respaldos en src/export
+client/      React + Vite; pantallas en src/screens, el caso (investigar, decidir y redactar) en src/components/CaseView.tsx
 content/     departamentos, controles, NPC y tareas (JSON)
 scripts/     validación de contenido, exportación para revisión, bots y limpieza
 documentation/  documentos de diseño y notas de implementación
@@ -99,4 +98,4 @@ data/sessions/  respaldos y Excel de cada sesión (no se versionan)
 
 ## Licencias
 
-Solo software libre. Fuentes (`@fontsource`, SIL OFL), React, Vite, Zustand, dnd-kit, Socket.IO, Express, zod, exceljs y qrcode (MIT). Los efectos de sonido se generan en el navegador con Web Audio y los sprites son figuras de código. Ver [docs/ASSETS_LICENSES.md](docs/ASSETS_LICENSES.md).
+Solo software libre. Fuentes (`@fontsource`, SIL OFL), React, Vite, Zustand, Socket.IO, Express, zod, exceljs y qrcode (MIT). Los efectos de sonido se generan en el navegador con Web Audio y los sprites son figuras de código. Ver [docs/ASSETS_LICENSES.md](docs/ASSETS_LICENSES.md).

@@ -2,74 +2,89 @@
   "id": "practica",
   "department": "gerencia",
   "controlIds": ["A.5.1"],
-  "template": "classify",
+  "template": "case",
   "title": "Práctica",
-  "npcLine": "Marta: «Tranquilo, esto es un ensayo. Lee cada frase y decide.»",
-  "categories": ["conformidad", "no_conformidad", "no_aplica"],
+  "npcLine": "Marta: «Tranquilo, esto es un ensayo. Lee cada situación, mira los registros y decide con calma.»",
   "isPractice": true,
   "evidences": [
     {
       "id": "PRA-01",
-      "text": "La política de seguridad de SERRANEXO está aprobada por la Gerencia General.",
+      "text": "La política general de seguridad de SERRANEXO está en el tablón. Marta quiere saber si tiene el respaldo de la dirección.",
       "answer": "conformidad",
       "difficulty": 1,
-      "why": "La política debe estar aprobada por la dirección; aquí lo está.",
+      "why": "La política debe estar aprobada por la dirección; aquí la aprobó la Gerente General y existe un acta que lo confirma.",
+      "criteria": [
+        { "id": "c1", "text": "Dice que la política v2.0 está aprobada por la Gerente General." },
+        { "id": "c2", "text": "Menciona el acta GG-07 como evidencia de esa aprobación." },
+        { "id": "c3", "text": "Recomienda conservar el acta y la fecha de aprobación a la vista." }
+      ],
+      "model": "Conformidad: la política general v2.0 está aprobada por la Gerente General, como confirma el acta GG-07. Recomiendo conservar el acta y mantener visible la fecha de aprobación.",
+      "records": [
+        { "id": "r1", "name": "Política general de seguridad", "detail": "v2.0 · Aprobada por la Gerente General · aprobada hace 8 meses.", "key": true },
+        { "id": "r2", "name": "Acta GG-07", "detail": "La Gerencia General aprueba la política v2.0 y ordena publicarla en el tablón. Firmada.", "key": true },
+        { "id": "r3", "name": "Calendario de capacitaciones", "detail": "Taller de buenas prácticas el próximo trimestre." },
+        { "id": "r4", "name": "Organigrama de SERRANEXO", "detail": "Gerencia General, Tecnología y TI, Operaciones, Seguridad de la Información y Atención al Cliente." }
+      ],
       "validated": true
     },
     {
       "id": "PRA-02",
-      "text": "La directriz de publicación nunca fue aprobada por la Gerencia.",
+      "text": "Los publicadores deben conocer las reglas de seguridad de la empresa. Marta pregunta si a ellos les llegó la política.",
       "answer": "no_conformidad",
-      "difficulty": 1,
-      "why": "Una directriz sin aprobación de la dirección no cumple la política.",
+      "difficulty": 2,
+      "why": "La política debe comunicarse a todos los roles a los que aplica y dejar constancia; a los publicadores no se les envió.",
+      "criteria": [
+        { "id": "c1", "text": "Dice que no hay envío registrado de la política a los publicadores." },
+        { "id": "c2", "text": "Cita el mensaje de pub-01 que confirma que no la recibió." },
+        { "id": "c3", "text": "Recomienda enviarla a los publicadores y guardar el acuse de recibo." }
+      ],
+      "model": "Hallazgo: la política se envió con acuse a revisores, desarrolladores y operadores, pero no hay envío registrado a los publicadores y pub-01 dice que nadie se la pasó. Recomiendo enviarla de inmediato a los publicadores y guardar el acuse de recibo.",
+      "records": [
+        { "id": "r1", "name": "Registro de envíos de la política", "detail": "Revisores: enviada, con acuse. Desarrolladores: enviada, con acuse. Operadores: enviada, con acuse. Publicadores: sin envío registrado.", "key": true },
+        { "id": "r2", "name": "Mensaje de pub-01", "detail": "«Nadie me ha pasado la política; solo sé lo que me explicaron el primer día.»", "key": true },
+        { "id": "r3", "name": "Política general de seguridad", "detail": "v2.0. Debe comunicarse a todos los roles a los que aplica." },
+        { "id": "r4", "name": "Organigrama de SERRANEXO", "detail": "Dos publicadores activos: pub-01 y pub-02." }
+      ],
       "validated": true
     },
     {
       "id": "PRA-03",
-      "text": "Un desarrollador compartió su clave de acceso con un compañero.",
+      "text": "Un desarrollador compartió su clave de acceso con un compañero. Marta quiere saber si eso es un fallo de la política de seguridad.",
       "answer": "no_aplica",
       "difficulty": 1,
-      "why": "Es un tema de información de autenticación (A.5.17), no de la política en sí.",
+      "why": "La política existe, está aprobada y comunicada, así que A.5.1 se cumple. Compartir una clave pertenece a la información de autenticación (A.5.17).",
+      "criteria": [
+        { "id": "c1", "text": "Reconoce que la política existe, está aprobada y fue comunicada." },
+        { "id": "c2", "text": "Identifica que el problema es compartir una clave (dev-03 con dev-05)." },
+        { "id": "c3", "text": "Lo deriva a información de autenticación (A.5.17) y recomienda cambiar la clave." }
+      ],
+      "model": "No aplica a A.5.1: la política está aprobada, vigente y comunicada con acuse, y ya prohíbe compartir claves. El problema es que dev-03 compartió su clave con dev-05, un asunto de información de autenticación (A.5.17). Recomiendo cambiar la clave y tratarlo en ese control.",
+      "records": [
+        { "id": "r1", "name": "Aviso de Seguridad de la Información", "detail": "dev-03 pasó su clave de acceso a dev-05 para terminar una tarea. Detectado en una revisión de cuentas.", "key": true },
+        { "id": "r2", "name": "Política general y acuses de recibo", "detail": "v2.0 aprobada, vigente y comunicada a todos los roles con acuse. Incluye la regla de no compartir claves.", "key": true },
+        { "id": "r3", "name": "Directorio de roles", "detail": "Desarrolladores: 8 · Revisores: 3 · Publicadores: 2 · Operadores: 4." },
+        { "id": "r4", "name": "Calendario de capacitaciones", "detail": "Taller de buenas prácticas el próximo trimestre." }
+      ],
       "validated": true
     },
     {
       "id": "PRA-04",
-      "text": "Cada rol recibió la política por correo y quedó registro del envío.",
+      "text": "Marta recuerda que la política debe revisarse cada cierto tiempo. Quiere saber si la última revisión se hizo a tiempo.",
       "answer": "conformidad",
-      "difficulty": 2,
-      "why": "La política se comunicó a quienes les aplica y hay constancia.",
-      "validated": true
-    },
-    {
-      "id": "PRA-05",
-      "text": "La política debe revisarse cada año, pero lleva cuatro sin revisarse.",
-      "answer": "no_conformidad",
-      "difficulty": 2,
-      "why": "La revisión planificada no se hizo.",
-      "validated": true
-    },
-    {
-      "id": "PRA-06",
-      "text": "Al cambiar la arquitectura de la aplicación, la Gerencia revisó la política y aprobó una versión nueva.",
-      "answer": "conformidad",
-      "difficulty": 2,
-      "why": "La política se revisa ante cambios importantes, y la versión nueva quedó aprobada.",
-      "validated": true
-    },
-    {
-      "id": "PRA-07",
-      "text": "Los revisores no conocen la directriz de aprobación de cambios porque nadie se la comunicó.",
-      "answer": "no_conformidad",
       "difficulty": 3,
-      "why": "Una directriz que no llega al rol que debe aplicarla incumple la comunicación exigida.",
-      "validated": true
-    },
-    {
-      "id": "PRA-08",
-      "text": "Se publicó un cambio en producción sin que existiera ticket de solicitud.",
-      "answer": "no_aplica",
-      "difficulty": 3,
-      "why": "Es un asunto de gestión de cambios (A.8.32), no de la política de seguridad.",
+      "why": "La política debe revisarse a intervalos planificados; el plan fija una revisión anual y la última se hizo hace 4 meses, con acta.",
+      "criteria": [
+        { "id": "c1", "text": "Dice que el plan fija una revisión anual de la política." },
+        { "id": "c2", "text": "Cita el acta de la revisión hecha hace 4 meses, firmada y fechada." },
+        { "id": "c3", "text": "Recomienda programar la próxima revisión y seguir dejando acta." }
+      ],
+      "model": "Conformidad: el plan de la Gerencia fija una revisión anual de la política y la última se hizo hace 4 meses, con acta firmada y fechada, sin cambios. Recomiendo programar la próxima revisión y seguir dejando acta.",
+      "records": [
+        { "id": "r1", "name": "Plan anual de la Gerencia", "detail": "Política general: revisión anual · Responsable: Gerente General.", "key": true },
+        { "id": "r2", "name": "Acta de revisión de la política", "detail": "Hace 4 meses la Gerente General y la responsable de seguridad revisaron la política v2.0 y la mantuvieron sin cambios. Acta firmada y fechada.", "key": true },
+        { "id": "r3", "name": "Política general de seguridad", "detail": "v2.0 · aprobada hace 8 meses." },
+        { "id": "r4", "name": "Tablón de políticas", "detail": "Muestra la política v2.0 vigente." }
+      ],
       "validated": true
     }
   ]

@@ -1,10 +1,11 @@
 import type { ANSWERS, DEPARTMENT_IDS, FACILITATOR_ACTIONS, TEMPLATES } from './constants';
 import type {
+  AssessPayload,
   ControlDef,
+  CriterionDef,
   DepartmentDef,
+  InspectPayload,
   NpcDef,
-  SpotDef,
-  TableData,
   TaskSubmitPayload,
 } from './schemas';
 
@@ -30,7 +31,6 @@ export type AuditOpinion = 'conforme' | 'observaciones' | 'no_conforme';
 export type PlayerStage = 'lobby' | 'tutorial' | 'practice' | 'ready' | 'playing';
 export type EndReason = 'complete' | 'time' | 'facilitator';
 export type Medal = 'oro' | 'plata' | 'bronce';
-export type AwardId = 'eagle_eye' | 'lightning' | 'all_terrain' | 'sniper' | 'team_spirit';
 
 export type ErrorCode =
   | 'INVALID_PAYLOAD'
@@ -52,8 +52,7 @@ export type ErrorCode =
   | 'INSTANCE_NOT_FOUND'
   | 'INSTANCE_NOT_YOURS'
   | 'ALREADY_SUBMITTED'
-  | 'TASK_DONE'
-  | 'TASK_LOCKED';
+  | 'TASK_DONE';
 
 export type AckResponse<T> =
   { ok: true; data: T } | { ok: false; error: { code: ErrorCode; message: string } };
@@ -143,31 +142,26 @@ export interface TaskCard {
   template: Template;
   controlIds: string[];
   title: string;
-  /** Cuántos auditores del equipo la han completado. */
-  timesDone: number;
   isIncident: boolean;
-  /** Para este jugador: hecha, disponible (la siguiente de la cadena) o bloqueada. */
-  status: 'done' | 'available' | 'locked';
-  /** Posición en la cadena del departamento (0 en el incidente). */
-  order: number;
+  /** Para este jugador: ya hecha (no se puede repetir) o disponible. */
+  status: 'done' | 'available';
   /** No conformidad registrada si ya la hizo. */
   nc: NcLevel | null;
 }
 
 // ---------- Tareas ----------
 
-/** Evidencia tal como la ve el jugador: sin respuesta ni motivo. */
+/** Registro que el jugador puede solicitar: solo se conoce el nombre hasta pedirlo. */
+export interface PublicRecord {
+  id: string;
+  name: string;
+}
+
+/** Caso tal como lo ve el jugador: sin respuesta, motivo, criterios ni modelo. */
 export interface PublicEvidence {
   id: string;
   text: string;
-  options?: string[];
-  /** Control al que pertenece la evidencia, cuando la tarea cubre varios. */
-  controlId?: string;
-  rows?: { id: string; label: string }[];
-  table?: TableData;
-  spots?: SpotDef[];
-  /** Pasos de `sequence` ya mezclados. */
-  steps?: { id: string; label: string }[];
+  records: PublicRecord[];
 }
 
 export interface TaskInstancePublic {
@@ -182,20 +176,42 @@ export interface TaskInstancePublic {
   level: Level;
   durationMs: number;
   remainingMs: number;
-  categories?: Answer[];
+  /** Registros que se pueden solicitar por caso. */
+  queryLimit: number;
   evidences: PublicEvidence[];
+}
+
+/** Contenido de un registro solicitado, con las consultas que quedan para ese caso. */
+export interface RecordOpened {
+  id: string;
+  name: string;
+  detail: string;
+  queriesLeft: number;
+}
+
+export interface ResultRecord {
+  id: string;
+  name: string;
+  detail: string;
+  key: boolean;
+  /** El jugador lo solicitó. */
+  consulted: boolean;
 }
 
 export interface ResultItem {
   evidenceId: string;
   text: string;
-  given: string | null;
-  answer: string;
-  /** Texto legible de las respuestas de las plantillas con varias partes. */
-  givenLabel?: string;
-  answerLabel?: string;
+  given: Answer | null;
+  answer: Answer;
+  /** Hallazgo que redactó el jugador. */
+  note: string;
+  /** Decisión correcta. */
   correct: boolean;
   why: string;
+  /** Hallazgo modelo y criterios para la autoevaluación. */
+  model: string;
+  criteria: CriterionDef[];
+  records: ResultRecord[];
 }
 
 export interface TaskResult {
@@ -222,33 +238,37 @@ export interface TaskResult {
   nc?: NcLevel;
   /** Puntos descontados por la no conformidad. */
   ncPenalty?: number;
+  /** Puntos máximos que puede ganar la autoevaluación (0 en la práctica). */
+  reasoningMax: number;
   incident?: { joined: boolean; participants: number; needed: number };
+}
+
+/** Resultado de la autoevaluación de una tarea. */
+export interface AssessResult {
+  reasoningPoints: number;
+  met: number;
+  total: number;
+  totalPoints: number;
 }
 
 // ---------- Informe final ----------
 
-export interface RankingEntry {
-  rank: number;
+export interface PlayerSummary {
   playerId: string;
   name: string;
   palette: number;
   points: number;
+  /** Decisiones correctas / casos. */
   accuracy: number | null;
+  /** Criterios cumplidos / criterios de los casos acertados, según la autoevaluación. */
+  reasoning: number | null;
   tasks: number;
   incidentTasks: number;
   avgTaskMs: number | null;
   totalTimeMs: number;
   tasksByDept: Record<DepartmentId, number>;
-  awards: AwardId[];
   ncMajor: number;
   ncMinor: number;
-}
-
-export interface AwardResult {
-  id: AwardId;
-  playerId: string | null;
-  name: string | null;
-  value: number | null;
 }
 
 export interface ControlStat {
@@ -283,21 +303,18 @@ export interface Report {
   status: 'complete' | 'partial';
   endReason: EndReason;
   medal: Medal;
-  teamAccuracy: number | null;
+  accuracy: number | null;
+  reasoning: number | null;
   coverage: CoverageInfo;
-  ranking: RankingEntry[];
-  podium: RankingEntry[];
-  awards: AwardResult[];
+  summary: PlayerSummary;
   deptAccuracy: Record<DepartmentId, number | null>;
   controlStats: ControlStat[];
   worstControls: ControlStat[];
-  /** No conformidades del equipo y dictamen de la auditoría. */
+  /** No conformidades y dictamen de la auditoría. */
   ncMajor: number;
   ncMinor: number;
   ncByControl: NcStat[];
   opinion: AuditOpinion;
-  playersAtStart: number;
-  playersAtEnd: number;
   disconnections: number;
   incidents: IncidentSummary[];
   startedAt: number | null;
@@ -305,28 +322,34 @@ export interface Report {
   totalTasks: number;
 }
 
-// ---------- Facilitador ----------
+// ---------- Docente ----------
 
 export interface FacilitatorPlayer {
   id: string;
   name: string;
   connected: boolean;
+  /** Estado de su auditoría. */
+  audit: SessionState;
   stage: PlayerStage;
   department: DepartmentId | null;
   tasks: number;
   points: number;
   accuracy: number | null;
+  ncMajor: number;
+  ncMinor: number;
+  remainingMs: number;
+  /** Avance de cobertura de su auditoría (0 a 1). */
+  coverage: number;
 }
 
-/** Reglas de la partida ajustables por el facilitador (valores por defecto en constants.ts). */
+/** Reglas de la auditoría ajustables por el docente (valores por defecto en constants.ts). */
 export interface GameSettings {
   matchSeconds: number;
+  /** Auditorías simultáneas que admite el servidor. */
   maxPlayers: number;
-  /** Meta de cobertura: tareas por jugador (T = jugadores × este valor). */
-  tasksPerPlayer: number;
   levels: Record<Level, { n: number; seconds: number }>;
   levelThresholds: { advanced: number; critical: number };
-  incidents: { startsSec: number[]; windowSec: number; playersNeeded: number; points: number };
+  incidents: { startsSec: number[]; windowSec: number; points: number };
 }
 
 export interface FacilitatorState {
@@ -335,8 +358,8 @@ export interface FacilitatorState {
   stats: {
     total: number;
     connected: number;
-    ready: number;
     playing: number;
+    finished: number;
     tasksCompleted: number;
   };
 }
@@ -366,6 +389,8 @@ export interface ServerToClientEvents {
   'incident:end': (payload: { id: number; success: boolean }) => void;
   'game:end': (report: Report) => void;
   'facilitator:state': (state: FacilitatorState) => void;
+  /** El docente borró los resultados: la auditoría de esta persona ya no existe. */
+  'audit:cleared': () => void;
 }
 
 export interface ClientToServerEvents {
@@ -375,11 +400,16 @@ export interface ClientToServerEvents {
   'facilitator:auth': (payload: { pin: string }, ack: Ack<{ catalog: Catalog }>) => void;
   'facilitator:action': (payload: { action: FacilitatorAction }, ack: Ack<null>) => void;
   'facilitator:settings': (payload: GameSettings, ack: Ack<null>) => void;
+  'audit:start': (payload: Record<string, never>, ack: Ack<null>) => void;
+  'audit:resume': (payload: Record<string, never>, ack: Ack<null>) => void;
+  'audit:end': (payload: Record<string, never>, ack: Ack<null>) => void;
   'practice:request': (payload: Record<string, never>, ack: Ack<TaskInstancePublic>) => void;
   'practice:submit': (payload: TaskSubmitPayload, ack: Ack<TaskResult>) => void;
   'dept:enter': (payload: { department: DepartmentId }, ack: Ack<TaskCard[]>) => void;
   'task:request': (payload: { taskId: string }, ack: Ack<TaskInstancePublic>) => void;
+  'evidence:inspect': (payload: InspectPayload, ack: Ack<RecordOpened>) => void;
   'task:submit': (payload: TaskSubmitPayload, ack: Ack<TaskResult>) => void;
+  'task:assess': (payload: AssessPayload, ack: Ack<AssessResult>) => void;
 }
 
 export type ServerEventName = keyof ServerToClientEvents;

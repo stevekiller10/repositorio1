@@ -55,17 +55,22 @@ export function TutorialScreen() {
   );
 }
 
-/** Espera tras la práctica hasta que el facilitador inicie la auditoría. */
+/** Tras la práctica: la persona empieza su auditoría cuando quiera. */
 export function ReadyScreen() {
+  const start = useGame((s) => s.startAudit);
+  const busy = useGame((s) => s.busy);
   return (
     <div className="screen center-screen">
       <Panel className="tutorial-panel">
         <h2 className="screen-title">{es.tutorial.readyTitle}</h2>
-        <p className="waiting">
-          {es.tutorial.readyText}
-          <span className="dots" aria-hidden="true" />
-        </p>
+        <p className="help-text">{es.tutorial.readyText}</p>
         <p className="help-note">{es.context}</p>
+        <div className="tutorial-nav">
+          <span />
+          <Button tone="green" disabled={busy} autoFocus onClick={() => void start()}>
+            {es.buttons.startAudit}
+          </Button>
+        </div>
       </Panel>
     </div>
   );

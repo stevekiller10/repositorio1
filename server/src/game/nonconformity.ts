@@ -1,5 +1,5 @@
 import { AUDIT_OPINION_RULES, NC_RULES } from '@auditas/shared';
-import type { AuditOpinion, NcLevel, Template } from '@auditas/shared';
+import type { AuditOpinion, NcLevel } from '@auditas/shared';
 
 export interface NcItem {
   correct: boolean;
@@ -10,20 +10,17 @@ export interface NcItem {
 /**
  * No conformidad de una tarea terminada:
  * - ninguna: todo correcto;
- * - mayor: se erró más de un tercio de las evidencias, no se respondió nada, o (en `classify`)
- *   se dio por conforme algo que en realidad incumplía (un hallazgo real sin detectar);
+ * - mayor: se erró más de la mitad de los casos, no se respondió nada, o se dio por conforme
+ *   algo que en realidad incumplía (un hallazgo real sin detectar);
  * - menor: cualquier otro error.
  */
-export function classifyNc(template: Template, items: readonly NcItem[]): NcLevel {
+export function classifyNc(items: readonly NcItem[]): NcLevel {
   const total = items.length;
   const wrong = items.filter((i) => !i.correct).length;
   if (total === 0 || wrong === 0) return 'none';
   if (items.every((i) => i.given === null)) return 'major';
   if (wrong / total > NC_RULES.minorMaxWrongShare) return 'major';
-  if (
-    template === 'classify' &&
-    items.some((i) => !i.correct && i.answer === 'no_conformidad' && i.given === 'conformidad')
-  ) {
+  if (items.some((i) => !i.correct && i.answer === 'no_conformidad' && i.given === 'conformidad')) {
     return 'major';
   }
   return 'minor';

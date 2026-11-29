@@ -16,7 +16,6 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   NOT_IN_TUTORIAL: 'La práctica solo está disponible durante el tutorial.',
   TASK_NOT_FOUND: 'Esa tarea no existe.',
   TASK_DONE: 'Ya completaste esta tarea.',
-  TASK_LOCKED: 'Completa antes la tarea anterior de este departamento.',
   INCIDENT_NOT_ACTIVE: 'No hay un incidente activo.',
   INCIDENT_ALREADY_JOINED: 'Ya aportaste a este incidente.',
   INSTANCE_NOT_FOUND: 'Esa tarea ya no está abierta.',

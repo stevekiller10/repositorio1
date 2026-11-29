@@ -1,18 +1,14 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { DEPARTMENT_IDS } from '@auditas/shared';
-import type { FacilitatorAction } from '@auditas/shared';
-import { MatchClock } from '../components/Panels';
-import { Button, Chip, CoverageBar, Panel } from '../components/ui';
-import { es, formatPct, formatPoints } from '../i18n/es';
+import { Button, Chip, Panel } from '../components/ui';
+import { es, formatClock, formatPct, formatPoints } from '../i18n/es';
 import { getStoredPin, useGame } from '../store/game';
-import { ReportView } from './ReportView';
 import { SettingsPanel } from './SettingsPanel';
 
-async function downloadExcel(scope: 'all' | 'podium'): Promise<void> {
+async function downloadExcel(): Promise<void> {
   const { pushToast } = useGame.getState();
   try {
-    const res = await fetch(`/api/export?scope=${scope}`, {
+    const res = await fetch('/api/export', {
       headers: { 'x-facilitator-pin': getStoredPin() ?? '' },
     });
     if (res.status === 409) return pushToast(es.facilitator.exportNone, 'bad');
@@ -72,66 +68,30 @@ function PinGate() {
   );
 }
 
-function ExportButtons() {
-  return (
-    <div className="export-buttons">
-      <Button className="btn-small" onClick={() => void downloadExcel('all')}>
-        {es.buttons.downloadAll}
-      </Button>
-      <Button tone="ghost" className="btn-small" onClick={() => void downloadExcel('podium')}>
-        {es.buttons.downloadPodium}
-      </Button>
-    </div>
-  );
-}
-
-const STAGE_TONE: Record<string, string> = {
-  lobby: 'var(--color-soft)',
-  tutorial: 'var(--color-na)',
-  practice: 'var(--color-na)',
-  ready: 'var(--color-ok)',
-  playing: 'var(--color-time)',
+const AUDIT_TONE: Record<string, string> = {
+  TUTORIAL: 'var(--color-na)',
+  PLAYING: 'var(--color-time)',
+  PAUSED: 'var(--color-bad)',
+  ENDED: 'var(--color-ok)',
 };
 
-/** S11: panel del facilitador. */
+/** S11: panel del docente. Cada estudiante juega su propia auditoría; aquí se ven y se descargan. */
 export function FacilitatorScreen() {
   const authed = useGame((s) => s.facAuthed);
-  const state = useGame((s) => s.state);
+  const catalog = useGame((s) => s.catalog);
   const fac = useGame((s) => s.facilitator);
-  const report = useGame((s) => s.report);
   const act = useGame((s) => s.facilitatorAction);
-  const [showReport, setShowReport] = useState(false);
   const [tab, setTab] = useState<'players' | 'settings'>('players');
 
   if (!authed) return <PinGate />;
-  if (!state) return null;
+  if (!fac) return null;
 
-  const st = state.state;
-  const run = (action: FacilitatorAction, confirmText?: string) => {
-    if (confirmText && !window.confirm(confirmText)) return;
-    void act(action);
+  const total = catalog?.tasks.filter((t) => !t.isIncident && !t.isPractice).length ?? 0;
+  const players = fac.players;
+  const stats = fac.stats;
+  const run = (action: 'end' | 'reset', confirmText: string) => {
+    if (window.confirm(confirmText)) void act(action);
   };
-
-  if (st === 'ENDED' && report && showReport) {
-    return (
-      <div className="fac-report">
-        <ReportView
-          report={report}
-          actions={
-            <>
-              <ExportButtons />
-              <Button tone="ghost" className="btn-small" onClick={() => setShowReport(false)}>
-                {es.facilitator.title}
-              </Button>
-            </>
-          }
-        />
-      </div>
-    );
-  }
-
-  const players = fac?.players ?? [];
-  const stats = fac?.stats;
 
   return (
     <div className="screen fac-screen">
@@ -140,103 +100,58 @@ export function FacilitatorScreen() {
           <h1 className="logo small">{es.facilitator.title}</h1>
           <p className="tagline">{es.gameName}</p>
         </div>
-        <MatchClock />
-        <Chip color="var(--color-time)">{es.states[st] ?? st}</Chip>
+        <Chip color="var(--color-time)">
+          {es.facilitator.students}: {stats.total}
+        </Chip>
       </header>
 
       <div className="fac-body">
         <Panel className="fac-controls">
-          <h2 className="panel-title">{es.facilitator.flow}</h2>
-          <div className="fac-buttons">
-            <Button disabled={st !== 'LOBBY'} onClick={() => run('tutorial')}>
-              {es.buttons.tutorial}
-            </Button>
-            <Button
-              tone="green"
-              disabled={(st !== 'TUTORIAL' && st !== 'LOBBY') || (stats?.connected ?? 0) === 0}
-              onClick={() => run('start')}
-            >
-              {es.buttons.startAudit}
-            </Button>
-            {st === 'PAUSED' ? (
-              <Button tone="blue" onClick={() => run('resume')}>
-                {es.buttons.resume}
-              </Button>
-            ) : (
-              <Button tone="ghost" disabled={st !== 'PLAYING'} onClick={() => run('pause')}>
-                {es.buttons.pause}
-              </Button>
-            )}
-            <Button
-              tone="red"
-              disabled={st !== 'PLAYING' && st !== 'PAUSED'}
-              onClick={() => run('end', es.facilitator.confirmEnd)}
-            >
-              {es.buttons.end}
-            </Button>
-            <Button
-              tone="ghost"
-              onClick={() => run('reset', st === 'LOBBY' ? undefined : es.facilitator.confirmReset)}
-            >
-              {es.buttons.newSession}
-            </Button>
-            <Button
-              tone="blue"
-              disabled={(stats?.connected ?? 0) === 0}
-              onClick={() => run('restart', es.facilitator.confirmRestart(st))}
-            >
-              {es.buttons.playAgain}
-            </Button>
-          </div>
-
+          <p className="help-text">{es.facilitator.howTo}</p>
           <dl className="fac-stats">
             <div>
               <dt>{es.facilitator.connected}</dt>
-              <dd>{stats?.connected ?? 0}</dd>
-            </div>
-            <div>
-              <dt>{es.facilitator.ready}</dt>
-              <dd>{stats?.ready ?? 0}</dd>
+              <dd>{stats.connected}</dd>
             </div>
             <div>
               <dt>{es.facilitator.playing}</dt>
-              <dd>{stats?.playing ?? 0}</dd>
+              <dd>{stats.playing}</dd>
+            </div>
+            <div>
+              <dt>{es.facilitator.finished}</dt>
+              <dd>{stats.finished}</dd>
             </div>
             <div>
               <dt>{es.facilitator.tasks}</dt>
-              <dd>{stats?.tasksCompleted ?? 0}</dd>
+              <dd>{stats.tasksCompleted}</dd>
             </div>
           </dl>
 
-          <p className="kicker">{es.map.coverage}</p>
-          <div className="fac-cov">
-            <CoverageBar value={state.coverage.total} blocks={24} label={es.map.coverage} />
-            <span className="coverage-total">{formatPct(state.coverage.total)}</span>
-          </div>
-          <ul className="fac-dept-list">
-            {DEPARTMENT_IDS.map((d) => (
-              <li key={d}>
-                <span>{es.departments[d].short}</span>
-                <span style={{ color: `var(--color-${d})` }}>
-                  {state.completed[d]}/{state.targets[d]} · {formatPct(state.coverage.byDept[d])}
-                </span>
-              </li>
-            ))}
-          </ul>
-          {state.incident && (
-            <p className="help-note">
-              {es.map.incidentTitle}:{' '}
-              {es.map.incidentProgress(state.incident.participants, state.incident.needed)}
-            </p>
-          )}
-
           <h2 className="panel-title">{es.facilitator.export}</h2>
-          <ExportButtons />
-          {st === 'ENDED' && report && (
-            <Button tone="ghost" className="btn-small" onClick={() => setShowReport(true)}>
-              {es.report.title}
+          <div className="export-buttons">
+            <Button className="btn-small" onClick={() => void downloadExcel()}>
+              {es.buttons.downloadAll}
             </Button>
-          )}
+          </div>
+
+          <div className="fac-buttons">
+            <Button
+              tone="red"
+              className="btn-small"
+              disabled={stats.playing === 0}
+              onClick={() => run('end', es.facilitator.confirmEnd)}
+            >
+              {es.buttons.endAll}
+            </Button>
+            <Button
+              tone="ghost"
+              className="btn-small"
+              disabled={stats.total === 0}
+              onClick={() => run('reset', es.facilitator.confirmClear)}
+            >
+              {es.buttons.clearAll}
+            </Button>
+          </div>
           <p className="help-note">{es.facilitator.cleanHint}</p>
         </Panel>
 
@@ -261,12 +176,8 @@ export function FacilitatorScreen() {
               {es.facilitator.tabSettings}
             </button>
           </div>
-          {tab === 'settings' && fac ? (
-            <SettingsPanel
-              server={fac.settings}
-              editable={st === 'LOBBY' || st === 'TUTORIAL'}
-              connected={stats?.connected ?? 0}
-            />
+          {tab === 'settings' ? (
+            <SettingsPanel server={fac.settings} />
           ) : players.length === 0 ? (
             <p className="help-text">{es.facilitator.noPlayers}</p>
           ) : (
@@ -275,11 +186,13 @@ export function FacilitatorScreen() {
                 <thead>
                   <tr>
                     <th>{es.facilitator.colName}</th>
-                    <th>{es.facilitator.colStage}</th>
-                    <th>{es.facilitator.colDept}</th>
+                    <th>{es.facilitator.colState}</th>
                     <th>{es.facilitator.colTasks}</th>
+                    <th>{es.facilitator.colCoverage}</th>
                     <th>{es.facilitator.colPts}</th>
                     <th>{es.facilitator.colAcc}</th>
+                    <th>{es.facilitator.colNc}</th>
+                    <th>{es.facilitator.colTime}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -287,13 +200,23 @@ export function FacilitatorScreen() {
                     <tr key={p.id} className={p.connected ? '' : 'away'}>
                       <td>
                         {p.name}
-                        {!p.connected && <em> · {es.facilitator.offline}</em>}
+                        {!p.connected && p.audit !== 'ENDED' && (
+                          <em> · {es.facilitator.offline}</em>
+                        )}
                       </td>
-                      <td style={{ color: STAGE_TONE[p.stage] }}>{es.stages[p.stage]}</td>
-                      <td>{p.department ? es.departments[p.department].short : '—'}</td>
-                      <td>{p.tasks}</td>
+                      <td style={{ color: AUDIT_TONE[p.audit] }}>
+                        {es.states[p.audit] ?? p.audit}
+                      </td>
+                      <td>
+                        {p.tasks}/{total}
+                      </td>
+                      <td>{formatPct(p.coverage)}</td>
                       <td>{formatPoints(p.points)}</td>
                       <td>{formatPct(p.accuracy)}</td>
+                      <td>
+                        {p.ncMajor} / {p.ncMinor}
+                      </td>
+                      <td>{p.audit === 'PLAYING' ? formatClock(p.remainingMs) : '—'}</td>
                     </tr>
                   ))}
                 </tbody>

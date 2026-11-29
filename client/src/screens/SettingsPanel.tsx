@@ -65,15 +65,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** Configuración de la partida: se edita antes de iniciar la auditoría. */
-export function SettingsPanel({
-  server,
-  editable,
-  connected,
-}: {
-  server: GameSettings;
-  editable: boolean;
-  connected: number;
-}) {
+export function SettingsPanel({ server }: { server: GameSettings }) {
   const save = useGame((s) => s.facilitatorSettings);
   const [draft, setDraft] = useState<GameSettings | null>(null);
   // Cambia al guardar o descartar para volver a pintar los campos con los valores vigentes.
@@ -104,20 +96,11 @@ export function SettingsPanel({
     if (okSaved) reload(null);
   };
 
-  const off = !editable;
+  const off = false;
   const startsText = current.incidents.startsSec.map(minutes).join(', ');
-  const target =
-    Math.max(1, connected) * (Number.isFinite(current.tasksPerPlayer) ? current.tasksPerPlayer : 0);
-
   return (
     <div className="settings" key={formKey}>
-      {off ? (
-        <p className="help-note settings-lock" role="status">
-          {es.settings.locked}
-        </p>
-      ) : (
-        <p className="help-note">{es.settings.intro}</p>
-      )}
+      <p className="help-note">{es.settings.intro}</p>
 
       <Section title={es.settings.match}>
         <Field
@@ -140,17 +123,7 @@ export function SettingsPanel({
           disabled={off}
           onChange={(n) => edit((s) => (s.maxPlayers = n))}
         />
-        <Field
-          id="set-per-player"
-          label={es.settings.tasksPerPlayer}
-          value={current.tasksPerPlayer}
-          min={L.tasksPerPlayer.min}
-          max={L.tasksPerPlayer.max}
-          disabled={off}
-          onChange={(n) => edit((s) => (s.tasksPerPlayer = n))}
-        />
       </Section>
-      <p className="help-note">{es.settings.targetNote(Math.max(1, connected), target)}</p>
 
       <Section title={es.settings.levels}>
         {LEVELS.map((lv) => (
@@ -232,15 +205,6 @@ export function SettingsPanel({
           max={L.windowSec.max}
           disabled={off}
           onChange={(n) => edit((s) => (s.incidents.windowSec = n))}
-        />
-        <Field
-          id="set-needed"
-          label={es.settings.needed}
-          value={current.incidents.playersNeeded}
-          min={L.playersNeeded.min}
-          max={L.playersNeeded.max}
-          disabled={off}
-          onChange={(n) => edit((s) => (s.incidents.playersNeeded = n))}
         />
         <Field
           id="set-points"

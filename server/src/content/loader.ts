@@ -3,6 +3,7 @@ import path from 'node:path';
 import {
   INCIDENT_DEPARTMENT,
   MIN_BANK_SIZE,
+  RECORD_QUERY_LIMIT,
   controlsFileSchema,
   departmentsFileSchema,
   npcsFileSchema,
@@ -71,165 +72,30 @@ function readRaw(contentDir: string, errors: string[]): RawFiles {
   };
 }
 
-const splitIds = (value: string, sep: string): string[] =>
-  value
-    .split(sep)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
-
-const EXTRA_FIELDS = ['options', 'rows', 'table', 'spots', 'steps'] as const;
-const ALLOWED_EXTRAS: Record<TaskDef['template'], readonly (typeof EXTRA_FIELDS)[number][]> = {
-  classify: [],
-  recognize: ['options'],
-  matrix: ['options', 'rows'],
-  table_review: ['table'],
-  hotspots: ['spots'],
-  sequence: ['steps'],
-};
-
 const hasDuplicates = (ids: readonly string[]): boolean => new Set(ids).size !== ids.length;
 
-/** Reglas de coherencia de las evidencias de una tarea, según su plantilla. */
+/** Reglas de coherencia de los casos de una tarea. */
 export function checkEvidences(task: TaskDef, where: string, errors: string[]): void {
   const bad = (ev: Evidence, msg: string) => errors.push(`${where}, evidencia ${ev.id}: ${msg}`);
 
-  if (task.template !== 'classify' && task.categories) {
-    errors.push(`${where}: "categories" solo aplica a la plantilla classify`);
-  }
-
   for (const ev of task.evidences) {
-    for (const key of EXTRA_FIELDS) {
-      if (ev[key] && !ALLOWED_EXTRAS[task.template].includes(key)) {
-        bad(ev, `"${key}" no aplica a la plantilla ${task.template}`);
-      }
+    if (hasDuplicates(ev.records.map((r) => r.id))) bad(ev, 'ids de registro repetidos');
+    if (hasDuplicates(ev.criteria.map((c) => c.id))) bad(ev, 'ids de criterio repetidos');
+    // El jugador puede consultar RECORD_QUERY_LIMIT registros: los clave deben caber en ese límite.
+    const keys = ev.records.filter((r) => r.key).length;
+    if (keys < 1) bad(ev, 'debe haber al menos un registro "key": true (el que aporta el hecho decisivo)');
+    if (keys > RECORD_QUERY_LIMIT) {
+      bad(ev, `hay ${keys} registros clave y solo se pueden consultar ${RECORD_QUERY_LIMIT}`);
     }
-    // Con varios controles en la tarea, cada evidencia dice a cuál pertenece (estadísticas por control).
-    if (task.template !== 'recognize') {
-      if (ev.controlId && !task.controlIds.includes(ev.controlId)) {
-        bad(ev, `controlId ${ev.controlId} no pertenece a la tarea`);
-      }
-      if (task.controlIds.length > 1 && !ev.controlId) {
-        bad(ev, 'falta "controlId" (la tarea tiene varios controles)');
-      }
-    }
-
-    switch (task.template) {
-      case 'classify': {
-        const cats = task.categories as string[] | undefined;
-        if (!cats) break;
-        if (!cats.includes(ev.answer)) bad(ev, `la respuesta "${ev.answer}" no está en categories`);
-        break;
-      }
-      case 'recognize': {
-        if (!ev.options) {
-          bad(ev, 'una tarea recognize necesita "options"');
-          break;
-        }
-        if (!ev.options.includes(ev.answer)) bad(ev, `la respuesta "${ev.answer}" no está en options`);
-        for (const o of ev.options) {
-          if (!task.controlIds.includes(o)) bad(ev, `la opción ${o} no está en controlIds de la tarea`);
-        }
-        if (hasDuplicates(ev.options)) bad(ev, 'opciones repetidas');
-        break;
-      }
-      case 'matrix': {
-        if (!ev.options || !ev.rows) {
-          bad(ev, 'una tarea matrix necesita "options" (controles) y "rows" (situaciones)');
-          break;
-        }
-        for (const o of ev.options) {
-          if (!task.controlIds.includes(o)) bad(ev, `la opción ${o} no está en controlIds de la tarea`);
-        }
-        if (hasDuplicates(ev.options)) bad(ev, 'opciones repetidas');
-        const rowIds = ev.rows.map((r) => r.id);
-        if (hasDuplicates(rowIds)) bad(ev, 'ids de fila repetidos');
-        const assigned = new Map<string, string>();
-        for (const pair of splitIds(ev.answer, ';')) {
-          const [row = '', option = ''] = pair.split(':');
-          if (assigned.has(row.trim())) bad(ev, `la fila ${row} aparece dos veces en la respuesta`);
-          assigned.set(row.trim(), option.trim());
-        }
-        for (const id of rowIds) {
-          const option = assigned.get(id);
-          if (option === undefined) bad(ev, `la respuesta no asigna la fila ${id}`);
-          else if (!ev.options.includes(option)) bad(ev, `la fila ${id} apunta a ${option}, que no está en options`);
-        }
-        for (const id of assigned.keys()) {
-          if (!rowIds.includes(id)) bad(ev, `la respuesta menciona la fila ${id}, que no existe`);
-        }
-        break;
-      }
-      case 'table_review': {
-        if (!ev.table) {
-          bad(ev, 'una tarea table_review necesita "table"');
-          break;
-        }
-        const ids = ev.table.rows.map((r) => r.id);
-        if (hasDuplicates(ids)) bad(ev, 'ids de fila repetidos');
-        for (const row of ev.table.rows) {
-          if (row.cells.length !== ev.table.columns.length) {
-            bad(ev, `la fila ${row.id} tiene ${row.cells.length} celdas y hay ${ev.table.columns.length} columnas`);
-          }
-        }
-        checkMarked(ev, splitIds(ev.answer, ','), ids, ROWS_WORDS, bad);
-        break;
-      }
-      case 'hotspots': {
-        if (!ev.spots) {
-          bad(ev, 'una tarea hotspots necesita "spots"');
-          break;
-        }
-        const ids = ev.spots.map((s) => s.id);
-        if (hasDuplicates(ids)) bad(ev, 'ids de objeto repetidos');
-        checkMarked(ev, splitIds(ev.answer, ','), ids, SPOTS_WORDS, bad);
-        break;
-      }
-      case 'sequence': {
-        if (!ev.steps) {
-          bad(ev, 'una tarea sequence necesita "steps" (en el orden correcto)');
-          break;
-        }
-        const ids = ev.steps.map((s) => s.id);
-        if (hasDuplicates(ids)) bad(ev, 'ids de paso repetidos');
-        if (splitIds(ev.answer, '>').join('>') !== ids.join('>')) {
-          bad(ev, 'la respuesta debe ser los ids de "steps" en orden, separados por ">"');
-        }
-        break;
-      }
+    if (ev.records.length <= RECORD_QUERY_LIMIT) {
+      bad(ev, `necesita más de ${RECORD_QUERY_LIMIT} registros para que consultar sea una decisión`);
     }
   }
 
-  if (task.template === 'classify' && new Set(task.evidences.map((e) => e.answer)).size < 2) {
-    // Debe haber al menos dos respuestas distintas para poder mezclar.
+  if (new Set(task.evidences.map((e) => e.answer)).size < 2) {
+    // Debe haber al menos dos respuestas distintas para que decidir tenga sentido.
     errors.push(`${where}: todas las evidencias tienen la misma respuesta`);
   }
-}
-
-/** En table_review y hotspots debe haber al menos un elemento marcado y al menos uno correcto. */
-interface Words {
-  /** "las filas", "los objetos": para frases como "no existe en …". */
-  these: string;
-  /** "una fila", "un objeto". */
-  one: string;
-  /** "todas las filas", "todos los objetos". */
-  every: string;
-}
-const ROWS_WORDS: Words = { these: 'las filas', one: 'una fila', every: 'todas las filas' };
-const SPOTS_WORDS: Words = { these: 'los objetos', one: 'un objeto', every: 'todos los objetos' };
-
-function checkMarked(
-  ev: Evidence,
-  marked: string[],
-  all: readonly string[],
-  words: Words,
-  bad: (ev: Evidence, msg: string) => void,
-): void {
-  if (hasDuplicates(marked)) bad(ev, `la respuesta repite ${words.one}`);
-  for (const id of marked) {
-    if (!all.includes(id)) bad(ev, `la respuesta menciona "${id}", que no existe en ${words.these}`);
-  }
-  if (marked.length === 0) bad(ev, `debe haber al menos ${words.one} marcada como problema`);
-  if (marked.length >= all.length) bad(ev, `no pueden ser problema ${words.every}`);
 }
 
 /** Reglas de coherencia entre archivos (más allá de la forma de cada JSON). */
@@ -297,13 +163,6 @@ export function checkConsistency(content: Content, strict: boolean): { errors: s
   for (const d of content.departments) {
     const playable = content.tasks.filter((t) => t.department === d.id && !t.isIncident && !t.isPractice);
     if (playable.length === 0) errors.push(`El departamento "${d.id}" no tiene tareas jugables`);
-    // Cadena del departamento: orden 1..n sin huecos ni repetidos.
-    const orders = playable.map((t) => t.order).sort((a, b) => (a ?? 0) - (b ?? 0));
-    if (orders.some((o, i) => o !== i + 1)) {
-      errors.push(
-        `El departamento "${d.id}" necesita "order" 1..${playable.length} sin huecos ni repetidos (tiene: ${orders.join(', ') || 'ninguno'})`,
-      );
-    }
   }
   if (strict && unvalidated > 0) {
     errors.push(`--strict: hay ${unvalidated} evidencias con "validated": false`);
@@ -317,15 +176,8 @@ function controlKey(id: string): [number, number] {
   return [Number(section), Number(number)];
 }
 
-/**
- * Orden estable de las tareas, independiente del nombre de los archivos: primero las que
- * clasifican un control (por número de control), luego las de las otras plantillas y al final
- * las de "¿Qué control es?".
- */
+/** Orden estable de las tareas, independiente del nombre de los archivos: por número de control. */
 export function compareTasks(a: TaskDef, b: TaskDef): number {
-  if (a.order !== undefined && b.order !== undefined && a.order !== b.order) return a.order - b.order;
-  const rank = (t: TaskDef) => (t.template === 'classify' ? 0 : t.template === 'recognize' ? 2 : 1);
-  if (rank(a) !== rank(b)) return rank(a) - rank(b);
   const [as = 0, an = 0] = controlKey(a.controlIds[0] ?? '');
   const [bs = 0, bn = 0] = controlKey(b.controlIds[0] ?? '');
   return as - bs || an - bn || a.id.localeCompare(b.id);

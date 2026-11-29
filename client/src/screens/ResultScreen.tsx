@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Answer } from '@auditas/shared';
 import { AnswerIcon } from '../components/Icons';
 import { Button, Chip, DeptChip } from '../components/ui';
@@ -10,29 +11,54 @@ const ANSWER_COLOR: Record<string, string> = {
   no_aplica: 'var(--color-na)',
 };
 
-function answerLabel(value: string | null, template: string): string {
-  if (value === null) return es.noAnswer;
-  if (template === 'recognize') return value;
-  return es.answersShort[value as Answer] ?? value;
-}
+const label = (value: Answer | null): string =>
+  value === null ? es.noAnswer : es.answersShort[value];
 
-/** Pantalla S08: por evidencia, la respuesta del jugador, la correcta y el motivo. */
+/** Pantalla S08: por caso, tu decisión, tu hallazgo, el modelo y la autoevaluación por criterios. */
 export function ResultScreen() {
   const result = useGame((s) => s.result);
+  const assess = useGame((s) => s.assess);
   const state = useGame((s) => s.state);
-  const catalog = useGame((s) => s.catalog);
+  const busy = useGame((s) => s.busy);
+  const assessTask = useGame((s) => s.assessTask);
   const closeResult = useGame((s) => s.closeResult);
+  // Criterios marcados por caso (solo cuentan los de decisiones acertadas).
+  const [met, setMet] = useState<Record<string, string[]>>({});
 
   if (!result) return null;
   const practice = result.kind === 'practice';
+  const incident = result.kind === 'incident';
   const title = practice
     ? es.result.practiceTitle
-    : result.kind === 'incident'
+    : incident
       ? es.result.incidentTitle
       : es.result.title;
   const ended = state?.state === 'ENDED';
   const levelName = result.levelAfter > result.levelBefore ? es.levels[result.levelAfter] : null;
-  const isRecognize = result.template === 'recognize';
+  const canAssess = !incident && result.items.some((i) => i.correct);
+  const assessed = assess !== null;
+  const mustAssess = canAssess && !assessed && !ended;
+
+  const toggle = (evidenceId: string, criterionId: string) => {
+    if (assessed) return;
+    setMet((m) => {
+      const cur = m[evidenceId] ?? [];
+      return {
+        ...m,
+        [evidenceId]: cur.includes(criterionId)
+          ? cur.filter((c) => c !== criterionId)
+          : [...cur, criterionId],
+      };
+    });
+  };
+  const confirm = () =>
+    void assessTask(
+      result.items
+        .filter((i) => i.correct)
+        .map((i) => ({ evidenceId: i.evidenceId, criteria: met[i.evidenceId] ?? [] })),
+    );
+
+  const reasoning = assess?.reasoningPoints ?? 0;
 
   return (
     <div className="screen result-screen">
@@ -41,12 +67,8 @@ export function ResultScreen() {
           <DeptChip dept={result.department} />
           <span className="task-name">{title}</span>
         </div>
-        <span className="result-ctrl">
-          {result.controlIds.length > 3
-            ? es.task.severalControls(result.controlIds.length)
-            : result.controlIds.join(' · ')}
-        </span>
-        <Button className="btn-wide" onClick={closeResult} autoFocus>
+        <span className="result-ctrl">{result.controlIds.join(' · ')}</span>
+        <Button className="btn-wide" onClick={closeResult} disabled={mustAssess} autoFocus>
           {practice ? es.buttons.ready : es.buttons.continue}
         </Button>
       </header>
@@ -56,11 +78,7 @@ export function ResultScreen() {
           {result.items.map((item, i) => (
             <li key={item.evidenceId} className={`result-item ${item.correct ? 'ok' : 'bad'}`}>
               <div className="result-mark" aria-hidden="true">
-                {item.correct ? (
-                  <AnswerIcon answer="conformidad" size={3} />
-                ) : (
-                  <AnswerIcon answer="no_conformidad" size={3} />
-                )}
+                <AnswerIcon answer={item.correct ? 'conformidad' : 'no_conformidad'} size={3} />
               </div>
               <div className="result-text">
                 <p className="result-evidence">
@@ -69,21 +87,13 @@ export function ResultScreen() {
                 <p className="result-answers">
                   <span>
                     {es.result.yourAnswer}:{' '}
-                    <b
-                      className={item.givenLabel ? 'multi' : undefined}
-                      style={{ color: ANSWER_COLOR[item.given ?? ''] ?? 'var(--color-soft)' }}
-                    >
-                      {item.givenLabel ?? answerLabel(item.given, result.template)}
+                    <b style={{ color: ANSWER_COLOR[item.given ?? ''] ?? 'var(--color-soft)' }}>
+                      {label(item.given)}
                     </b>
                   </span>
                   <span>
                     {es.result.correctAnswer}:{' '}
-                    <b
-                      className={item.answerLabel ? 'multi' : undefined}
-                      style={{ color: ANSWER_COLOR[item.answer] ?? 'var(--color-time)' }}
-                    >
-                      {item.answerLabel ?? answerLabel(item.answer, result.template)}
-                    </b>
+                    <b style={{ color: ANSWER_COLOR[item.answer] }}>{label(item.answer)}</b>
                   </span>
                   <Chip color={item.correct ? 'var(--color-ok)' : 'var(--color-bad)'}>
                     {item.correct ? es.result.correct : es.result.wrong}
@@ -92,12 +102,41 @@ export function ResultScreen() {
                 <p className="result-why">
                   <b>{es.result.why}:</b> {item.why}
                 </p>
-                {isRecognize && item.answer && (
-                  <p className="result-why">
-                    <b>{item.answer}</b> ·{' '}
-                    {catalog?.controls.find((c) => c.id === item.answer)?.title}
-                  </p>
+
+                <div className="finding">
+                  <p className="kicker">{es.result.yourFinding}</p>
+                  <p className="finding-text">{item.note.trim() || es.result.noFinding}</p>
+                  <p className="kicker">{es.result.modelFinding}</p>
+                  <p className="finding-text model">{item.model}</p>
+                </div>
+
+                {item.correct && !incident && (
+                  <fieldset className="criteria" disabled={assessed || ended}>
+                    <legend className="kicker">{es.result.criteriaTitle}</legend>
+                    {item.criteria.map((c) => (
+                      <label key={c.id} className="criterion">
+                        <input
+                          type="checkbox"
+                          checked={(met[item.evidenceId] ?? []).includes(c.id)}
+                          onChange={() => toggle(item.evidenceId, c.id)}
+                        />
+                        <span>{c.text}</span>
+                      </label>
+                    ))}
+                  </fieldset>
                 )}
+
+                <p className="kicker">{es.result.recordsTitle}</p>
+                <ul className="result-records">
+                  {item.records.map((r) => (
+                    <li key={r.id} className={r.consulted ? 'consulted' : ''}>
+                      <b>{r.name}</b>
+                      {r.key && <Chip className="chip-cream">{es.result.keyRecord}</Chip>}
+                      {r.consulted && <Chip color="var(--color-na)">{es.result.consulted}</Chip>}
+                      <span>{r.detail}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </li>
           ))}
@@ -109,7 +148,10 @@ export function ResultScreen() {
           ) : (
             <>
               <p className="kicker">{es.result.points}</p>
-              <p className="big-points">+{formatPoints(result.points)}</p>
+              <p className="big-points">+{formatPoints(result.points + reasoning)}</p>
+              {assessed && reasoning > 0 && (
+                <p className="help-note">{es.result.reasoningPoints(reasoning)}</p>
+              )}
             </>
           )}
           <dl className="stat-list">
@@ -123,8 +165,16 @@ export function ResultScreen() {
               <dt>{es.result.time}</dt>
               <dd>{(result.timeUsedMs / 1000).toFixed(1)} s</dd>
             </div>
+            {assessed && assess.total > 0 && !practice && (
+              <div>
+                <dt>{es.result.reasoning}</dt>
+                <dd>
+                  {assess.met}/{assess.total}
+                </dd>
+              </div>
+            )}
           </dl>
-          {!practice && (
+          {!practice && !incident && (
             <p className="help-note">
               {result.speedBonus ? es.result.speedBonus : es.result.noSpeedBonus}
             </p>
@@ -136,18 +186,28 @@ export function ResultScreen() {
               {(result.ncPenalty ?? 0) > 0 && <p>{es.result.ncPenalty(result.ncPenalty ?? 0)}</p>}
             </div>
           )}
+          {canAssess && !ended && (
+            <div className="assess-box">
+              <p className="help-note">
+                {assessed ? es.result.assessed : es.result.assessHelp(result.reasoningMax)}
+              </p>
+              {!assessed && (
+                <Button tone="green" className="btn-small" disabled={busy} onClick={confirm}>
+                  {es.buttons.confirmAssess}
+                </Button>
+              )}
+            </div>
+          )}
           {levelName && <p className="level-note">{es.result.levelUp(levelName)}</p>}
           {result.incident && (
             <p className={result.incident.joined ? 'level-note' : 'help-note'}>
-              {result.incident.joined
-                ? es.result.incidentJoined(result.incident.participants, result.incident.needed)
-                : es.result.incidentLate}
+              {result.incident.joined ? es.result.incidentDone : es.result.incidentLate}
             </p>
           )}
           {ended && <p className="help-note">{es.result.gameEnded}</p>}
           {!practice && (
             <p className="total-line">
-              {formatPoints(result.totalPoints)} {es.pixels}
+              {formatPoints(assess?.totalPoints ?? result.totalPoints)} {es.pixels}
             </p>
           )}
         </aside>
