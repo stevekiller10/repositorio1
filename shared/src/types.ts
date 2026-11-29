@@ -23,6 +23,10 @@ export type TaskKind = 'task' | 'incident' | 'practice';
 export type SessionState =
   'LOBBY' | 'TUTORIAL' | 'PRACTICE' | 'READY' | 'PLAYING' | 'PAUSED' | 'ENDED';
 
+/** No conformidad de una tarea: ninguna, menor o mayor. */
+export type NcLevel = 'none' | 'minor' | 'major';
+export type AuditOpinion = 'conforme' | 'observaciones' | 'no_conforme';
+
 export type PlayerStage = 'lobby' | 'tutorial' | 'practice' | 'ready' | 'playing';
 export type EndReason = 'complete' | 'time' | 'facilitator';
 export type Medal = 'oro' | 'plata' | 'bronce';
@@ -47,7 +51,9 @@ export type ErrorCode =
   | 'INCIDENT_ALREADY_JOINED'
   | 'INSTANCE_NOT_FOUND'
   | 'INSTANCE_NOT_YOURS'
-  | 'ALREADY_SUBMITTED';
+  | 'ALREADY_SUBMITTED'
+  | 'TASK_DONE'
+  | 'TASK_LOCKED';
 
 export type AckResponse<T> =
   { ok: true; data: T } | { ok: false; error: { code: ErrorCode; message: string } };
@@ -128,6 +134,8 @@ export interface SelfState {
   accuracy: number | null;
   incidentsJoined: number;
   joinedIncidentIds: number[];
+  ncMajor: number;
+  ncMinor: number;
 }
 
 export interface TaskCard {
@@ -135,8 +143,15 @@ export interface TaskCard {
   template: Template;
   controlIds: string[];
   title: string;
+  /** Cuántos auditores del equipo la han completado. */
   timesDone: number;
   isIncident: boolean;
+  /** Para este jugador: hecha, disponible (la siguiente de la cadena) o bloqueada. */
+  status: 'done' | 'available' | 'locked';
+  /** Posición en la cadena del departamento (0 en el incidente). */
+  order: number;
+  /** No conformidad registrada si ya la hizo. */
+  nc: NcLevel | null;
 }
 
 // ---------- Tareas ----------
@@ -203,6 +218,10 @@ export interface TaskResult {
   levelAfter: Level;
   totalPoints: number;
   tasksCompleted: number;
+  /** No conformidad de esta tarea (solo en tareas normales). */
+  nc?: NcLevel;
+  /** Puntos descontados por la no conformidad. */
+  ncPenalty?: number;
   incident?: { joined: boolean; participants: number; needed: number };
 }
 
@@ -221,6 +240,8 @@ export interface RankingEntry {
   totalTimeMs: number;
   tasksByDept: Record<DepartmentId, number>;
   awards: AwardId[];
+  ncMajor: number;
+  ncMinor: number;
 }
 
 export interface AwardResult {
@@ -237,6 +258,16 @@ export interface ControlStat {
   attempts: number;
   correct: number;
   accuracy: number | null;
+}
+
+export interface NcStat {
+  controlId: string;
+  title: string;
+  department: DepartmentId;
+  major: number;
+  minor: number;
+  /** Tareas de este control que se completaron. */
+  tasks: number;
 }
 
 export interface IncidentSummary {
@@ -260,6 +291,11 @@ export interface Report {
   deptAccuracy: Record<DepartmentId, number | null>;
   controlStats: ControlStat[];
   worstControls: ControlStat[];
+  /** No conformidades del equipo y dictamen de la auditoría. */
+  ncMajor: number;
+  ncMinor: number;
+  ncByControl: NcStat[];
+  opinion: AuditOpinion;
   playersAtStart: number;
   playersAtEnd: number;
   disconnections: number;

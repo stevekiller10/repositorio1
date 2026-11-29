@@ -1,0 +1,90 @@
+{
+  "id": "tec-02-boveda-repositorio",
+  "department": "tecnologia",
+  "controlIds": [
+    "A.8.4"
+  ],
+  "template": "classify",
+  "title": "Bóveda del repositorio",
+  "order": 2,
+  "npcLine": "Ivana: «Aquí está la exportación del repositorio. Dime qué cumple y qué no.»",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ],
+  "evidences": [
+    {
+      "id": "TEC2-01",
+      "text": "Atención al Cliente no tiene acceso al repositorio privado (ACT-01): solo consulta los tickets, y su perfil autorizado no incluye código.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "El derecho efectivo (sin acceso al código) coincide con el perfil autorizado, que es lo que A.8.4 pide comprobar.",
+      "validated": true
+    },
+    {
+      "id": "TEC2-02",
+      "text": "La exportación de colaboradores del repositorio incluye una cuenta de un tercero con permiso de escritura y sin autorización registrada.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "El acceso de escritura al código debe estar autorizado y limitado al perfil previsto. Sin autorización queda abierto R-01.",
+      "validated": true
+    },
+    {
+      "id": "TEC2-03",
+      "text": "La rama de liberación del repositorio no admite escritura directa y exige una revisión aprobada, según la regla de SERRANEXO.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "Limitar la escritura sobre la rama de liberación protege el código que se publica. La regla está aplicada y coincide con lo previsto.",
+      "validated": true
+    },
+    {
+      "id": "TEC2-04",
+      "text": "El perfil de dev-04 solo prevé lectura, pero la exportación de roles le muestra permiso de escritura sobre la rama de liberación.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "Los derechos efectivos exceden el perfil autorizado. Es el caso típico de R-03 aplicado al código fuente.",
+      "validated": true
+    },
+    {
+      "id": "TEC2-05",
+      "text": "dev-06 tiene escritura temporal fuera de su perfil, amparada por una excepción que autorizó el administrador de TI y cuyo plazo sigue vigente.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "Una desviación del perfil con excepción autorizada, acotada en el tiempo y vigente es la evidencia esperada para este caso. No es un acceso sin control.",
+      "validated": true
+    },
+    {
+      "id": "TEC2-06",
+      "text": "Las librerías internas compartidas de la aplicación las puede modificar cualquier desarrollador, aunque el perfil solo asigna esa tarea a dos roles.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "A.8.4 cubre también el acceso a librerías y herramientas, no solo al código propio. El permiso real es más amplio que el perfil.",
+      "validated": true
+    },
+    {
+      "id": "TEC2-07",
+      "text": "Los ambientes de pruebas y producción se alojan en el mismo servidor y comparten la cuenta de despliegue.",
+      "answer": "no_aplica",
+      "difficulty": 2,
+      "why": "Es un problema de separación de entornos (A.8.31), no de quién puede leer o escribir el código fuente del repositorio.",
+      "validated": true
+    },
+    {
+      "id": "TEC2-08",
+      "text": "Una persona que pasó a Operaciones hace un mes conserva escritura en el repositorio, y su perfil actual no incluye trabajo sobre el código.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "Aunque su cuenta sea legítima, su derecho efectivo ya no coincide con el perfil autorizado. Ese desajuste es lo que la verificación busca.",
+      "validated": true
+    },
+    {
+      "id": "TEC2-09",
+      "text": "La aplicación valida en el servidor los datos que llegan del formulario de pedidos antes de usarlos.",
+      "answer": "no_aplica",
+      "difficulty": 3,
+      "why": "Es una práctica de codificación segura (A.8.28), no de quién puede leer o escribir el código fuente en el repositorio.",
+      "validated": true
+    }
+  ]
+}

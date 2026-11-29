@@ -1,0 +1,565 @@
+{
+  "id": "tec-01-autor-revisor",
+  "department": "tecnologia",
+  "controlIds": [
+    "A.5.3"
+  ],
+  "template": "table_review",
+  "title": "Autor ≠ revisor",
+  "order": 1,
+  "npcLine": "Ivana: «Te paso unos expedientes de cambio. Marca los que no deberían estar así.»",
+  "evidences": [
+    {
+      "id": "TEC1-01",
+      "text": "Regla de SERRANEXO: quien escribe un cambio no lo aprueba. Marca los expedientes donde autor y revisor son la misma identidad.",
+      "answer": "t2",
+      "table": {
+        "columns": [
+          "Cambio",
+          "Autor",
+          "Revisor",
+          "Publicó"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "CHG-101",
+              "dev-01",
+              "rev-01",
+              "pub-02"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "CHG-102",
+              "dev-02",
+              "dev-02",
+              "pub-01"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "CHG-103",
+              "dev-03",
+              "rev-02",
+              "pub-02"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "CHG-104",
+              "dev-04",
+              "rev-01",
+              "pub-01"
+            ]
+          }
+        ]
+      },
+      "difficulty": 1,
+      "why": "En CHG-102 la misma identidad escribió y aprobó el cambio, así que nadie lo contrastó. Esa revisión por otra persona es lo que frena R-02.",
+      "validated": true
+    },
+    {
+      "id": "TEC1-02",
+      "text": "Regla: quien escribe un cambio no lo publica. Marca los tickets donde el autor del commit y quien publicó son la misma identidad.",
+      "answer": "t2,t4",
+      "table": {
+        "columns": [
+          "Ticket",
+          "Autor del commit",
+          "Aprobó",
+          "Publicó"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "TK-210",
+              "dev-01",
+              "rev-01",
+              "pub-01"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "TK-211",
+              "dev-03",
+              "rev-02",
+              "dev-03"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "TK-212",
+              "dev-02",
+              "rev-01",
+              "pub-02"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "TK-213",
+              "dev-05",
+              "rev-02",
+              "dev-05"
+            ]
+          }
+        ]
+      },
+      "difficulty": 1,
+      "why": "En TK-211 y TK-213 quien escribió el código también lo llevó a producción, sin que otra persona controlara la liberación. Los otros dos tienen identidades distintas.",
+      "validated": true
+    },
+    {
+      "id": "TEC1-03",
+      "text": "Regla: ninguna identidad aprueba su propia solicitud de integración. Marca las solicitudes del historial que la incumplen.",
+      "answer": "t2,t5",
+      "table": {
+        "columns": [
+          "Solicitud",
+          "Abierta por",
+          "Aprobada por"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "PR-31",
+              "dev-02",
+              "rev-01"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "PR-32",
+              "dev-04",
+              "dev-04"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "PR-33",
+              "dev-01",
+              "rev-02"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "PR-34",
+              "dev-03",
+              "rev-01"
+            ]
+          },
+          {
+            "id": "t5",
+            "cells": [
+              "PR-35",
+              "dev-05",
+              "dev-05"
+            ]
+          }
+        ]
+      },
+      "difficulty": 1,
+      "why": "PR-32 y PR-35 fueron aprobadas por quien las abrió: autoaprobación. En las demás la aprobación viene de otra identidad.",
+      "validated": true
+    },
+    {
+      "id": "TEC1-04",
+      "text": "Regla: escribir, aprobar la revisión y autorizar la liberación son tres funciones y tres identidades distintas. Marca los expedientes que la rompen.",
+      "answer": "t2,t3",
+      "table": {
+        "columns": [
+          "Expediente",
+          "Escribió",
+          "Aprobó la revisión",
+          "Autorizó la liberación"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "CHG-301",
+              "dev-02",
+              "rev-01",
+              "adm-01"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "CHG-302",
+              "dev-04",
+              "rev-02",
+              "dev-04"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "CHG-303",
+              "dev-01",
+              "rev-03",
+              "rev-03"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "CHG-304",
+              "dev-05",
+              "rev-01",
+              "pub-01"
+            ]
+          },
+          {
+            "id": "t5",
+            "cells": [
+              "CHG-305",
+              "dev-03",
+              "rev-02",
+              "adm-01"
+            ]
+          }
+        ]
+      },
+      "difficulty": 2,
+      "why": "En CHG-302 el autor autorizó su propia liberación y en CHG-303 el revisor autorizó lo que había aprobado. En ambos dos funciones recaen en una sola identidad.",
+      "validated": true
+    },
+    {
+      "id": "TEC1-05",
+      "text": "Regla: todo cambio se publica con una revisión aprobada por una identidad distinta del autor. Marca los cambios que no la tienen.",
+      "answer": "t2,t4",
+      "table": {
+        "columns": [
+          "Cambio",
+          "Autor del commit",
+          "Revisión",
+          "Publicación"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "CHG-410",
+              "dev-02",
+              "Aprobada por rev-01",
+              "Automática (CI/CD)"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "CHG-411",
+              "dev-03",
+              "Aprobada por dev-03",
+              "Automática (CI/CD)"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "CHG-412",
+              "dev-01",
+              "Aprobada por dev-04",
+              "Automática (CI/CD)"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "CHG-413",
+              "dev-05",
+              "Sin revisión registrada",
+              "Automática (CI/CD)"
+            ]
+          },
+          {
+            "id": "t5",
+            "cells": [
+              "CHG-414",
+              "dev-02",
+              "Aprobada por rev-02",
+              "Manual por pub-01"
+            ]
+          }
+        ]
+      },
+      "difficulty": 2,
+      "why": "CHG-411 se autoaprobó y CHG-413 se publicó sin revisión, y el pipeline las dejó pasar. Que la publicación sea automática no sustituye la revisión por otra persona.",
+      "validated": true
+    },
+    {
+      "id": "TEC1-06",
+      "text": "Regla para correcciones urgentes: autor, aprobador de la excepción y publicador deben ser identidades distintas. Marca las que la incumplen.",
+      "answer": "t2,t3",
+      "table": {
+        "columns": [
+          "Corrección",
+          "Autor",
+          "Aprobó la excepción",
+          "Publicó"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "URG-01",
+              "dev-02",
+              "adm-01",
+              "pub-01"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "URG-02",
+              "dev-04",
+              "dev-04",
+              "pub-01"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "URG-03",
+              "dev-01",
+              "gerencia-01",
+              "dev-01"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "URG-04",
+              "dev-03",
+              "adm-01",
+              "pub-02"
+            ]
+          }
+        ]
+      },
+      "difficulty": 2,
+      "why": "URG-02 tiene al autor aprobando su propia excepción y URG-03 al autor publicando su corrección. La urgencia justifica una excepción, no que una sola identidad cumpla dos funciones.",
+      "validated": true
+    },
+    {
+      "id": "TEC1-07",
+      "text": "Regla: quien escribe en desarrollo no aprueba revisiones ni publica en producción. Marca las cuentas que acumulan esas funciones.",
+      "answer": "t2,t5",
+      "table": {
+        "columns": [
+          "Cuenta",
+          "Escribe en desarrollo",
+          "Aprueba revisiones",
+          "Publica en producción"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "dev-01",
+              "Sí",
+              "No",
+              "No"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "dev-02",
+              "Sí",
+              "Sí",
+              "No"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "rev-01",
+              "No",
+              "Sí",
+              "No"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "pub-01",
+              "No",
+              "No",
+              "Sí"
+            ]
+          },
+          {
+            "id": "t5",
+            "cells": [
+              "dev-04",
+              "Sí",
+              "No",
+              "Sí"
+            ]
+          },
+          {
+            "id": "t6",
+            "cells": [
+              "adm-01",
+              "No",
+              "No",
+              "Sí"
+            ]
+          }
+        ]
+      },
+      "difficulty": 2,
+      "why": "dev-02 reúne escribir y aprobar, y dev-04 escribir y publicar. Rev-01, pub-01 y adm-01 solo cumplen una de esas funciones, que la regla no prohíbe.",
+      "validated": true
+    },
+    {
+      "id": "TEC1-08",
+      "text": "Regla: el revisor no puede ser autor ni coautor del cambio que revisa. Marca los expedientes que la incumplen.",
+      "answer": "t2,t5",
+      "table": {
+        "columns": [
+          "Cambio",
+          "Autor",
+          "Coautor",
+          "Revisor"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "CHG-501",
+              "dev-01",
+              "dev-02",
+              "rev-01"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "CHG-502",
+              "dev-02",
+              "dev-04",
+              "dev-04"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "CHG-503",
+              "dev-04",
+              "Ninguno",
+              "dev-02"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "CHG-504",
+              "dev-05",
+              "dev-01",
+              "rev-02"
+            ]
+          },
+          {
+            "id": "t5",
+            "cells": [
+              "CHG-505",
+              "dev-01",
+              "dev-05",
+              "dev-01"
+            ]
+          },
+          {
+            "id": "t6",
+            "cells": [
+              "CHG-506",
+              "dev-02",
+              "Ninguno",
+              "dev-05"
+            ]
+          }
+        ]
+      },
+      "difficulty": 3,
+      "why": "En CHG-502 el revisor es coautor y en CHG-505 es el autor. En CHG-503 y CHG-506 revisa un desarrollador que escribió otros cambios, pero no el que revisa.",
+      "validated": true
+    },
+    {
+      "id": "TEC1-09",
+      "text": "Regla: quien aprueba la revisión no autoriza la liberación, y quien la autoriza no ejecuta el despliegue. Marca las versiones que la rompen.",
+      "answer": "t2,t3",
+      "table": {
+        "columns": [
+          "Versión",
+          "Aprobó la revisión",
+          "Autorizó la liberación",
+          "Ejecutó el despliegue"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "2.4.1",
+              "rev-01",
+              "adm-01",
+              "pub-01"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "2.4.2",
+              "rev-02",
+              "rev-02",
+              "pub-01"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "2.4.3",
+              "rev-01",
+              "adm-01",
+              "adm-01"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "2.4.4",
+              "rev-03",
+              "gerencia-01",
+              "pub-02"
+            ]
+          },
+          {
+            "id": "t5",
+            "cells": [
+              "2.5.0",
+              "rev-02",
+              "adm-01",
+              "pub-02"
+            ]
+          }
+        ]
+      },
+      "difficulty": 3,
+      "why": "En la 2.4.2 quien aprobó la revisión también autorizó la liberación, y en la 2.4.3 quien la autorizó la desplegó. Cada una incumple una de las dos mitades de la regla.",
+      "validated": true
+    }
+  ]
+}

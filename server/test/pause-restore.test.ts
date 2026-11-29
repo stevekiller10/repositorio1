@@ -39,12 +39,12 @@ describe('pausa', () => {
   it('congela el tiempo restante de una tarea abierta y del incidente', () => {
     const { room, advance } = makeRoom();
     const ids = joinAndStart(room);
-    room.enterDepartment(ids[0]!, 'tecnologia');
+    room.enterDepartment(ids[0]!, 'seguridad');
 
     advance(360_000);
     room.tick();
     expect(room.publicState().incident).not.toBeNull();
-    const req = room.taskRequest(ids[0]!, 'tec-a82-privilegios');
+    const req = room.taskRequest(ids[0]!, 'seg-01-gafetes-autoridad');
     // Mientras hay un incidente activo, el jugador puede pedir tareas normales.
     expect(req.ok).toBe(true);
     if (!req.ok) return;
@@ -73,8 +73,8 @@ describe('respaldo y restauración', () => {
   it('restaura jugadores, puntos y reloj; la partida queda en pausa', () => {
     const a = makeRoom();
     const ids = joinAndStart(a.room, 2);
-    a.room.enterDepartment(ids[0]!, 'tecnologia');
-    const req = a.room.taskRequest(ids[0]!, 'tec-a82-privilegios');
+    a.room.enterDepartment(ids[0]!, 'seguridad');
+    const req = a.room.taskRequest(ids[0]!, 'seg-01-gafetes-autoridad');
     if (!req.ok) throw new Error(req.error.code);
     const task = content.taskById.get(req.data.taskId)!;
     a.advance(8_000);
@@ -108,7 +108,10 @@ describe('respaldo y restauración', () => {
     expect(restored.tasksCompleted).toBe(1);
     expect(restored.connected).toBe(false);
     expect(restored.seenEvidenceIds.size).toBe(savedPlayers.seenEvidenceIds.size);
-    expect(b.room.session.completed.tecnologia).toBe(1);
+    expect(b.room.session.completed.seguridad).toBe(1);
+    // Las no conformidades y la cadena de tareas hechas también se restauran.
+    expect(restored.answers[0]?.nc).toBe('none');
+    expect(b.room.cardsFor(restored.id, 'seguridad')[0]?.status).toBe('done');
     // El tiempo caído no se descuenta de la auditoría
     expect(b.room.matchRemainingMs()).toBe(remainingAtSave);
 
@@ -144,8 +147,8 @@ describe('respaldo y restauración', () => {
   it('el respaldo no guarda tareas abiertas ni respuestas pendientes', () => {
     const { room } = makeRoom();
     const ids = joinAndStart(room);
-    room.enterDepartment(ids[0]!, 'tecnologia');
-    room.taskRequest(ids[0]!, 'tec-a82-privilegios');
+    room.enterDepartment(ids[0]!, 'seguridad');
+    room.taskRequest(ids[0]!, 'seg-01-gafetes-autoridad');
     const json = JSON.stringify(toBackup(room));
     expect(json).not.toMatch(/"open"/);
   });

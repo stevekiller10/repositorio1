@@ -1,0 +1,309 @@
+{
+  "id": "ope-04-tres-portales",
+  "department": "operaciones",
+  "controlIds": [
+    "A.8.31"
+  ],
+  "template": "hotspots",
+  "title": "Tres portales",
+  "order": 4,
+  "npcLine": "Tomás: «Desarrollo, pruebas y producción son tres puertas. Marca lo que las deja abiertas entre sí.»",
+  "evidences": [
+    {
+      "id": "OPE4-01",
+      "text": "Cuenta dev-03 en los tres entornos. Marca lo que rompe la separación.",
+      "answer": "s2",
+      "spots": [
+        {
+          "id": "s1",
+          "kind": "laptop",
+          "name": "Portátil de dev-03",
+          "detail": "Acceso a desarrollo y a pruebas; sin sesión en producción"
+        },
+        {
+          "id": "s2",
+          "kind": "screen",
+          "name": "Panel de producción",
+          "detail": "El rol de dev-03 incluye «publicar versiones»"
+        },
+        {
+          "id": "s3",
+          "kind": "server",
+          "name": "Servidor de desarrollo",
+          "detail": "Datos sintéticos y red aislada de producción"
+        },
+        {
+          "id": "s4",
+          "kind": "badge",
+          "name": "Credencial de publicador",
+          "detail": "Asignada a pub-01, con registro de entrega"
+        }
+      ],
+      "difficulty": 1,
+      "why": "Una cuenta de desarrollo con permiso de publicar en producción permite saltarse pruebas y aprobación (R-02, R-03).",
+      "validated": true
+    },
+    {
+      "id": "OPE4-02",
+      "text": "El ambiente de pruebas (ACT-05). Marca lo que incumple la separación o el uso de datos.",
+      "answer": "s1",
+      "spots": [
+        {
+          "id": "s1",
+          "kind": "server",
+          "name": "Servidor de pruebas",
+          "detail": "Carga pedidos reales de clientes; nadie autorizó ese uso"
+        },
+        {
+          "id": "s2",
+          "kind": "paper",
+          "name": "Ficha de datos de prueba",
+          "detail": "Conjunto sintético, con responsable y vigencia"
+        },
+        {
+          "id": "s3",
+          "kind": "laptop",
+          "name": "Portátil de rev-01",
+          "detail": "Acceso de solo lectura a pruebas"
+        },
+        {
+          "id": "s4",
+          "kind": "cabinet",
+          "name": "Cuadro de red",
+          "detail": "Reglas que aíslan pruebas de producción"
+        }
+      ],
+      "difficulty": 1,
+      "why": "Usar datos reales de clientes en pruebas sin autorización rompe la separación y expone información fuera de producción (R-03).",
+      "validated": true
+    },
+    {
+      "id": "OPE4-03",
+      "text": "Última promoción a producción. Marca lo que incumple el paso controlado entre entornos.",
+      "answer": "s2",
+      "spots": [
+        {
+          "id": "s1",
+          "kind": "paper",
+          "name": "Hoja de promoción v3.4.0",
+          "detail": "Ticket, aprobación, fecha y quién promovió"
+        },
+        {
+          "id": "s2",
+          "kind": "screen",
+          "name": "Registro de despliegue",
+          "detail": "v3.4.1 en producción; no hay entrada de promoción desde pruebas"
+        },
+        {
+          "id": "s3",
+          "kind": "server",
+          "name": "Servidor de pruebas",
+          "detail": "Versión 3.4.0 probada y aceptada"
+        },
+        {
+          "id": "s4",
+          "kind": "badge",
+          "name": "Cuenta pub-02",
+          "detail": "Con permiso de publicar; permisos revisados este mes"
+        }
+      ],
+      "difficulty": 1,
+      "why": "Una versión en producción sin promoción registrada desde pruebas no demuestra que haya pasado por el flujo autorizado (R-04).",
+      "validated": true
+    },
+    {
+      "id": "OPE4-04",
+      "text": "La cuenta dev-05 y los servidores. Marca lo que incumple la separación.",
+      "answer": "s2,s4",
+      "spots": [
+        {
+          "id": "s1",
+          "kind": "server",
+          "name": "Servidor de producción",
+          "detail": "Escritura solo para pub-01 y pub-02"
+        },
+        {
+          "id": "s2",
+          "kind": "laptop",
+          "name": "Portátil de dev-05",
+          "detail": "Herramienta de publicación instalada, con sesión abierta en producción"
+        },
+        {
+          "id": "s3",
+          "kind": "paper",
+          "name": "Lista de cuentas de producción",
+          "detail": "Revisada y firmada este mes"
+        },
+        {
+          "id": "s4",
+          "kind": "server",
+          "name": "Servidor de desarrollo",
+          "detail": "Conexión activa a la base de producción «para ver pedidos reales»"
+        },
+        {
+          "id": "s5",
+          "kind": "badge",
+          "name": "Cuenta ope-01",
+          "detail": "Opera producción; sin acceso al código fuente"
+        }
+      ],
+      "difficulty": 2,
+      "why": "Una cuenta de desarrollo con sesión de publicación en producción y un servidor de desarrollo conectado a datos reales mezclan entornos que deben estar separados.",
+      "validated": true
+    },
+    {
+      "id": "OPE4-05",
+      "text": "Claves de los entornos. Marca lo que incumple la separación.",
+      "answer": "s2",
+      "spots": [
+        {
+          "id": "s1",
+          "kind": "screen",
+          "name": "Consola de desarrollo",
+          "detail": "Usuario y clave distintos de los de pruebas y producción"
+        },
+        {
+          "id": "s2",
+          "kind": "note",
+          "name": "Nota adhesiva",
+          "detail": "Dice: «misma clave para desarrollo, pruebas y producción»"
+        },
+        {
+          "id": "s3",
+          "kind": "server",
+          "name": "Servidor de pruebas",
+          "detail": "Sin conexión directa a producción"
+        },
+        {
+          "id": "s4",
+          "kind": "paper",
+          "name": "Registro de claves",
+          "detail": "Cada cambio de clave anotado por entorno, sin el valor"
+        }
+      ],
+      "difficulty": 2,
+      "why": "Si una sola clave abre los tres entornos, quien llega a desarrollo llega a producción y la separación pierde su efecto (R-03).",
+      "validated": true
+    },
+    {
+      "id": "OPE4-06",
+      "text": "Un recorrido por los paneles. Marca lo que incumple la separación.",
+      "answer": "s2",
+      "spots": [
+        {
+          "id": "s1",
+          "kind": "cabinet",
+          "name": "Armario de red de producción",
+          "detail": "Cerrado; solo Operaciones tiene llave"
+        },
+        {
+          "id": "s2",
+          "kind": "screen",
+          "name": "Panel de pruebas",
+          "detail": "Idéntico al de producción y sin rótulo de entorno"
+        },
+        {
+          "id": "s3",
+          "kind": "laptop",
+          "name": "Portátil de dev-02",
+          "detail": "Sin cliente de conexión a producción"
+        },
+        {
+          "id": "s4",
+          "kind": "paper",
+          "name": "Registro de promoción v3.4.2",
+          "detail": "De pruebas a producción, con ticket y firma"
+        },
+        {
+          "id": "s5",
+          "kind": "server",
+          "name": "Servidor de desarrollo",
+          "detail": "Solo datos sintéticos"
+        }
+      ],
+      "difficulty": 2,
+      "why": "Un entorno que no se distingue visualmente del de producción favorece errores como probar o publicar en el lugar equivocado.",
+      "validated": true
+    },
+    {
+      "id": "OPE4-07",
+      "text": "Publicación con el pipeline (ACT-04). Marca lo que permite saltarse la separación.",
+      "answer": "s3",
+      "spots": [
+        {
+          "id": "s1",
+          "kind": "badge",
+          "name": "Cuenta técnica svc-ci",
+          "detail": "Publica solo desde la rama protegida y con aprobación previa"
+        },
+        {
+          "id": "s2",
+          "kind": "screen",
+          "name": "Pipeline de producción",
+          "detail": "El paso «publicar» exige aprobar rev-01 y pub-01"
+        },
+        {
+          "id": "s3",
+          "kind": "laptop",
+          "name": "Portátil de dev-04",
+          "detail": "Puede lanzar el pipeline de producción con un parámetro, sin aprobación"
+        },
+        {
+          "id": "s4",
+          "kind": "server",
+          "name": "Servidor de pruebas",
+          "detail": "Recibe la misma versión que luego se publica, por etiqueta"
+        },
+        {
+          "id": "s5",
+          "kind": "paper",
+          "name": "Excepción EXC-12",
+          "detail": "Permiso temporal a dev-01, autorizado por ges-01 y retirado al cerrar"
+        }
+      ],
+      "difficulty": 3,
+      "why": "Publicar vía pipeline es válido si exige aprobación y la excepción está autorizada y limitada; el único problema es el desarrollador que lanza producción sin aprobación.",
+      "validated": true
+    },
+    {
+      "id": "OPE4-08",
+      "text": "Datos y accesos entre entornos. Marca lo que rompe la separación.",
+      "answer": "s3",
+      "spots": [
+        {
+          "id": "s1",
+          "kind": "server",
+          "name": "Servidor de pruebas",
+          "detail": "Copia parcial con datos personales enmascarados, uso autorizado"
+        },
+        {
+          "id": "s2",
+          "kind": "paper",
+          "name": "Ficha del conjunto de prueba",
+          "detail": "Origen, responsable y vigencia hasta cerrar la prueba"
+        },
+        {
+          "id": "s3",
+          "kind": "usb",
+          "name": "Memoria de dev-06",
+          "detail": "Copia completa de la base de producción «para trabajar desde casa»"
+        },
+        {
+          "id": "s4",
+          "kind": "laptop",
+          "name": "Portátil de dev-06",
+          "detail": "Base local de desarrollo con datos sintéticos"
+        },
+        {
+          "id": "s5",
+          "kind": "door",
+          "name": "Acceso a producción",
+          "detail": "Desde la oficina solo entra la subred de Operaciones"
+        }
+      ],
+      "difficulty": 3,
+      "why": "Sacar una copia completa de producción a un dispositivo de desarrollo mezcla los entornos; la copia enmascarada y autorizada en pruebas es la forma controlada de usar datos reales.",
+      "validated": true
+    }
+  ]
+}

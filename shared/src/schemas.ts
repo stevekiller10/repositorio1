@@ -99,6 +99,8 @@ export const taskDefSchema = z
     controlIds: z.array(controlId).min(1),
     template: templateSchema,
     title: z.string().min(1),
+    /** Posición dentro de la cadena de su departamento (1, 2, 3…): cada tarea se hace una vez y en orden. */
+    order: z.number().int().min(1).max(9).optional(),
     npcLine: z.string().min(1).optional(),
     categories: z.array(answerSchema).min(2).optional(),
     evidences: z.array(evidenceSchema).min(1),

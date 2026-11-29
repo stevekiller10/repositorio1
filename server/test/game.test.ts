@@ -172,34 +172,40 @@ describe('coverage', () => {
   const T = targetTotalFor(25);
   const targets = departmentTargets(T);
 
-  it('reparte la meta 40/35/25 y suma T', () => {
+  it('reparte la meta por igual entre los 4 departamentos y suma T', () => {
     expect(T).toBe(250);
-    expect(targets).toEqual({ tecnologia: 100, gestion: 88, instalaciones: 62 });
-    expect(targets.tecnologia + targets.gestion + targets.instalaciones).toBe(T);
+    expect(targets).toEqual({ tecnologia: 63, seguridad: 63, operaciones: 62, gerencia: 62 });
+    expect(Object.values(targets).reduce((a, b) => a + b, 0)).toBe(T);
+    expect(departmentTargets(40)).toEqual({
+      tecnologia: 10,
+      seguridad: 10,
+      operaciones: 10,
+      gerencia: 10,
+    });
   });
 
   it('el exceso en un departamento no suma cobertura', () => {
     const cov = computeCoverage({
-      completed: { tecnologia: 150, gestion: 0, instalaciones: 0 },
+      completed: { tecnologia: 150, seguridad: 0, operaciones: 0, gerencia: 0 },
       targets,
       bonusTasks: 0,
       targetTotal: T,
     });
     expect(cov.byDept.tecnologia).toBe(1);
-    expect(cov.total).toBeCloseTo(100 / T);
+    expect(cov.total).toBeCloseTo(63 / T);
   });
 
   it('el bono de incidentes suma y llega al 100 %', () => {
     expect(incidentBonusFor(T)).toBe(8);
     const full = computeCoverage({
-      completed: { tecnologia: 100, gestion: 88, instalaciones: 54 },
+      completed: { tecnologia: 63, seguridad: 63, operaciones: 62, gerencia: 54 },
       targets,
       bonusTasks: 8,
       targetTotal: T,
     });
     expect(full.total).toBe(1);
     const over = computeCoverage({
-      completed: { tecnologia: 100, gestion: 88, instalaciones: 62 },
+      completed: { tecnologia: 63, seguridad: 63, operaciones: 62, gerencia: 62 },
       targets,
       bonusTasks: 16,
       targetTotal: T,
@@ -248,7 +254,8 @@ describe('awards', () => {
       correct: number;
       total: number;
       ms: number;
-      dept?: 'gestion' | 'tecnologia' | 'instalaciones';
+      dept?: 'tecnologia' | 'seguridad' | 'operaciones' | 'gerencia';
+      nc?: 'none' | 'minor' | 'major';
     }[],
     incidentsJoined = 0,
   ): Player => ({
@@ -280,6 +287,7 @@ describe('awards', () => {
       timeUsedMs: a.ms,
       timedOut: false,
       pointsAwarded: 0,
+      nc: a.nc ?? 'none',
       items: Array.from({ length: a.total }, (_, k) => ({
         evidenceId: `e${i}-${k}`,
         controlId: 'A.8.2',
@@ -304,21 +312,21 @@ describe('awards', () => {
     const byId = Object.fromEntries(awards.map((a) => [a.id, a.playerId]));
     expect(byId.eagle_eye).toBe('solo'); // acertó 1 "no cumple"
     expect(byId.lightning).toBeNull(); // pocas tareas y precisión baja
-    expect(byId.all_terrain).toBeNull(); // no hizo los 3 departamentos
+    expect(byId.all_terrain).toBeNull(); // no hizo los 4 departamentos
     expect(byId.sniper).toBeNull();
     expect(byId.team_spirit).toBeNull();
   });
 
   it('asigna Todoterreno, Francotirador y Espíritu de equipo', () => {
-    const dept = ['gestion', 'tecnologia', 'instalaciones'] as const;
+    const dept = ['tecnologia', 'seguridad', 'operaciones', 'gerencia'] as const;
     const star = mkPlayer(
       'star',
       900,
-      Array.from({ length: 9 }, (_, i) => ({
+      Array.from({ length: 8 }, (_, i) => ({
         correct: 4,
         total: 4,
         ms: 20_000,
-        dept: dept[i % 3],
+        dept: dept[i % 4],
       })),
       2,
     );

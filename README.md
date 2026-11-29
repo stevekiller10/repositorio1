@@ -1,6 +1,9 @@
 # Auditas of Court
 
-Videojuego web cooperativo y multijugador que gamifica el trabajo de un auditor de TI frente a ISO/IEC 27001:2022. Los jugadores recorren los departamentos de SoftCorp, clasifican evidencias como **Cumple**, **No cumple** o **No aplica** y, entre todos, deben cubrir la auditoría antes de que se acaben los 20 minutos.
+Videojuego web cooperativo y multijugador que gamifica el trabajo de un auditor de TI frente a ISO/IEC 27001:2022. Los jugadores auditan a **SERRANEXO Software S.A.S.** (empresa ficticia; caso: gestión de cambios de su aplicación de pedidos e inventario). Recorren 4 departamentos, revisan evidencias de 20 controles del Anexo A y, entre todos, deben cubrir la auditoría antes de que se acabe el tiempo (20 minutos por defecto).
+
+- **Cadena de tareas:** cada departamento tiene 5 tareas, una por control; cada jugador las hace **una sola vez y en orden**.
+- **No conformidades:** cada tarea con errores registra una no conformidad **menor** o **mayor**; restan puntos, pesan en la medalla del equipo y definen el dictamen final (conforme, con observaciones o no conforme). Ver `documentation/06_IMPLEMENTATION_NOTES.md`, decisión 19.
 
 El nombre del juego vive en un solo lugar: `GAME_NAME` en [shared/src/constants.ts](shared/src/constants.ts).
 
@@ -55,6 +58,7 @@ Variables de entorno opcionales: `PORT` (3000), `FACILITATOR_PIN`, `MAX_PLAYERS`
 | `npm start` | Arranca el servidor de producción |
 | `npm test` | Pruebas unitarias e integración (Vitest) |
 | `npm run lint` | ESLint y Prettier |
+| `npm run check-tasks -- <archivos>` | Valida uno o varios archivos de tarea sin necesitar el contenido completo |
 | `npm run validate:content` | Valida los JSON de `content/` (`-- --strict` exige `validated: true`) |
 | `npm run content:export-review` | Genera `docs/content-review.xlsx` para revisar el contenido |
 | `npm run bots -- --n 25 --fast` | Prueba de carga con bots: partida corta y rápida |
@@ -63,7 +67,7 @@ Variables de entorno opcionales: `PORT` (3000), `FACILITATOR_PIN`, `MAX_PLAYERS`
 
 ## Agregar contenido (sin tocar código)
 
-- Una tarea nueva es un archivo `content/tasks/<id>.json` (ver el ejemplo en `02_GAME_DESIGN.md` §10). Debe tener al menos 8 evidencias: 3 de dificultad 1, 3 de 2 y 2 de 3.
+- Una tarea nueva es un archivo `content/tasks/<id>.json` (ver el ejemplo en `02_GAME_DESIGN.md` §10). Debe tener al menos 8 evidencias: 3 de dificultad 1, 3 de 2 y 2 de 3. Las tareas jugables llevan `order` (1, 2, 3…): es su posición en la cadena de su departamento, sin huecos ni repetidos; el incidente y la práctica no lo llevan. El control principal va primero en `controlIds`.
 - Los controles se declaran en `content/controls.json`. Una tarea con varios controles necesita `controlId` en cada evidencia (salvo en `recognize`).
 - Cada tarea elige una plantilla con `"template"`. Qué campos lleva cada evidencia:
 

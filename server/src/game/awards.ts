@@ -1,4 +1,9 @@
-import { AWARD_RULES, DEPARTMENT_IDS, MEDAL_THRESHOLDS } from '@auditas/shared';
+import {
+  AWARD_RULES,
+  DEPARTMENT_IDS,
+  MEDAL_MAX_MAJOR_SHARE,
+  MEDAL_THRESHOLDS,
+} from '@auditas/shared';
 import type { AwardId, AwardResult, DepartmentId, Medal, RankingEntry } from '@auditas/shared';
 import type { Player } from '../room/types';
 
@@ -17,6 +22,9 @@ export interface PlayerAggregate {
   tasksByDept: Record<DepartmentId, number>;
   noConformityHits: number;
   incidentsJoined: number;
+  /** Tareas con no conformidad mayor y menor. */
+  ncMajor: number;
+  ncMinor: number;
 }
 
 export function aggregatePlayer(p: Player): PlayerAggregate {
@@ -38,12 +46,16 @@ export function aggregatePlayer(p: Player): PlayerAggregate {
     tasksByDept,
     noConformityHits: 0,
     incidentsJoined: p.incidentsJoined,
+    ncMajor: 0,
+    ncMinor: 0,
   };
   for (const rec of p.answers) {
     agg.totalTimeMs += rec.timeUsedMs;
     if (rec.kind === 'incident') agg.incidentTasks++;
     else {
       agg.tasks++;
+      if (rec.nc === 'major') agg.ncMajor++;
+      else if (rec.nc === 'minor') agg.ncMinor++;
       agg.taskTimeMs += rec.timeUsedMs;
       tasksByDept[rec.department]++;
     }
@@ -159,9 +171,22 @@ export function teamAccuracy(aggs: readonly PlayerAggregate[]): number | null {
   return total > 0 ? correct / total : null;
 }
 
-export function medalFor(accuracy: number | null): Medal {
-  if (accuracy !== null && accuracy >= MEDAL_THRESHOLDS.gold) return 'oro';
-  if (accuracy !== null && accuracy >= MEDAL_THRESHOLDS.silver) return 'plata';
+/** La medalla pide precisión y también pocas tareas con no conformidad mayor. */
+export function medalFor(accuracy: number | null, majorShare = 0): Medal {
+  if (
+    accuracy !== null &&
+    accuracy >= MEDAL_THRESHOLDS.gold &&
+    majorShare <= MEDAL_MAX_MAJOR_SHARE.gold
+  ) {
+    return 'oro';
+  }
+  if (
+    accuracy !== null &&
+    accuracy >= MEDAL_THRESHOLDS.silver &&
+    majorShare <= MEDAL_MAX_MAJOR_SHARE.silver
+  ) {
+    return 'plata';
+  }
   return 'bronce';
 }
 
@@ -182,5 +207,7 @@ export function buildRanking(
     totalTimeMs: a.totalTimeMs,
     tasksByDept: a.tasksByDept,
     awards: awards.filter((w) => w.playerId === a.id).map((w) => w.id),
+    ncMajor: a.ncMajor,
+    ncMinor: a.ncMinor,
   }));
 }

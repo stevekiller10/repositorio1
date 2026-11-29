@@ -32,7 +32,8 @@ function Monitor({ x, y, screen }: { x: number; y: number; screen: string }) {
   );
 }
 
-function GestionScene() {
+/** Gerencia General: despacho con pizarra de políticas y plantas. */
+function GerenciaScene() {
   return (
     <g>
       <Monitor x={40} y={22} screen="#b48cff" />
@@ -55,7 +56,8 @@ function GestionScene() {
   );
 }
 
-function InstalacionesScene() {
+/** Seguridad de la Información: puerta con cerradura, cámara y panel de alertas. */
+function SeguridadScene() {
   return (
     <g>
       <R x={20} y={20} w={40} h={22} c={SCREEN_FRAME} />
@@ -112,6 +114,34 @@ function TecnologiaScene({ alert }: { alert: boolean }) {
   );
 }
 
+/** Operaciones: pizarra de despliegues por columnas y puestos de control. */
+function OperacionesScene({ alert }: { alert: boolean }) {
+  const card = (x: number, y: number, c: string) => (
+    <R key={`${x}-${y}`} x={x} y={y} w={80} h={14} c={c} />
+  );
+  return (
+    <g>
+      <R x={24} y={18} w={352} h={118} c={DARK} />
+      <R x={30} y={24} w={340} h={106} c="#f4f1e8" />
+      {[0, 1, 2].map((i) => (
+        <R key={i} x={40 + i * 112} y={32} w={96} h={8} c="#3a4270" />
+      ))}
+      {card(48, 50, '#6ea8ff')}
+      {card(48, 72, '#6ea8ff')}
+      {card(160, 50, '#ffc857')}
+      {card(272, 50, '#5be37d')}
+      {card(272, 72, '#5be37d')}
+      {card(272, 94, alert ? '#ffc857' : '#ff6b81')}
+      <Monitor x={46} y={246} screen="#6ea8ff" />
+      <Desk x={26} y={288} w={140} />
+      <Monitor x={248} y={246} screen="#0b0e1c" />
+      <R x={256} y={254} w={36} h={4} c="#6ea8ff" />
+      <R x={256} y={262} w={24} h={4} c="#5be37d" />
+      <Desk x={230} y={288} w={140} />
+    </g>
+  );
+}
+
 export function DepartmentScene({ dept, alert }: { dept: DepartmentId; alert?: boolean }) {
   return (
     <svg
@@ -122,9 +152,10 @@ export function DepartmentScene({ dept, alert }: { dept: DepartmentId; alert?: b
       aria-hidden="true"
       focusable="false"
     >
-      {dept === 'gestion' && <GestionScene />}
-      {dept === 'instalaciones' && <InstalacionesScene />}
-      {dept === 'tecnologia' && <TecnologiaScene alert={!!alert} />}
+      {dept === 'gerencia' && <GerenciaScene />}
+      {dept === 'seguridad' && <SeguridadScene />}
+      {dept === 'operaciones' && <OperacionesScene alert={!!alert} />}
+      {dept === 'tecnologia' && <TecnologiaScene alert={false} />}
     </svg>
   );
 }

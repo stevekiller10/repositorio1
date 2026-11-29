@@ -1,0 +1,90 @@
+{
+  "id": "seg-01-gafetes-autoridad",
+  "department": "seguridad",
+  "controlIds": [
+    "A.5.2"
+  ],
+  "template": "classify",
+  "title": "Gafetes de autoridad",
+  "order": 1,
+  "npcLine": "Camila: «Aquí se reparten los gafetes: quién aprueba el inicio de un cambio y quién autoriza su liberación. Dime si cada afirmación cumple o no.»",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ],
+  "evidences": [
+    {
+      "id": "SEG1-01",
+      "text": "El inicio del cambio CHG-114 lo aprobó rev-01 y su liberación la autorizó pub-02, una persona distinta.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "La autoridad de iniciar y la de liberar recaen en roles y personas distintos, que es lo que se espera para atribuir cada decisión (R-02).",
+      "validated": true
+    },
+    {
+      "id": "SEG1-02",
+      "text": "La cuenta adm-01 figura como quien aprobó el inicio del cambio CHG-120 y como quien autorizó su liberación.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Una sola persona concentra las dos decisiones; los roles de aprobar el inicio y autorizar la liberación deben estar separados.",
+      "validated": true
+    },
+    {
+      "id": "SEG1-03",
+      "text": "El documento de roles crea el gafete «Autoriza la liberación», pero el campo de titular está vacío.",
+      "answer": "no_conformidad",
+      "difficulty": 1,
+      "why": "Un rol de seguridad sin persona asignada no puede cumplirse ni atribuirse: falta la asignación a alguien concreto.",
+      "validated": true
+    },
+    {
+      "id": "SEG1-04",
+      "text": "«Aprueba el inicio» tiene como titular a rev-01 y como suplente a rev-03; ambos firmaron la aceptación del encargo.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "El rol está asignado a personas concretas, con titular y suplente, y la aceptación consta por escrito.",
+      "validated": true
+    },
+    {
+      "id": "SEG1-05",
+      "text": "El documento de roles nombra a pub-04 como suplente de liberación, pero pub-04 nunca confirmó ese encargo.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "La asignación debe ser aceptada por quien la recibe; un suplente que no la conoce no garantiza continuidad de la autoridad.",
+      "validated": true
+    },
+    {
+      "id": "SEG1-06",
+      "text": "Gerencia dejó en acta que ops-02 autoriza las liberaciones; ops-02 lo aceptó por escrito y no aprueba inicios de cambio.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "La autoridad de liberación tiene un responsable designado y aceptado, separado de quien aprueba el inicio.",
+      "validated": true
+    },
+    {
+      "id": "SEG1-07",
+      "text": "Los roles de seguridad del proyecto se asignaron a «el equipo de TI» en conjunto, sin nombrar a ninguna persona.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "Asignar a un grupo sin responsable concreto diluye la responsabilidad: nadie responde por aprobar ni por liberar.",
+      "validated": true
+    },
+    {
+      "id": "SEG1-08",
+      "text": "Mientras el titular de liberación estuvo de vacaciones, autorizó su suplente designado pub-03 y el ticket lo identifica como tal.",
+      "answer": "conformidad",
+      "difficulty": 3,
+      "why": "La suplencia prevista funciona como debe: la autoridad pasó a una persona designada y la decisión quedó atribuida a ella.",
+      "validated": true
+    },
+    {
+      "id": "SEG1-09",
+      "text": "Las copias de seguridad de la base de datos de pedidos se prueban cada mes y el resultado se archiva.",
+      "answer": "no_aplica",
+      "difficulty": 3,
+      "why": "Es un tema de respaldo (A.8.13), no de la asignación de roles y responsabilidades de seguridad (A.5.2).",
+      "validated": true
+    }
+  ]
+}

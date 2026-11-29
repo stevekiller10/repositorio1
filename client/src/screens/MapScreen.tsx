@@ -1,3 +1,4 @@
+import { INCIDENT_DEPARTMENT } from '@auditas/shared';
 import { Avatar } from '../components/Avatar';
 import { MapBoard } from '../components/MapBoard';
 import { CoveragePanel, IncidentPanel, MatchClock } from '../components/Panels';
@@ -24,6 +25,7 @@ function TaskList() {
   const npc = catalog.npcs.find((n) => n.id === def?.npcId);
   const color = deptColor(dept);
   const level = self?.level ?? 1;
+  const chainTotal = cards.filter((c) => !c.isIncident).length;
 
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label={es.tasks.title}>
@@ -52,7 +54,10 @@ function TaskList() {
           {cards.map((c) => {
             const names = c.controlIds.map((id) => catalog.controls.find((x) => x.id === id));
             return (
-              <li key={c.taskId} className={`card panel${c.isIncident ? ' card-incident' : ''}`}>
+              <li
+                key={c.taskId}
+                className={`card panel${c.isIncident ? ' card-incident' : ''}${c.status === 'done' ? ' card-done' : ''}${c.status === 'locked' ? ' card-locked' : ''}`}
+              >
                 <div className="card-top">
                   <span
                     className="card-ctrl"
@@ -64,6 +69,18 @@ function TaskList() {
                   </span>
                   {c.isIncident ? (
                     <Chip color="var(--color-time)">{es.tasks.incidentTag}</Chip>
+                  ) : c.status === 'done' && c.nc ? (
+                    <Chip
+                      color={
+                        c.nc === 'major'
+                          ? 'var(--color-bad)'
+                          : c.nc === 'minor'
+                            ? 'var(--color-time)'
+                            : 'var(--color-ok)'
+                      }
+                    >
+                      {es.tasks.ncTags[c.nc]}
+                    </Chip>
                   ) : (
                     <Chip className="chip-cream">{es.tasks.templateTags[c.template]}</Chip>
                   )}
@@ -83,17 +100,27 @@ function TaskList() {
                   <span className="card-meta">
                     {c.isIncident
                       ? es.map.incidentProgress(c.timesDone, 3)
-                      : es.tasks.doneTimes(c.timesDone)}
+                      : c.status === 'done'
+                        ? es.tasks.doneLabel
+                        : c.status === 'locked'
+                          ? es.tasks.lockedLabel(c.order - 1)
+                          : es.tasks.step(c.order, chainTotal)}
                     <br />
-                    {es.levelLabel(es.levels[c.isIncident ? 2 : level])}
+                    {c.status === 'done' || c.status === 'locked'
+                      ? ''
+                      : es.levelLabel(es.levels[c.isIncident ? 2 : level])}
                   </span>
                   <Button
                     tone={c.isIncident ? 'amber' : 'ghost'}
                     className="btn-small"
-                    disabled={busy}
+                    disabled={busy || c.status !== 'available'}
                     onClick={() => void requestTask(c.taskId)}
                   >
-                    {es.buttons.doIt}
+                    {c.status === 'done'
+                      ? es.tasks.doneBtn
+                      : c.status === 'locked'
+                        ? es.tasks.lockedBtn
+                        : es.buttons.doIt}
                   </Button>
                 </div>
               </li>
@@ -105,7 +132,7 @@ function TaskList() {
   );
 }
 
-/** S05: mapa de SoftCorp con barra superior, departamentos, cobertura e incidentes. */
+/** S05: mapa de SERRANEXO con barra superior, departamentos, cobertura e incidentes. */
 export function MapScreen() {
   const state = useGame((s) => s.state);
   const catalog = useGame((s) => s.catalog);
@@ -133,6 +160,7 @@ export function MapScreen() {
             <span className="me-sub">
               {es.map.tasksDone(self.tasksCompleted)} · {es.levelLabel(es.levels[self.level])}
             </span>
+            <span className="me-sub me-nc">{es.map.nc(self.ncMajor, self.ncMinor)}</span>
           </div>
           <span className="points-pill">
             {formatPoints(self.points)} {es.pixels}
@@ -154,7 +182,7 @@ export function MapScreen() {
         <IncidentPanel
           state={state}
           joined={joined}
-          onGo={() => void enterDepartment('tecnologia')}
+          onGo={() => void enterDepartment(INCIDENT_DEPARTMENT)}
         />
       </div>
 

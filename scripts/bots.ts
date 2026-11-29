@@ -20,7 +20,7 @@ import type {
   TaskResult,
   Welcome,
 } from '@auditas/shared';
-import { DEPARTMENT_IDS } from '@auditas/shared';
+import { DEPARTMENT_IDS, INCIDENT_DEPARTMENT } from '@auditas/shared';
 import { startServer } from '../server/src/index';
 import type { RunningServer } from '../server/src/index';
 
@@ -193,9 +193,12 @@ class Bot {
     if (!res.ok) metrics.errors.push(`${this.name} práctica envío: ${res.error.code}`);
   }
 
+  private exhausted = new Set<string>();
+
   async playLoop(): Promise<void> {
     while (!this.matchOver) {
-      const dept = this.incidentOpen && Math.random() < 0.7 ? 'tecnologia' : pick(DEPARTMENT_IDS);
+      const dept =
+        this.incidentOpen && Math.random() < 0.7 ? INCIDENT_DEPARTMENT : pick(DEPARTMENT_IDS);
       const enter = await this.send<TaskCard[]>('dept:enter', { department: dept });
       if (!enter.ok) {
         if (this.matchOver || enter.error.code === 'GAME_ENDED') break;
@@ -208,8 +211,17 @@ class Bot {
         continue;
       }
       const incident = enter.data.find((c) => c.isIncident);
-      const card = incident ?? pick(enter.data);
-      if (!card) continue;
+      // Cada tarea se hace una vez y en orden: solo se puede pedir la siguiente de la cadena.
+      const next = enter.data.filter((c) => c.status === 'available' && !c.isIncident);
+      const card = incident ?? next[0];
+      if (!card) {
+        this.exhausted.add(dept);
+        // Si ya no queda nada por hacer en ningún departamento, se espera a que termine la partida.
+        if (this.exhausted.size >= DEPARTMENT_IDS.length) await sleep(1000);
+        else await sleep(100);
+        continue;
+      }
+      this.exhausted.delete(dept);
 
       const t0 = performance.now();
       const req = await this.send<TaskInstancePublic>('task:request', {
@@ -336,7 +348,10 @@ async function main(): Promise<void> {
     await wb.xlsx.load(Buffer.from(await res.arrayBuffer()) as never);
     const names = wb.worksheets.map((w) => w.name);
     excelOk =
-      res.ok && ['Resumen', 'Ranking', 'Detalle', 'Controles'].every((n) => names.includes(n));
+      res.ok &&
+      ['Resumen', 'Ranking', 'Detalle', 'Controles', 'No conformidades'].every((n) =>
+        names.includes(n),
+      );
     excelDetail = `hojas: ${names.join(', ')} · jugadores en Ranking: ${(wb.getWorksheet('Ranking')?.rowCount ?? 1) - 1}`;
   } catch (err) {
     excelDetail = String(err);

@@ -1,35 +1,46 @@
 [
   {
-    "id": "marta",
-    "name": "Marta",
-    "role": "Jefa de Talento Humano",
-    "department": "gestion",
+    "id": "ivana",
+    "name": "Ivana",
+    "role": "Líder de Tecnología y TI",
+    "department": "tecnologia",
     "welcome": [
-      "Bienvenido a Gestión y Personas.",
-      "Aquí revisamos políticas, proveedores y lo que pasa con la gente."
+      "Hola, soy Ivana, de Tecnología y TI.",
+      "Aquí se escribe, se revisa y se prueba cada cambio. Ve en orden."
     ],
-    "palette": 1
+    "palette": 0
   },
   {
-    "id": "ramiro",
-    "name": "Ramiro",
-    "role": "Jefe de Seguridad Física",
-    "department": "instalaciones",
+    "id": "camila",
+    "name": "Camila",
+    "role": "Responsable de Seguridad de la Información",
+    "department": "seguridad",
     "welcome": [
-      "Esto es Seguridad Física.",
-      "Puertas, cámaras, escritorios y equipos viejos: todo pasa por aquí."
+      "Soy Camila, de Seguridad de la Información.",
+      "Decidimos quién puede hacer qué y vigilamos que se cumpla."
     ],
     "palette": 2
   },
   {
-    "id": "ivana",
-    "name": "Ivana",
-    "role": "Líder de TI",
-    "department": "tecnologia",
+    "id": "tomas",
+    "name": "Tomás",
+    "role": "Jefe de Operaciones",
+    "department": "operaciones",
     "welcome": [
-      "Hola, soy Ivana, de Tecnología.",
-      "Accesos, parches y copias de seguridad: elige qué revisar."
+      "Bienvenido a Operaciones, soy Tomás.",
+      "Aquí se libera cada versión y se deja rastro de todo."
     ],
-    "palette": 0
+    "palette": 3
+  },
+  {
+    "id": "marta",
+    "name": "Marta",
+    "role": "Gerente General",
+    "department": "gerencia",
+    "welcome": [
+      "Soy Marta, la Gerente General de SERRANEXO.",
+      "La seguridad empieza por las decisiones de la dirección."
+    ],
+    "palette": 1
   }
 ]

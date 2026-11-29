@@ -21,6 +21,7 @@ import type {
   FacilitatorState,
   GameSettings,
   IncidentPublic,
+  NcLevel,
   PlayerStage,
   PublicState,
   Report,
@@ -55,6 +56,7 @@ import {
 } from '../game/incidents';
 import type { IncidentRecord } from '../game/incidents';
 import { levelFor, levelParams } from '../game/levels';
+import { classifyNc, ncPenalty } from '../game/nonconformity';
 import { buildReport } from '../game/report';
 import { computePoints, evaluateTiming, gradeAnswers } from '../game/scoring';
 import type { AnswerItem, AnswerRecord, Player, Session, TaskInstance } from './types';
@@ -361,7 +363,9 @@ export class Room extends EventEmitter<RoomEvents> {
     const s = this.session;
     const now = this.now();
     s.playersAtStart = this.connectedCount();
-    s.targetTotal = targetTotalFor(s.playersAtStart, this.cfg.tasksPerPlayer);
+    // Nadie puede hacer más tareas que las de su cadena (cada una se hace una vez).
+    const perPlayer = Math.min(this.cfg.tasksPerPlayer, this.chainLength());
+    s.targetTotal = targetTotalFor(s.playersAtStart, perPlayer);
     s.targets = departmentTargets(s.targetTotal);
     s.startedAt = now;
     s.endsAt = now + this.cfg.matchSeconds * 1000;
@@ -543,19 +547,45 @@ export class Room extends EventEmitter<RoomEvents> {
     }
   }
 
+  /** Tareas jugables de un departamento, en el orden de su cadena. */
+  private chain(department: DepartmentId): TaskDef[] {
+    return this.content.tasks
+      .filter((t) => t.department === department && !t.isIncident && !t.isPractice)
+      .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+  }
+
+  private chainLength(): number {
+    return this.content.tasks.filter((t) => !t.isIncident && !t.isPractice).length;
+  }
+
+  /** Tareas normales que el jugador ya terminó, con su no conformidad. */
+  private doneTasks(p: Player): Map<string, NcLevel> {
+    const done = new Map<string, NcLevel>();
+    for (const rec of p.answers) if (rec.kind === 'task') done.set(rec.taskId, rec.nc ?? 'none');
+    return done;
+  }
+
   cardsFor(playerId: string, department: DepartmentId): TaskCard[] {
     const s = this.session;
     const player = s.players.get(playerId);
-    const cards: TaskCard[] = this.content.tasks
-      .filter((t) => t.department === department && !t.isIncident && !t.isPractice)
-      .map((t) => ({
+    const done = player ? this.doneTasks(player) : new Map<string, NcLevel>();
+    let previousDone = true;
+    const cards: TaskCard[] = this.chain(department).map((t, i) => {
+      const isDone = done.has(t.id);
+      const status: TaskCard['status'] = isDone ? 'done' : previousDone ? 'available' : 'locked';
+      previousDone = isDone;
+      return {
         taskId: t.id,
         template: t.template,
         controlIds: t.controlIds,
         title: t.title,
         timesDone: s.taskCounts[t.id] ?? 0,
         isIncident: false,
-      }));
+        status,
+        order: t.order ?? i + 1,
+        nc: isDone ? (done.get(t.id) ?? 'none') : null,
+      };
+    });
     const active = s.incidents.find(isActive);
     if (
       active &&
@@ -572,6 +602,9 @@ export class Room extends EventEmitter<RoomEvents> {
           title: t.title,
           timesDone: active.participants.length,
           isIncident: true,
+          status: 'available',
+          order: 0,
+          nc: null,
         });
       }
     }
@@ -685,6 +718,16 @@ export class Room extends EventEmitter<RoomEvents> {
       return ok(this.publicInstance(inst));
     }
 
+    // Cada tarea se hace una sola vez y en el orden de la cadena de su departamento.
+    const done = this.doneTasks(p);
+    if (done.has(task.id))
+      return fail('TASK_DONE', 'Ya completaste esta tarea: no se puede repetir.');
+    const chain = this.chain(task.department);
+    const at = chain.findIndex((t) => t.id === task.id);
+    if (chain.slice(0, Math.max(0, at)).some((t) => !done.has(t.id))) {
+      return fail('TASK_LOCKED', 'Completa antes la tarea anterior de este departamento.');
+    }
+
     const level = levelFor(p.tasksCompleted, this.cfg.levelThresholds);
     const params = levelParams(level, task.template, this.cfg.levels);
     const inst = this.createInstance(p, task, 'task', level, params.n, params.seconds, null);
@@ -762,7 +805,7 @@ export class Room extends EventEmitter<RoomEvents> {
     });
     const graded = gradeAnswers(inst.evidences, submitted, task.template, timing.late);
     const correct = graded.filter((g) => g.correct).length;
-    const pts = computePoints({
+    const rawPts = computePoints({
       level: inst.level,
       correct,
       total: graded.length,
@@ -770,6 +813,22 @@ export class Room extends EventEmitter<RoomEvents> {
       limitMs: inst.limitMs,
       kind: inst.kind,
     });
+
+    // No conformidad: solo las tareas normales la registran; resta puntos sin bajar de cero.
+    const nc: NcLevel | undefined =
+      inst.kind === 'task'
+        ? classifyNc(
+            task.template,
+            graded.map((g, i) => ({
+              correct: g.correct,
+              given: g.given,
+              answer: inst.evidences[i]!.answer,
+            })),
+          )
+        : undefined;
+    const awarded = Math.max(0, rawPts.points - (nc ? ncPenalty(nc) : 0));
+    const pts = { ...rawPts, points: awarded };
+    const ncLost = rawPts.points - awarded;
 
     inst.submitted = true;
     p.open = null;
@@ -818,6 +877,7 @@ export class Room extends EventEmitter<RoomEvents> {
           correct: graded[i]!.correct,
         })),
         pointsAwarded: pts.points,
+        ...(nc ? { nc, ncPenalty: ncLost } : {}),
       };
       p.answers.push(record);
       p.points += pts.points;
@@ -853,6 +913,7 @@ export class Room extends EventEmitter<RoomEvents> {
       levelAfter: p.level,
       totalPoints: p.points,
       tasksCompleted: p.tasksCompleted,
+      ...(nc ? { nc, ncPenalty: ncLost } : {}),
       ...(incidentInfo ? { incident: incidentInfo } : {}),
     };
 
@@ -962,6 +1023,8 @@ export class Room extends EventEmitter<RoomEvents> {
       accuracy: total > 0 ? correct / total : null,
       incidentsJoined: p.incidentsJoined,
       joinedIncidentIds: p.joinedIncidentIds,
+      ncMajor: p.answers.filter((r) => r.nc === 'major').length,
+      ncMinor: p.answers.filter((r) => r.nc === 'minor').length,
     };
   }
 

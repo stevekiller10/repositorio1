@@ -3,7 +3,7 @@
 /** Nombre del juego: cambiarlo aquí lo cambia en todas las pantallas. */
 export const GAME_NAME = 'Auditas of Court';
 
-export const DEPARTMENT_IDS = ['gestion', 'instalaciones', 'tecnologia'] as const;
+export const DEPARTMENT_IDS = ['tecnologia', 'seguridad', 'operaciones', 'gerencia'] as const;
 export const ANSWERS = ['conformidad', 'no_conformidad', 'no_aplica'] as const;
 export const TEMPLATES = [
   'classify',
@@ -41,8 +41,7 @@ export const MATCH_SECONDS = 20 * 60;
 export const MAX_PLAYERS = 30;
 export const TASKS_PER_PLAYER_TARGET = 10;
 
-// Reparto de la meta por departamento (instalaciones toma el resto)
-export const DEPARTMENT_TARGET_RATIOS = { tecnologia: 0.4, gestion: 0.35 } as const;
+// La meta de cobertura se reparte por igual entre los departamentos (ver server/src/game/coverage.ts).
 
 // Niveles: n = evidencias por tarea, seconds = tiempo límite de la tarea
 export const LEVELS = {
@@ -75,7 +74,7 @@ export const INCIDENT_PLAYERS_NEEDED = 3;
 export const INCIDENT_POINTS = 150;
 export const INCIDENT_BONUS_RATIO = 0.03;
 export const INCIDENT_TASK = { n: 3, seconds: 45, level: 2 } as const;
-export const INCIDENT_DEPARTMENT = 'tecnologia' as const;
+export const INCIDENT_DEPARTMENT = 'operaciones' as const;
 
 // Puntuación
 export const BASE_POINTS = 100;
@@ -87,6 +86,22 @@ export const INSTANCE_AUTOCLOSE_MS = 15_000;
 
 // Medalla del equipo y reconocimientos
 export const MEDAL_THRESHOLDS = { gold: 0.85, silver: 0.7 } as const;
+/** Parte máxima de tareas con no conformidad mayor que admite cada medalla (además de la precisión). */
+export const MEDAL_MAX_MAJOR_SHARE = { gold: 0.05, silver: 0.15 } as const;
+
+// No conformidades: se registran por tarea (no en las prácticas ni en los incidentes).
+export const NC_RULES = {
+  /** Hasta esta parte de evidencias erradas la no conformidad es menor; por encima, mayor. */
+  minorMaxWrongShare: 1 / 3,
+  /** Puntos que resta cada una a la tarea (la tarea nunca baja de 0 puntos). */
+  penalty: { minor: 25, major: 60 },
+} as const;
+/** Dictamen del equipo según la parte de tareas con no conformidad. */
+export const AUDIT_OPINION_RULES = {
+  conformeMaxMajor: 0.05,
+  conformeMaxMinor: 0.25,
+  noConformeMajor: 0.15,
+} as const;
 export const AWARD_RULES = {
   lightningMinAccuracy: 0.8,
   lightningMinTasks: 5,

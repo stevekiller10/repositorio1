@@ -1,0 +1,301 @@
+{
+  "id": "tec-03-puertas-flujo",
+  "department": "tecnologia",
+  "controlIds": [
+    "A.8.25"
+  ],
+  "template": "sequence",
+  "title": "Puertas del flujo",
+  "order": 3,
+  "npcLine": "Ivana: «Cada puerta del flujo debe dejar una decisión antes de abrir la siguiente. Ponlas en orden.»",
+  "evidences": [
+    {
+      "id": "TEC3-01",
+      "text": "Ordena las puertas de un cambio normal: cada paso deja una decisión identificable antes del siguiente.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "Se registra el ticket de cambio con su impacto en seguridad"
+        },
+        {
+          "id": "p2",
+          "label": "El responsable acepta la solicitud y fija el criterio de aceptación"
+        },
+        {
+          "id": "p3",
+          "label": "El desarrollador implementa el cambio y lo sube al repositorio"
+        },
+        {
+          "id": "p4",
+          "label": "Un revisor distinto aprueba o devuelve el código"
+        },
+        {
+          "id": "p5",
+          "label": "Se prueba la versión candidata en el ambiente de pruebas (ACT-05)"
+        },
+        {
+          "id": "p6",
+          "label": "El aceptante registra su decisión sobre el resultado de la prueba"
+        },
+        {
+          "id": "p7",
+          "label": "Se libera la versión aceptada a producción (ACT-06)"
+        }
+      ],
+      "difficulty": 1,
+      "why": "La aceptación y el criterio se deciden antes de escribir código; la revisión precede a la prueba y la decisión de aceptación a la liberación.",
+      "validated": true
+    },
+    {
+      "id": "TEC3-02",
+      "text": "Una observación de seguridad devuelve el cambio en revisión. Ordena cómo se resuelve antes de seguir.",
+      "answer": "p1>p2>p3>p4>p5",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "El revisor devuelve el cambio con una observación de seguridad"
+        },
+        {
+          "id": "p2",
+          "label": "El desarrollador corrige y sube un commit enlazado a la observación"
+        },
+        {
+          "id": "p3",
+          "label": "El revisor verifica el commit y cierra la observación"
+        },
+        {
+          "id": "p4",
+          "label": "Se prueba la versión candidata corregida"
+        },
+        {
+          "id": "p5",
+          "label": "El aceptante autoriza continuar hacia la liberación"
+        }
+      ],
+      "difficulty": 1,
+      "why": "La observación se cierra con un commit verificado antes de probar, y la prueba de la versión corregida precede a la autorización.",
+      "validated": true
+    },
+    {
+      "id": "TEC3-03",
+      "text": "Un cambio añade una regla de validación de pedidos. Ordena sus puertas, desde el requisito hasta la prueba.",
+      "answer": "p1>p2>p3>p4>p5",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "El ticket declara el requisito de validación de pedidos"
+        },
+        {
+          "id": "p2",
+          "label": "Se define el criterio de aceptación de ese requisito"
+        },
+        {
+          "id": "p3",
+          "label": "El desarrollador implementa la validación"
+        },
+        {
+          "id": "p4",
+          "label": "El revisor contrasta el código con el requisito"
+        },
+        {
+          "id": "p5",
+          "label": "Se prueba con pedidos válidos e inválidos en el ambiente de pruebas"
+        }
+      ],
+      "difficulty": 1,
+      "why": "El requisito y su criterio van antes de codificar; la revisión contrasta con el requisito y la prueba verifica el criterio.",
+      "validated": true
+    },
+    {
+      "id": "TEC3-04",
+      "text": "Un cambio modifica permisos de la aplicación. Ordena el flujo, que debe fijar el requisito antes de desarrollar.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "El ticket declara que el cambio afecta permisos"
+        },
+        {
+          "id": "p2",
+          "label": "Seguridad fija el requisito y el criterio, y se designa a quien aceptará"
+        },
+        {
+          "id": "p3",
+          "label": "El desarrollador implementa el cambio"
+        },
+        {
+          "id": "p4",
+          "label": "Un revisor distinto contrasta el código con el requisito"
+        },
+        {
+          "id": "p5",
+          "label": "Se ejecuta la prueba de autorización sobre la versión candidata"
+        },
+        {
+          "id": "p6",
+          "label": "El aceptante registra su decisión"
+        },
+        {
+          "id": "p7",
+          "label": "Se libera la versión aceptada"
+        }
+      ],
+      "difficulty": 2,
+      "why": "Un cambio de permisos exige requisito, criterio y aceptante antes de desarrollar; la prueba de autorización va sobre la candidata y antes de liberar.",
+      "validated": true
+    },
+    {
+      "id": "TEC3-05",
+      "text": "Una falla grave exige una corrección urgente con excepción documentada. Ordena las puertas de esa ruta.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "Se abre un ticket urgente con la falla y su causa probable"
+        },
+        {
+          "id": "p2",
+          "label": "El responsable autoriza por escrito la excepción al flujo normal"
+        },
+        {
+          "id": "p3",
+          "label": "El desarrollador prepara una corrección mínima"
+        },
+        {
+          "id": "p4",
+          "label": "Un revisor distinto aprueba la corrección en una revisión abreviada"
+        },
+        {
+          "id": "p5",
+          "label": "Se prueba la corrección con los casos críticos en el ambiente de pruebas"
+        },
+        {
+          "id": "p6",
+          "label": "Se libera la versión aprobada y se anota la hora en el ticket"
+        },
+        {
+          "id": "p7",
+          "label": "Se cierra el ticket y se agenda la revisión completa pendiente"
+        }
+      ],
+      "difficulty": 2,
+      "why": "La excepción debe estar autorizada antes de tocar el código; aun abreviadas, revisión y prueba preceden a liberar, y lo omitido se completa después.",
+      "validated": true
+    },
+    {
+      "id": "TEC3-06",
+      "text": "La prueba de seguridad de la versión candidata falla. Ordena cómo se vuelve a una versión aceptable.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "La prueba de autorización falla sobre la versión candidata en ACT-05"
+        },
+        {
+          "id": "p2",
+          "label": "Se registra el resultado obtenido y se rechaza esa versión"
+        },
+        {
+          "id": "p3",
+          "label": "El desarrollador corrige y genera una nueva versión candidata"
+        },
+        {
+          "id": "p4",
+          "label": "Un revisor distinto aprueba la corrección"
+        },
+        {
+          "id": "p5",
+          "label": "Se repite la prueba sobre la nueva versión y se registra el resultado"
+        },
+        {
+          "id": "p6",
+          "label": "El aceptante decide aceptar la versión corregida"
+        },
+        {
+          "id": "p7",
+          "label": "Se libera exactamente la versión aceptada"
+        }
+      ],
+      "difficulty": 2,
+      "why": "Se rechaza lo que falla antes de corregir; la nueva versión se revisa y se prueba de nuevo, y solo la versión aceptada se libera.",
+      "validated": true
+    },
+    {
+      "id": "TEC3-07",
+      "text": "Hay que actualizar una librería de la aplicación. Ordena el flujo, que debe analizar su impacto antes de aprobar.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "Se registra un ticket para actualizar una librería"
+        },
+        {
+          "id": "p2",
+          "label": "Se analiza el impacto de seguridad de la nueva versión de la librería"
+        },
+        {
+          "id": "p3",
+          "label": "El responsable decide aprobar el cambio con el análisis a la vista"
+        },
+        {
+          "id": "p4",
+          "label": "El desarrollador actualiza la librería en una rama del repositorio"
+        },
+        {
+          "id": "p5",
+          "label": "Un revisor distinto aprueba el cambio de dependencia"
+        },
+        {
+          "id": "p6",
+          "label": "Se prueba la versión candidata con casos de regresión y de seguridad"
+        },
+        {
+          "id": "p7",
+          "label": "El aceptante registra la decisión final antes de liberar"
+        }
+      ],
+      "difficulty": 3,
+      "why": "La decisión de aprobar se apoya en el análisis de impacto, que por eso va antes. Después siguen desarrollo, revisión, prueba y aceptación.",
+      "validated": true
+    },
+    {
+      "id": "TEC3-08",
+      "text": "El enlace del cliente pide un cambio mediante Atención al Cliente. Ordena el recorrido hasta el cierre.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "El enlace del cliente pide el cambio y Atención al Cliente abre el ticket"
+        },
+        {
+          "id": "p2",
+          "label": "TI analiza el alcance y el impacto en seguridad del cambio pedido"
+        },
+        {
+          "id": "p3",
+          "label": "El responsable acepta o rechaza la solicitud y deja constancia"
+        },
+        {
+          "id": "p4",
+          "label": "Se desarrolla el cambio y un revisor distinto lo aprueba"
+        },
+        {
+          "id": "p5",
+          "label": "Se prueba la versión candidata en el ambiente de pruebas"
+        },
+        {
+          "id": "p6",
+          "label": "El enlace del cliente confirma la aceptación del resultado"
+        },
+        {
+          "id": "p7",
+          "label": "Se libera y el ticket se cierra con las referencias de la versión"
+        }
+      ],
+      "difficulty": 3,
+      "why": "La solicitud se analiza y se decide antes de desarrollar; la aceptación del cliente sigue a la prueba y precede a la liberación y al cierre.",
+      "validated": true
+    }
+  ]
+}

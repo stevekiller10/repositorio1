@@ -24,6 +24,16 @@ const AWARD_LABEL: Record<string, string> = {
   sniper: 'Francotirador',
   team_spirit: 'Espíritu de equipo',
 };
+const OPINION_LABEL: Record<string, string> = {
+  conforme: 'Conforme',
+  observaciones: 'Conforme con observaciones',
+  no_conforme: 'No conforme',
+};
+const NC_LABEL: Record<string, string> = {
+  none: 'Sin no conformidad',
+  minor: 'Menor',
+  major: 'Mayor',
+};
 const TEMPLATE_LABEL: Record<string, string> = {
   classify: 'Clasificar',
   recognize: 'Reconocer',
@@ -96,6 +106,9 @@ export async function buildWorkbook(
       `Cobertura ${deptName(d)} (%)`,
       Math.round(report.coverage.byDept[d] * 100),
     ]),
+    ['Dictamen de la auditoría', OPINION_LABEL[report.opinion] ?? report.opinion],
+    ['No conformidades mayores (tareas)', report.ncMajor],
+    ['No conformidades menores (tareas)', report.ncMinor],
     ['Tareas completadas', report.totalTasks],
     ['Jugadores al inicio', report.playersAtStart],
     ['Jugadores al final', report.playersAtEnd],
@@ -121,6 +134,8 @@ export async function buildWorkbook(
     { header: 'Puntos' },
     { header: 'Precisión (%)' },
     { header: 'Tareas hechas' },
+    { header: 'NC mayores' },
+    { header: 'NC menores' },
     { header: 'Tiempo medio por tarea (s)' },
     ...DEPARTMENT_IDS.map((d) => ({ header: `Tareas en ${deptName(d)}` })),
     { header: 'Reconocimientos' },
@@ -132,13 +147,15 @@ export async function buildWorkbook(
       r.points,
       r.accuracy === null ? '' : Math.round(r.accuracy * 100),
       r.tasks,
+      r.ncMajor,
+      r.ncMinor,
       secs(r.avgTaskMs),
       ...DEPARTMENT_IDS.map((d) => r.tasksByDept[d]),
       r.awards.map((a) => AWARD_LABEL[a] ?? a).join(', '),
     ]);
   }
   styleHeader(ranking);
-  fitColumns(ranking, [8, 28, 10, 14, 14, 26, 24, 24, 24, 36]);
+  fitColumns(ranking, [8, 28, 10, 14, 14, 12, 12, 26, 24, 24, 24, 24, 36]);
 
   // ---- Detalle ----
   const detalle = wb.addWorksheet('Detalle');
@@ -156,6 +173,7 @@ export async function buildWorkbook(
     { header: 'Acierto' },
     { header: 'Tiempo (s)' },
     { header: 'Puntos' },
+    { header: 'No conformidad' },
   ];
   const label = (v: string | null) => (v === null ? 'Sin respuesta' : (ANSWER_LABEL[v] ?? v));
   const sorted = players
@@ -180,11 +198,12 @@ export async function buildWorkbook(
         // El tiempo y los puntos son de la tarea completa: se anotan en la primera fila.
         i === 0 ? secs(rec.timeUsedMs) : '',
         i === 0 ? rec.pointsAwarded : '',
+        i === 0 && rec.kind === 'task' ? (NC_LABEL[rec.nc ?? 'none'] ?? '') : '',
       ]);
     });
   }
   styleHeader(detalle);
-  fitColumns(detalle, [24, 12, 20, 10, 12, 7, 11, 70, 16, 16, 9, 11, 9]);
+  fitColumns(detalle, [24, 12, 20, 10, 12, 7, 11, 70, 16, 16, 9, 11, 9, 20]);
 
   // ---- Controles ----
   const controles = wb.addWorksheet('Controles');
@@ -208,6 +227,22 @@ export async function buildWorkbook(
   }
   styleHeader(controles);
   fitColumns(controles, [10, 50, 22, 10, 10, 12]);
+
+  // ---- No conformidades (por control) ----
+  const nc = wb.addWorksheet('No conformidades');
+  nc.columns = [
+    { header: 'Control' },
+    { header: 'Título' },
+    { header: 'Departamento' },
+    { header: 'Tareas completadas' },
+    { header: 'No conformidades mayores' },
+    { header: 'No conformidades menores' },
+  ];
+  for (const c of report.ncByControl) {
+    nc.addRow([c.controlId, c.title, deptName(c.department), c.tasks, c.major, c.minor]);
+  }
+  styleHeader(nc);
+  fitColumns(nc, [10, 50, 26, 18, 24, 24]);
 
   return wb;
 }

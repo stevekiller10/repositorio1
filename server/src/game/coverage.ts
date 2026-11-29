@@ -1,9 +1,4 @@
-import {
-  DEPARTMENT_IDS,
-  DEPARTMENT_TARGET_RATIOS,
-  INCIDENT_BONUS_RATIO,
-  TASKS_PER_PLAYER_TARGET,
-} from '@auditas/shared';
+import { DEPARTMENT_IDS, INCIDENT_BONUS_RATIO, TASKS_PER_PLAYER_TARGET } from '@auditas/shared';
 import type { CoverageInfo, DepartmentId } from '@auditas/shared';
 
 export function targetTotalFor(
@@ -13,11 +8,16 @@ export function targetTotalFor(
   return Math.max(1, playersAtStart) * tasksPerPlayer;
 }
 
-/** Tecnología 40 %, Gestión 35 %; Instalaciones toma el resto para sumar T. */
+/** La meta se reparte por igual entre los departamentos; el resto va a los primeros. */
 export function departmentTargets(total: number): Record<DepartmentId, number> {
-  const tecnologia = Math.round(DEPARTMENT_TARGET_RATIOS.tecnologia * total);
-  const gestion = Math.round(DEPARTMENT_TARGET_RATIOS.gestion * total);
-  return { tecnologia, gestion, instalaciones: total - tecnologia - gestion };
+  const base = Math.floor(total / DEPARTMENT_IDS.length);
+  let extra = total - base * DEPARTMENT_IDS.length;
+  const targets = {} as Record<DepartmentId, number>;
+  for (const d of DEPARTMENT_IDS) {
+    targets[d] = base + (extra > 0 ? 1 : 0);
+    if (extra > 0) extra--;
+  }
+  return targets;
 }
 
 export function incidentBonusFor(total: number): number {

@@ -46,8 +46,8 @@ function Awards({ report }: { report: Report }) {
     'var(--color-ok)',
     'var(--color-time)',
     'var(--color-na)',
-    'var(--color-gestion)',
-    'var(--color-instalaciones)',
+    'var(--color-gerencia)',
+    'var(--color-seguridad)',
   ];
   return (
     <ul className="awards">
@@ -127,6 +127,9 @@ export function ReportView({
         <span className="medal-chip" style={{ background: MEDAL_COLOR[report.medal] }}>
           {es.report.quality(es.medals[report.medal])}
         </span>
+        <span className={`opinion-chip opinion-${report.opinion}`} title={es.report.opinionLabel}>
+          {es.report.opinionLabel}: {es.report.opinion[report.opinion]}
+        </span>
         <span className="top-spacer" />
         {actions}
       </header>
@@ -168,6 +171,35 @@ export function ReportView({
                 <span className="pct">{formatPct(report.deptAccuracy[d])}</span>
               </li>
             ))}
+          </ul>
+          <hr className="rule" />
+          <p className="kicker">{es.report.ncTitle}</p>
+          <div className="nc-counters">
+            <div className="nc-counter nc-major">
+              <b>{report.ncMajor}</b>
+              <span>{es.report.ncMajor}</span>
+            </div>
+            <div className="nc-counter nc-minor">
+              <b>{report.ncMinor}</b>
+              <span>{es.report.ncMinor}</span>
+            </div>
+          </div>
+          <ul className="worst">
+            {report.ncByControl.filter((c) => c.major + c.minor > 0).length === 0 && (
+              <li className="help-text">{es.report.ncNone}</li>
+            )}
+            {report.ncByControl
+              .filter((c) => c.major + c.minor > 0)
+              .slice(0, 3)
+              .map((c) => (
+                <li key={c.controlId} className="worst-item">
+                  <span className="worst-id">{c.controlId}</span>
+                  <span className="worst-title">{c.title}</span>
+                  <span className="worst-pct">
+                    {c.major}M · {c.minor}m
+                  </span>
+                </li>
+              ))}
           </ul>
           <hr className="rule" />
           <p className="kicker">{es.report.worstControls}</p>

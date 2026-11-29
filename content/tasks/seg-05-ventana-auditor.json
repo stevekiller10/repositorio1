@@ -1,0 +1,92 @@
+{
+  "id": "seg-05-ventana-auditor",
+  "department": "seguridad",
+  "controlIds": ["A.8.34", "A.5.15", "A.8.16", "A.6.3"],
+  "template": "recognize",
+  "title": "Ventana del auditor",
+  "order": 5,
+  "npcLine": "Camila: «Ahora te toca a ti reconocer el control. Cuando el auditor consulta sistemas en vivo, ¿qué se protege? Elige el control de cada hallazgo.»",
+  "evidences": [
+    {
+      "id": "SEG5-01",
+      "text": "Antes de ver evidencia, la auditora acordó con el custodio de producción una ventana de dos horas y un permiso temporal de solo lectura.",
+      "answer": "A.8.34",
+      "options": ["A.8.34", "A.6.3"],
+      "difficulty": 1,
+      "why": "Acordar con el custodio la ventana y el acceso de solo lectura antes de obtener evidencia es la protección del sistema durante la prueba de auditoría.",
+      "validated": true
+    },
+    {
+      "id": "SEG5-02",
+      "text": "Un equipo auditor pidió escritura en producción para probar rápido; el custodio la rechazó y ofreció extractos de solo lectura.",
+      "answer": "A.8.34",
+      "options": ["A.8.34", "A.5.15", "A.8.16"],
+      "difficulty": 1,
+      "why": "Se protege producción durante la prueba: la auditoría no necesita escribir y el custodio limita el acceso al de lectura.",
+      "validated": true
+    },
+    {
+      "id": "SEG5-03",
+      "text": "La matriz de acceso no indica quién aprueba la excepción cuando un desarrollador necesita escribir en producción.",
+      "answer": "A.5.15",
+      "options": ["A.5.15", "A.8.34"],
+      "difficulty": 1,
+      "why": "La regla de control de acceso debe prever cómo se autorizan las excepciones y quién las aprueba; aquí falta el aprobador.",
+      "validated": true
+    },
+    {
+      "id": "SEG5-04",
+      "text": "Las alertas de cambios de privilegios del repositorio llevan una semana sin que nadie anote una decisión de seguimiento.",
+      "answer": "A.8.16",
+      "options": ["A.8.16", "A.5.15", "A.6.3"],
+      "difficulty": 1,
+      "why": "Detectar actividad anómala sirve poco si cada alerta no recibe una decisión; es una falla de las actividades de monitoreo.",
+      "validated": true
+    },
+    {
+      "id": "SEG5-05",
+      "text": "Un auditor consultó producción en pleno horario de pedidos, sin acordar ventana ni permisos con el custodio, y el sistema se puso lento.",
+      "answer": "A.8.34",
+      "options": ["A.8.34", "A.8.16", "A.5.15", "A.6.3"],
+      "difficulty": 2,
+      "why": "La consulta no se planificó con el custodio ni se limitó a una ventana: no se protegió el servicio durante la prueba de auditoría.",
+      "validated": true
+    },
+    {
+      "id": "SEG5-06",
+      "text": "Una desarrolladora no supo que debía detener una publicación sin pruebas ni a quién avisar; nunca recibió formación sobre liberación.",
+      "answer": "A.6.3",
+      "options": ["A.6.3", "A.5.15", "A.8.16"],
+      "difficulty": 2,
+      "why": "El personal debe recibir formación acorde a su rol para reconocer cuándo detener una publicación y a quién escalarla.",
+      "validated": true
+    },
+    {
+      "id": "SEG5-07",
+      "text": "El rol de publicador tiene a la vez escritura en Git y permiso para publicar en producción, sin aprobador de la excepción.",
+      "answer": "A.5.15",
+      "options": ["A.5.15", "A.8.34", "A.8.16"],
+      "difficulty": 2,
+      "why": "Son permisos incompatibles concedidos sin una regla de excepción con aprobador, que es lo que establece el control de acceso.",
+      "validated": true
+    },
+    {
+      "id": "SEG5-08",
+      "text": "Se acordó con el custodio que la evidencia de producción se entregaría como extractos de registros, sin acceso directo del auditor al sistema en vivo.",
+      "answer": "A.8.34",
+      "options": ["A.8.34", "A.5.15", "A.8.16", "A.6.3"],
+      "difficulty": 3,
+      "why": "Entregar extractos pactados evita tocar el sistema en vivo durante la prueba de auditoría; es una forma válida de proteger producción.",
+      "validated": true
+    },
+    {
+      "id": "SEG5-09",
+      "text": "Cada lunes Seguridad revisa despliegues fuera de ventana y cambios de privilegios y anota en un registro fechado su decisión sobre cada excepción.",
+      "answer": "A.8.16",
+      "options": ["A.8.16", "A.5.15", "A.6.3", "A.8.34"],
+      "difficulty": 3,
+      "why": "Es una revisión periódica de eventos del proyecto con decisión de seguimiento documentada, lo propio de las actividades de monitoreo.",
+      "validated": true
+    }
+  ]
+}

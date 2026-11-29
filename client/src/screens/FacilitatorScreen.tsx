@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { DEPARTMENT_IDS } from '@auditas/shared';
 import type { FacilitatorAction } from '@auditas/shared';
 import { MatchClock } from '../components/Panels';
 import { Button, Chip, CoverageBar, Panel } from '../components/ui';
@@ -213,7 +214,7 @@ export function FacilitatorScreen() {
             <span className="coverage-total">{formatPct(state.coverage.total)}</span>
           </div>
           <ul className="fac-dept-list">
-            {(['gestion', 'instalaciones', 'tecnologia'] as const).map((d) => (
+            {DEPARTMENT_IDS.map((d) => (
               <li key={d}>
                 <span>{es.departments[d].short}</span>
                 <span style={{ color: `var(--color-${d})` }}>

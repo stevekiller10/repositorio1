@@ -44,7 +44,7 @@ describe('loader', () => {
 
   it('falla en modo estricto si hay evidencias sin validar', () => {
     const dir = cloneContent();
-    editTask(dir, 'ges-a51-politica.json', (t) => {
+    editTask(dir, 'ger-01-tablon-politicas.json', (t) => {
       (t.evidences as { validated: boolean }[])[0]!.validated = false;
     });
     const res = loadContent(dir, { strict: true });
@@ -54,7 +54,7 @@ describe('loader', () => {
 
   it('falla con ids de evidencia repetidos', () => {
     const dir = cloneContent();
-    editTask(dir, 'ges-a51-politica.json', (t) => {
+    editTask(dir, 'ger-01-tablon-politicas.json', (t) => {
       const evs = t.evidences as { id: string }[];
       evs[1]!.id = evs[0]!.id;
     });
@@ -65,8 +65,8 @@ describe('loader', () => {
 
   it('falla con un banco de menos de 8 evidencias', () => {
     const dir = cloneContent();
-    editTask(dir, 'ges-a51-politica.json', (t) => {
-      (t.evidences as unknown[]).pop();
+    editTask(dir, 'ger-01-tablon-politicas.json', (t) => {
+      (t.evidences as unknown[]).splice(6); // deja 6
     });
     const res = loadContent(dir);
     expect(res.content).toBeNull();
@@ -75,7 +75,7 @@ describe('loader', () => {
 
   it('falla si falta un nivel de dificultad', () => {
     const dir = cloneContent();
-    editTask(dir, 'ges-a51-politica.json', (t) => {
+    editTask(dir, 'ger-01-tablon-politicas.json', (t) => {
       for (const e of t.evidences as { difficulty: number }[])
         if (e.difficulty === 3) e.difficulty = 2;
     });
@@ -85,10 +85,10 @@ describe('loader', () => {
 
   it('falla si la respuesta no pertenece a las categorías u opciones', () => {
     const dir = cloneContent();
-    editTask(dir, 'ges-a51-politica.json', (t) => {
+    editTask(dir, 'ger-01-tablon-politicas.json', (t) => {
       (t.evidences as { answer: string }[])[0]!.answer = 'quizas';
     });
-    editTask(dir, 'ges-reconocer.json', (t) => {
+    editTask(dir, 'seg-05-ventana-auditor.json', (t) => {
       (t.evidences as { answer: string }[])[0]!.answer = 'A.9.9';
     });
     const res = loadContent(dir);
@@ -98,9 +98,28 @@ describe('loader', () => {
     expect(text).toMatch(/no está en options/);
   });
 
+  it('falla si la cadena de un departamento tiene orden repetido o con huecos', () => {
+    const dir = cloneContent();
+    editTask(dir, 'ger-02-despacho-gerencia.json', (task) => {
+      task.order = 1; // repite el de la primera tarea
+    });
+    const res = loadContent(dir);
+    expect(res.content).toBeNull();
+    expect(res.errors.join(' | ')).toMatch(/"order" 1\.\.5/);
+  });
+
+  it('falla si el incidente no está en el departamento de los incidentes', () => {
+    const dir = cloneContent();
+    editTask(dir, 'ope-incidente.json', (task) => {
+      task.department = 'gerencia';
+    });
+    const res = loadContent(dir);
+    expect(res.errors.join(' | ')).toMatch(/el incidente debe estar en el departamento/);
+  });
+
   it('falla con un control inexistente', () => {
     const dir = cloneContent();
-    editTask(dir, 'ges-a51-politica.json', (t) => {
+    editTask(dir, 'ger-01-tablon-politicas.json', (t) => {
       t.controlIds = ['A.1.1'];
     });
     const res = loadContent(dir);

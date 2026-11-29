@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { LEVELS, TEMPLATE_PROFILES } from '@auditas/shared';
-import type { Evidence, TaskInstancePublic, Template } from '@auditas/shared';
+import type { DepartmentId, Evidence, TaskInstancePublic, Template } from '@auditas/shared';
 import { loadContent } from '../src/content/loader';
 import type { Content } from '../src/content/loader';
 import {
@@ -25,6 +25,26 @@ beforeAll(() => {
 afterEach(() => {
   while (tmpDirs.length) fs.rmSync(tmpDirs.pop()!, { recursive: true, force: true });
 });
+
+/** Completa bien, y en orden, las tareas del departamento anteriores a `taskId`. */
+function unlockBefore(room: Room, playerId: string, taskId: string): void {
+  const target = content.taskById.get(taskId)!;
+  const chain = content.tasks
+    .filter((t) => t.department === target.department && !t.isIncident && !t.isPractice)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  for (const task of chain) {
+    if (task.id === taskId) return;
+    const req = room.taskRequest(playerId, task.id);
+    if (!req.ok) throw new Error(`${task.id}: ${req.error.code}`);
+    room.taskSubmit(playerId, {
+      instanceId: req.data.instanceId,
+      answers: req.data.evidences.map((e) => ({
+        evidenceId: e.id,
+        given: task.evidences.find((x) => x.id === e.id)!.answer,
+      })),
+    });
+  }
+}
 
 const firstOf = (template: Template) =>
   content.tasks.find((t) => t.template === template && !t.isPractice && !t.isIncident)!;
@@ -103,12 +123,22 @@ describe('lo que ve el jugador de cada evidencia', () => {
     const seq = firstOf('sequence').evidences[0]!;
     expect(describeAnswer('sequence', seq, seq.answer)).toMatch(/^1\. .+\n2\. /);
     const tbl = firstOf('table_review').evidences[0]!;
-    expect(describeAnswer('table_review', tbl, tbl.answer)).toBe('pedro.r');
+    const firstCells = tbl.answer
+      .split(',')
+      .map((id) => tbl.table!.rows.find((r) => r.id === id)!.cells[0])
+      .join(', ');
+    expect(describeAnswer('table_review', tbl, tbl.answer)).toBe(firstCells);
     expect(describeAnswer('table_review', tbl, '')).toBe('Ninguna');
     const spots = firstOf('hotspots').evidences[0]!;
-    expect(describeAnswer('hotspots', spots, spots.answer)).toBe('Nota adhesiva, Contratos');
+    const names = spots.answer
+      .split(',')
+      .map((id) => spots.spots!.find((s) => s.id === id)!.name)
+      .join(', ');
+    expect(describeAnswer('hotspots', spots, spots.answer)).toBe(names);
     const mx = firstOf('matrix').evidences[0]!;
-    expect(describeAnswer('matrix', mx, mx.answer)).toContain('→ A.8.2');
+    expect(describeAnswer('matrix', mx, mx.answer)).toContain(
+      `→ ${mx.answer.split(';')[0]!.split(':')[1]}`,
+    );
     expect(describeAnswer('classify', mx, 'conformidad')).toBeUndefined();
     expect(describeAnswer('matrix', mx, null)).toBe('Sin respuesta');
   });
@@ -142,7 +172,7 @@ describe('partida con las plantillas nuevas', () => {
     return { room, advance: (ms: number) => (t += ms) };
   }
 
-  function start(room: Room, dept: 'gestion' | 'instalaciones' | 'tecnologia') {
+  function start(room: Room, dept: DepartmentId) {
     const res = room.join('Jugadora');
     if (!res.ok) throw new Error(res.error.message);
     room.facilitatorAction('tutorial');
@@ -156,23 +186,26 @@ describe('partida con las plantillas nuevas', () => {
     return inst.evidences.map((e) => task.evidences.find((x) => x.id === e.id)!);
   };
 
-  const cases: [Template, 'gestion' | 'instalaciones' | 'tecnologia', string][] = [
-    ['matrix', 'tecnologia', 'tec-emparejar'],
-    ['table_review', 'tecnologia', 'tec-revisar-tabla'],
-    ['hotspots', 'instalaciones', 'ins-inspeccion'],
-    ['sequence', 'gestion', 'ges-ordenar-pasos'],
+  const cases: [Template, DepartmentId, string][] = [
+    ['matrix', 'tecnologia', 'tec-05-laboratorio-pruebas'],
+    ['table_review', 'tecnologia', 'tec-01-autor-revisor'],
+    ['hotspots', 'seguridad', 'seg-03-sala-monitores'],
+    ['sequence', 'gerencia', 'ger-03-requisitos-cliente'],
   ];
 
   for (const [template, dept, taskId] of cases) {
     it(`${template}: se juega, califica y da puntos`, () => {
       const { room, advance } = makeRoom();
       const id = start(room, dept);
+      unlockBefore(room, id, taskId);
+      const level = room.getPlayer(id)!.level;
+      const doneBefore = room.session.completed[dept];
       const req = room.taskRequest(id, taskId);
       if (!req.ok) throw new Error(req.error.code);
       const inst = req.data;
       expect(inst.template).toBe(template);
-      expect(inst.evidences).toHaveLength(levelParams(1, template).n);
-      expect(inst.durationMs).toBe(levelParams(1, template).seconds * 1000);
+      expect(inst.evidences).toHaveLength(levelParams(level, template).n);
+      expect(inst.durationMs).toBe(levelParams(level, template).seconds * 1000);
       // La instancia no revela nada de las respuestas
       expect(JSON.stringify(inst)).not.toMatch(/"answer"|"why"|"validated"/);
 
@@ -184,26 +217,30 @@ describe('partida con las plantillas nuevas', () => {
       expect(res.data.correctCount).toBe(inst.evidences.length);
       expect(res.data.points).toBeGreaterThan(100);
       expect(res.data.items.every((i) => i.answerLabel && i.givenLabel)).toBe(true);
-      expect(room.session.completed[dept]).toBe(1);
+      expect(res.data.nc).toBe('none');
+      expect(room.session.completed[dept]).toBe(doneBefore + 1);
     });
 
     it(`${template}: una respuesta equivocada o vacía no suma aciertos`, () => {
       const { room } = makeRoom();
       const id = start(room, dept);
+      unlockBefore(room, id, taskId);
       const req = room.taskRequest(id, taskId);
       if (!req.ok) throw new Error(req.error.code);
       const answers = req.data.evidences.map((e) => ({ evidenceId: e.id, given: '' }));
       const res = room.taskSubmit(id, { instanceId: req.data.instanceId, answers });
       expect(res.ok && res.data.correctCount).toBe(0);
       expect(res.ok && res.data.points).toBe(0);
+      expect(res.ok && res.data.nc).toBe('major');
       expect(res.ok && res.data.items[0]!.answerLabel).toBeTruthy();
     });
   }
 
   it('al reabrir la tarea (reconexión) los pasos siguen en el mismo orden mezclado', () => {
     const { room } = makeRoom();
-    const id = start(room, 'gestion');
-    const req = room.taskRequest(id, 'ges-ordenar-pasos');
+    const id = start(room, 'gerencia');
+    unlockBefore(room, id, 'ger-03-requisitos-cliente');
+    const req = room.taskRequest(id, 'ger-03-requisitos-cliente');
     if (!req.ok) throw new Error(req.error.code);
     const again = room.openInstance(id)!;
     expect(again.evidences.map((e) => e.steps!.map((s) => s.id))).toEqual(
@@ -228,9 +265,9 @@ describe('validación del contenido de las plantillas nuevas', () => {
   const evidences = (t: Record<string, unknown>) => t.evidences as Record<string, unknown>[];
 
   it('matrix: la respuesta debe asignar todas las filas a una opción válida', () => {
-    const dir = cloneWith('tec-emparejar.json', (t) => {
-      evidences(t)[0]!.answer = 'a:A.5.15;b:A.8.2'; // falta la fila c
-      evidences(t)[1]!.answer = 'a:A.8.5;b:A.8.13;c:A.9.9'; // opción inexistente
+    const dir = cloneWith('tec-05-laboratorio-pruebas.json', (t) => {
+      evidences(t)[0]!.answer = 'a:A.8.29;b:A.8.28'; // faltan las demás filas
+      evidences(t)[1]!.answer = 'a:A.8.29;b:A.8.28;c:A.9.9'; // opción inexistente
     });
     const text = loadContent(dir).errors.join('\n');
     expect(text).toMatch(/no asigna la fila c/);
@@ -238,35 +275,36 @@ describe('validación del contenido de las plantillas nuevas', () => {
   });
 
   it('table_review: celdas y filas marcadas deben ser coherentes', () => {
-    const dir = cloneWith('tec-revisar-tabla.json', (t) => {
+    const dir = cloneWith('tec-01-autor-revisor.json', (t) => {
       const table = evidences(t)[0]!.table as { rows: { cells: string[] }[] };
       table.rows[0]!.cells.pop();
-      evidences(t)[1]!.answer = 't1,t2,t3,t4'; // todas marcadas
+      const rows = (evidences(t)[1]!.table as { rows: { id: string }[] }).rows;
+      evidences(t)[1]!.answer = rows.map((r) => r.id).join(','); // todas marcadas
       evidences(t)[2]!.answer = 't9'; // fila inexistente
     });
     const text = loadContent(dir).errors.join('\n');
-    expect(text).toMatch(/celdas y hay 3 columnas/);
+    expect(text).toMatch(/celdas y hay \d columnas/);
     expect(text).toMatch(/no pueden ser problema todas las filas/);
     expect(text).toMatch(/"t9", que no existe en las filas/);
   });
 
   it('hotspots: debe haber objetos marcados y la respuesta debe existir en la escena', () => {
-    const dir = cloneWith('ins-inspeccion.json', (t) => {
+    const dir = cloneWith('seg-03-sala-monitores.json', (t) => {
       evidences(t)[0]!.answer = 's9';
     });
     expect(loadContent(dir).errors.join('\n')).toMatch(/"s9", que no existe en los objetos/);
   });
 
   it('sequence: la respuesta debe ser el orden de steps', () => {
-    const dir = cloneWith('ges-ordenar-pasos.json', (t) => {
+    const dir = cloneWith('ger-03-requisitos-cliente.json', (t) => {
       evidences(t)[0]!.answer = 'p2>p1>p3>p4';
     });
     expect(loadContent(dir).errors.join('\n')).toMatch(/ids de "steps" en orden/);
   });
 
   it('una plantilla no admite campos de otra', () => {
-    const dir = cloneWith('ges-ordenar-pasos.json', (t) => {
-      evidences(t)[0]!.options = ['A.5.9', 'A.5.12'];
+    const dir = cloneWith('ger-03-requisitos-cliente.json', (t) => {
+      evidences(t)[0]!.options = ['A.5.1', 'A.5.4'];
     });
     expect(loadContent(dir).errors.join('\n')).toMatch(
       /"options" no aplica a la plantilla sequence/,
@@ -283,11 +321,12 @@ describe('Excel con las plantillas nuevas', () => {
     const id = joined.data.id;
     room.facilitatorAction('tutorial');
     room.facilitatorAction('start');
-    room.enterDepartment(id, 'gestion');
-    const req = room.taskRequest(id, 'ges-ordenar-pasos');
+    room.enterDepartment(id, 'gerencia');
+    unlockBefore(room, id, 'ger-03-requisitos-cliente');
+    const req = room.taskRequest(id, 'ger-03-requisitos-cliente');
     if (!req.ok) throw new Error(req.error.code);
     t += 20_000;
-    const task = content.taskById.get('ges-ordenar-pasos')!;
+    const task = content.taskById.get('ger-03-requisitos-cliente')!;
     room.taskSubmit(id, {
       instanceId: req.data.instanceId,
       answers: req.data.evidences.map((e) => ({
@@ -303,12 +342,14 @@ describe('Excel con las plantillas nuevas', () => {
       'all',
     );
     const rows = wb.getWorksheet('Detalle')!;
-    const given = String(rows.getRow(2).getCell(9).value);
-    const correct = String(rows.getRow(2).getCell(10).value);
-    expect(rows.getRow(2).getCell(5).value).toBe('Ordenar');
+    let row = 2;
+    while (rows.getRow(row).getCell(5).value !== 'Ordenar' && row < rows.rowCount) row++;
+    const given = String(rows.getRow(row).getCell(9).value);
+    const correct = String(rows.getRow(row).getCell(10).value);
+    expect(rows.getRow(row).getCell(5).value).toBe('Ordenar');
     expect(given).toMatch(/^1\. .+\n2\. /);
     expect(given).not.toContain('>');
     expect(correct).toBe(given);
-    expect(rows.getRow(2).getCell(11).value).toBe('Sí');
+    expect(rows.getRow(row).getCell(11).value).toBe('Sí');
   });
 });

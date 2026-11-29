@@ -58,3 +58,13 @@ Algunas evidencias tocan dos controles. Se dejaron en el control del juego porqu
 - Si se cambia una evidencia, se pone `"validated": false`, se revisa y se vuelve a marcar.
 - `npm run validate:content -- --strict` debe pasar antes de cada sesión.
 - La copia del contenido anterior a esta revisión no forma parte del proyecto. Para comparar, usa el historial de tu respaldo de la carpeta.
+
+## Versión SERRANEXO (contenido nuevo)
+
+El contenido de SoftCorp descrito arriba fue **sustituido** por el de SERRANEXO Software S.A.S. (20 tareas, un incidente y una práctica; 189 evidencias), a partir del documento de configuración «ISO27001_AnexoA_actividades_videojuego» (fichas de los controles, activos ACT-01 a 07 y riesgos R-01 a 05).
+
+- **Quién lo redactó y validó:** cuatro agentes de IA (uno por departamento) lo escribieron con una segunda lectura crítica contra el control; después el asistente revisó la muestra marcada como dudosa y reemplazó dos evidencias ambiguas (SEG1-09 y TEC2-09). Todas llevan `validated: true`. **Nadie con formación en ISO 27001 lo ha revisado**: conviene hacerlo antes de usarlo con calificación real.
+- **Controles diseñados sin ficha:** A.5.4, A.5.31, A.5.35 y A.5.36 (Gerencia) no están en el documento; se redactaron a partir de ISO/IEC 27002:2022 sin acceso al texto oficial.
+- **Reglas de la empresa, no de ISO:** varias tablas y secuencias enuncian reglas propias de SERRANEXO (compromiso firmado en la primera semana, capacitación anual, orden de una ruta urgente, equivalencias de valores). Cada texto lo dice, pero un revisor puede discrepar.
+- **Puntos que los agentes marcaron para revisar:** orden de los pasos de las secuencias (TEC3-05, SEG4-07/08, OPE5-02/07/08), los `no_aplica` de las tareas de clasificar (TEC2-07, TEC4, OPE1, OPE3) y las matrices de Gerencia (GER5, en especial GER5-09).
+- **Límites:** sin el texto oficial de la norma; las evidencias de dificultad 3 son las más expuestas a más de una lectura razonable.

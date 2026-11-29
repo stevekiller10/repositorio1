@@ -37,9 +37,10 @@ type ButtonTone =
   | 'green'
   | 'red'
   | 'blue'
-  | 'gestion'
-  | 'instalaciones'
-  | 'tecnologia';
+  | 'tecnologia'
+  | 'seguridad'
+  | 'operaciones'
+  | 'gerencia';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   tone?: ButtonTone;

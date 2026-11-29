@@ -129,6 +129,13 @@ export function ResultScreen() {
               {result.speedBonus ? es.result.speedBonus : es.result.noSpeedBonus}
             </p>
           )}
+          {result.nc && (
+            <div className={`nc-box nc-${result.nc}`} role="status">
+              <p className="kicker">{es.result.ncTitle}</p>
+              <p>{es.result.nc[result.nc]}</p>
+              {(result.ncPenalty ?? 0) > 0 && <p>{es.result.ncPenalty(result.ncPenalty ?? 0)}</p>}
+            </div>
+          )}
           {levelName && <p className="level-note">{es.result.levelUp(levelName)}</p>}
           {result.incident && (
             <p className={result.incident.joined ? 'level-note' : 'help-note'}>

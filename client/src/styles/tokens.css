@@ -11,9 +11,10 @@
   --color-ok: #5be37d;
   --color-bad: #ff6b81;
   --color-na: #5ab8ff;
-  --color-gestion: #b48cff;
-  --color-instalaciones: #ff9f5a;
   --color-tecnologia: #4fe0d0;
+  --color-seguridad: #ff9f5a;
+  --color-operaciones: #6ea8ff;
+  --color-gerencia: #b48cff;
 
   /* Sombras de botón por color */
   --btn-amber: #b8861b;

@@ -3,6 +3,7 @@ import type {
   EndReason,
   Evidence,
   Level,
+  NcLevel,
   PlayerStage,
   PublicEvidence,
   SessionState,
@@ -34,6 +35,9 @@ export interface AnswerRecord {
   timedOut: boolean;
   items: AnswerItem[];
   pointsAwarded: number;
+  /** No conformidad de la tarea (ausente en respaldos anteriores: se toma como ninguna). */
+  nc?: NcLevel;
+  ncPenalty?: number;
 }
 
 /** Tarea abierta de un jugador: guarda las evidencias con respuesta (solo en el servidor). */

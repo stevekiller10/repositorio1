@@ -1,4 +1,4 @@
-import { DEPARTMENT_IDS } from '@auditas/shared';
+import { DEPARTMENT_IDS, INCIDENT_DEPARTMENT } from '@auditas/shared';
 import type { Catalog, DepartmentId, PublicPlayer, PublicState } from '@auditas/shared';
 import { es, truncateName } from '../i18n/es';
 import { Avatar } from './Avatar';
@@ -15,10 +15,11 @@ interface MapBoardProps {
   busy?: boolean;
 }
 
-const BUTTON_TONE: Record<DepartmentId, 'gestion' | 'instalaciones' | 'tecnologia'> = {
-  gestion: 'gestion',
-  instalaciones: 'instalaciones',
+const BUTTON_TONE: Record<DepartmentId, DepartmentId> = {
   tecnologia: 'tecnologia',
+  seguridad: 'seguridad',
+  operaciones: 'operaciones',
+  gerencia: 'gerencia',
 };
 
 function Crowd({ players, selfId }: { players: PublicPlayer[]; selfId: string | null }) {
@@ -72,8 +73,8 @@ export function MapBoard({ state, catalog, selfId, currentDept, onEnter, busy }:
               {es.departments[id].name.toUpperCase()}
             </header>
             <div className="dept-room">
-              <DepartmentScene dept={id} alert={incidentOn && id === 'tecnologia'} />
-              {incidentOn && id === 'tecnologia' && (
+              <DepartmentScene dept={id} alert={incidentOn && id === INCIDENT_DEPARTMENT} />
+              {incidentOn && id === INCIDENT_DEPARTMENT && (
                 <span className="dept-alert" aria-hidden="true">
                   !
                 </span>

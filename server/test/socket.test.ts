@@ -103,9 +103,9 @@ describe('servidor por sockets', () => {
     );
 
     unwrap(await call(fac, 'facilitator:action', { action: 'start' }));
-    unwrap(await call(alice, 'dept:enter', { department: 'tecnologia' }));
+    unwrap(await call(alice, 'dept:enter', { department: 'seguridad' }));
     const inst = unwrap(
-      await call<TaskInstancePublic>(alice, 'task:request', { taskId: 'tec-a82-privilegios' }),
+      await call<TaskInstancePublic>(alice, 'task:request', { taskId: 'seg-01-gafetes-autoridad' }),
     );
     // CA-05: la instancia no trae respuestas ni motivos.
     expect(JSON.stringify(inst)).not.toMatch(/"answer"|"why"/);
@@ -149,6 +149,7 @@ describe('servidor por sockets', () => {
         'Ranking',
         'Detalle',
         'Controles',
+        'No conformidades',
       ]);
       expect(wb.getWorksheet('Ranking')!.rowCount).toBeGreaterThan(1);
     }

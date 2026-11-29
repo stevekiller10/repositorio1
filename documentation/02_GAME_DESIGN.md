@@ -1,5 +1,7 @@
 # 02. GAME_DESIGN: Diseño y experiencia del videojuego
 
+> **Actualización (versión SERRANEXO):** el mapa tiene 4 departamentos (Tecnología y TI, Seguridad de la Información, Operaciones, Gerencia General) y 20 controles; las tareas se hacen una vez y en orden; hay no conformidades mayores y menores. Esas reglas sustituyen a lo que este documento dice de SoftCorp, 3 departamentos y 27 controles. Detalle en `06_IMPLEMENTATION_NOTES.md`, decisión 19.
+
 Todos los valores numéricos de este documento viven en `shared/src/constants.ts` y se pueden ajustar sin tocar la lógica.
 
 ## 1. Resumen de reglas

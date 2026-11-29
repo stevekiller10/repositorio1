@@ -1,11 +1,13 @@
-import { GAME_NAME } from '@auditas/shared';
+import { GAME_NAME, NC_RULES } from '@auditas/shared';
 import type {
   AwardId,
   Answer,
+  AuditOpinion,
   DepartmentId,
   ErrorCode,
   Level,
   Medal,
+  NcLevel,
   PlayerStage,
   Template,
 } from '@auditas/shared';
@@ -13,8 +15,8 @@ import type {
 /** Todo el texto visible del juego vive aquí (03_UI_UX_AND_ASSETS.md §6). */
 export const es = {
   gameName: GAME_NAME,
-  tagline: 'Auditoría interna de SoftCorp',
-  context: 'Audita SoftCorp antes de que se acabe el tiempo.',
+  tagline: 'Auditoría interna de SERRANEXO Software',
+  context: 'Audita SERRANEXO antes de que se acabe el tiempo.',
   pixels: 'PTS',
 
   buttons: {
@@ -71,8 +73,8 @@ export const es = {
       {
         title: 'Cómo se juega',
         lines: [
-          'Recorre los departamentos de SoftCorp, elige una tarea y revisa sus evidencias.',
-          'Cada evidencia es una situación real y breve. Decide si cumple con un control de la norma ISO/IEC 27001.',
+          'Recorre los 4 departamentos de SERRANEXO. En cada uno hay una cadena de tareas: se hacen en orden y una sola vez.',
+          'Cada evidencia es una situación breve del proceso de cambios de la empresa. Decide si cumple con un control de la norma ISO/IEC 27001.',
           'Todo el equipo comparte las barras de cobertura: repártanse el trabajo mirando qué departamento va más atrasado.',
         ],
       },
@@ -87,9 +89,17 @@ export const es = {
       {
         title: 'Cómo se puntúa',
         lines: [
-          'Cada tarea tiene un solo intento. Más aciertos y más rapidez dan más puntos.',
-          'Cada tarea suma a la cobertura aunque falles, pero aprender de los errores cuenta.',
+          'Cada tarea tiene un solo intento y no se puede repetir. Más aciertos y más rapidez dan más puntos.',
+          'Cada tarea suma a la cobertura aunque falles, pero los errores se registran como no conformidades.',
           'La dificultad sube con cada tarea: más evidencias, menos tiempo y casos más ambiguos.',
+        ],
+      },
+      {
+        title: 'No conformidades',
+        lines: [
+          `Menor: algún error en una tarea. Resta ${NC_RULES.penalty.minor} puntos de esa tarea.`,
+          `Mayor: demasiados errores, no responder, o dar por conforme algo que incumplía. Resta ${NC_RULES.penalty.major} puntos.`,
+          'Entre todos definen el dictamen final y la medalla del equipo: cuantas más mayores, peor.',
         ],
       },
     ],
@@ -121,7 +131,7 @@ export const es = {
     noOneHere: 'Nadie por aquí',
     incidentTitle: 'ALERTA DE INCIDENTE',
     incidentText: (needed: number, left: string) =>
-      `Hacen falta ${needed} auditores en Tecnología. Quedan ${left}.`,
+      `Hacen falta ${needed} auditores en Operaciones. Quedan ${left}.`,
     incidentProgress: (n: number, needed: number) => `${n} de ${needed} auditores han respondido`,
     incidentJoined: 'Ya aportaste a este incidente.',
     incidentOk: 'Incidente resuelto: +3 % de cobertura y puntos extra para quienes participaron.',
@@ -131,12 +141,16 @@ export const es = {
     paused: 'AUDITORÍA EN PAUSA',
     pausedText: 'El facilitador pausó la partida. El reloj está detenido.',
     levelUp: (name: string) => `Nivel: ${name}`,
+    nc: (major: number, minor: number) =>
+      `NC: ${major} ${major === 1 ? 'mayor' : 'mayores'} · ${minor} ${minor === 1 ? 'menor' : 'menores'}`,
+    chainProgress: (done: number, total: number) => `${done} de ${total} tareas de la cadena`,
   },
 
   departments: {
-    gestion: { name: 'Gestión y Personas', short: 'Gestión' },
-    instalaciones: { name: 'Seguridad Física', short: 'Instalaciones' },
-    tecnologia: { name: 'Tecnología', short: 'Tecnología' },
+    tecnologia: { name: 'Tecnología y TI', short: 'Tecnología' },
+    seguridad: { name: 'Seguridad de la Información', short: 'Seguridad' },
+    operaciones: { name: 'Operaciones', short: 'Operaciones' },
+    gerencia: { name: 'Gerencia General', short: 'Gerencia' },
   } as Record<DepartmentId, { name: string; short: string }>,
 
   levels: { 1: 'Intermedio', 2: 'Avanzado', 3: 'Crítico' } as Record<Level, string>,
@@ -147,6 +161,13 @@ export const es = {
     doneTimes: (n: number) =>
       n === 0 ? 'Aún sin hacer' : n === 1 ? 'Hecha 1 vez' : `Hecha ${n} veces`,
     incidentTag: 'INCIDENTE',
+    step: (order: number, total: number) => `Paso ${order} de ${total}`,
+    doneLabel: 'Completada',
+    lockedLabel: (prev: number) => `Antes: completa el paso ${prev}`,
+    doBtn: 'HACER',
+    doneBtn: 'HECHA',
+    lockedBtn: 'BLOQUEADA',
+    ncTags: { none: 'SIN NC', minor: 'NC MENOR', major: 'NC MAYOR' } as Record<NcLevel, string>,
     recognizeTag: 'RECONOCER',
     classifyTag: 'CLASIFICAR',
     templateTags: {
@@ -213,6 +234,14 @@ export const es = {
     incidentLate: 'Llegaste fuera de la ventana: no cuenta para el incidente.',
     gameEnded: 'La auditoría terminó mientras revisabas este resultado.',
     controlCol: 'Control',
+    ncTitle: 'No conformidad',
+    nc: {
+      none: 'Sin no conformidades en esta tarea.',
+      minor: 'No conformidad MENOR: hubo errores, pero la tarea quedó dentro de lo aceptable.',
+      major:
+        'No conformidad MAYOR: demasiados errores, sin respuesta o un incumplimiento real sin detectar.',
+    } as Record<NcLevel, string>,
+    ncPenalty: (n: number) => `−${n} puntos por la no conformidad`,
   },
 
   report: {
@@ -229,6 +258,17 @@ export const es = {
     noWinner: 'Sin ganador',
     pts: 'pts',
     noData: 'Sin datos',
+    opinionLabel: 'DICTAMEN',
+    opinion: {
+      conforme: 'CONFORME',
+      observaciones: 'CON OBSERVACIONES',
+      no_conforme: 'NO CONFORME',
+    } as Record<AuditOpinion, string>,
+    ncTitle: 'No conformidades del equipo',
+    ncMajor: 'Mayores',
+    ncMinor: 'Menores',
+    ncWorst: 'Controles con más no conformidades',
+    ncNone: 'Ninguna registrada',
     endReasons: {
       complete: 'La cobertura llegó al 100 %.',
       time: 'Se acabó el tiempo de la auditoría.',
@@ -239,7 +279,7 @@ export const es = {
     tasks: 'Tareas completadas',
     you: '(tú)',
     rankHeaders: { rank: '#', name: 'Auditor', pts: 'Puntos', acc: 'Precisión', tasks: 'Tareas' },
-    thanks: 'Gracias por auditar SoftCorp. Los resultados son solo lúdicos.',
+    thanks: 'Gracias por auditar SERRANEXO. Los resultados son solo lúdicos.',
     noPlayers: 'Todavía no hay resultados.',
   },
 
@@ -248,7 +288,7 @@ export const es = {
   awards: {
     eagle_eye: { name: 'OJO DE ÁGUILA', desc: 'Más no conformidades detectadas' },
     lightning: { name: 'RAYO', desc: 'Más rápido con buena precisión' },
-    all_terrain: { name: 'TODOTERRENO', desc: 'Tareas en los 3 departamentos' },
+    all_terrain: { name: 'TODOTERRENO', desc: 'Tareas en los 4 departamentos' },
     sniper: { name: 'FRANCOTIRADOR', desc: 'La mayor precisión' },
     team_spirit: { name: 'ESPÍRITU DE EQUIPO', desc: 'Más aportes en incidentes' },
   } as Record<AwardId, { name: string; desc: string }>,
@@ -371,6 +411,8 @@ export const es = {
     INSTANCE_NOT_FOUND: 'Esa tarea ya no está abierta.',
     INSTANCE_NOT_YOURS: 'Esa tarea pertenece a otro jugador.',
     ALREADY_SUBMITTED: 'Esa tarea ya se envió.',
+    TASK_DONE: 'Ya completaste esta tarea: no se puede repetir.',
+    TASK_LOCKED: 'Completa antes la tarea anterior de este departamento.',
   } as Record<ErrorCode, string>,
   networkError: 'No se pudo conectar con el servidor. Revisa tu red.',
   timeout: 'El servidor tardó demasiado en responder.',

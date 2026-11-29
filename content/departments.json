@@ -1,23 +1,30 @@
 [
   {
-    "id": "gestion",
-    "name": "Gestión y Personas",
-    "shortName": "Gestión",
-    "color": "#B48CFF",
-    "npcId": "marta"
-  },
-  {
-    "id": "instalaciones",
-    "name": "Seguridad Física",
-    "shortName": "Instalaciones",
-    "color": "#FF9F5A",
-    "npcId": "ramiro"
-  },
-  {
     "id": "tecnologia",
-    "name": "Tecnología",
+    "name": "Tecnología y TI",
     "shortName": "Tecnología",
     "color": "#4FE0D0",
     "npcId": "ivana"
+  },
+  {
+    "id": "seguridad",
+    "name": "Seguridad de la Información",
+    "shortName": "Seguridad",
+    "color": "#FF9F5A",
+    "npcId": "camila"
+  },
+  {
+    "id": "operaciones",
+    "name": "Operaciones",
+    "shortName": "Operaciones",
+    "color": "#6EA8FF",
+    "npcId": "tomas"
+  },
+  {
+    "id": "gerencia",
+    "name": "Gerencia General",
+    "shortName": "Gerencia",
+    "color": "#B48CFF",
+    "npcId": "marta"
   }
 ]

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  INCIDENT_DEPARTMENT,
   MIN_BANK_SIZE,
   controlsFileSchema,
   departmentsFileSchema,
@@ -89,7 +90,7 @@ const ALLOWED_EXTRAS: Record<TaskDef['template'], readonly (typeof EXTRA_FIELDS)
 const hasDuplicates = (ids: readonly string[]): boolean => new Set(ids).size !== ids.length;
 
 /** Reglas de coherencia de las evidencias de una tarea, según su plantilla. */
-function checkEvidences(task: TaskDef, where: string, errors: string[]): void {
+export function checkEvidences(task: TaskDef, where: string, errors: string[]): void {
   const bad = (ev: Evidence, msg: string) => errors.push(`${where}, evidencia ${ev.id}: ${msg}`);
 
   if (task.template !== 'classify' && task.categories) {
@@ -286,11 +287,23 @@ export function checkConsistency(content: Content, strict: boolean): { errors: s
   }
 
   const incident = content.tasks.filter((t) => t.isIncident);
-  if (incident.length === 0) errors.push('Falta una tarea con "isIncident": true (control A.5.26)');
+  if (incident.length === 0) errors.push('Falta una tarea con "isIncident": true');
+  for (const t of incident) {
+    if (t.department !== INCIDENT_DEPARTMENT) {
+      errors.push(`tarea "${t.id}": el incidente debe estar en el departamento "${INCIDENT_DEPARTMENT}"`);
+    }
+  }
   if (!content.tasks.some((t) => t.isPractice)) errors.push('Falta una tarea con "isPractice": true');
   for (const d of content.departments) {
     const playable = content.tasks.filter((t) => t.department === d.id && !t.isIncident && !t.isPractice);
     if (playable.length === 0) errors.push(`El departamento "${d.id}" no tiene tareas jugables`);
+    // Cadena del departamento: orden 1..n sin huecos ni repetidos.
+    const orders = playable.map((t) => t.order).sort((a, b) => (a ?? 0) - (b ?? 0));
+    if (orders.some((o, i) => o !== i + 1)) {
+      errors.push(
+        `El departamento "${d.id}" necesita "order" 1..${playable.length} sin huecos ni repetidos (tiene: ${orders.join(', ') || 'ninguno'})`,
+      );
+    }
   }
   if (strict && unvalidated > 0) {
     errors.push(`--strict: hay ${unvalidated} evidencias con "validated": false`);
@@ -310,6 +323,7 @@ function controlKey(id: string): [number, number] {
  * las de "¿Qué control es?".
  */
 export function compareTasks(a: TaskDef, b: TaskDef): number {
+  if (a.order !== undefined && b.order !== undefined && a.order !== b.order) return a.order - b.order;
   const rank = (t: TaskDef) => (t.template === 'classify' ? 0 : t.template === 'recognize' ? 2 : 1);
   if (rank(a) !== rank(b)) return rank(a) - rank(b);
   const [as = 0, an = 0] = controlKey(a.controlIds[0] ?? '');
