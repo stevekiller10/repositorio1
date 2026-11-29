@@ -1,11 +1,14 @@
-import { INCIDENT_DEPARTMENT } from '@auditas/shared';
 import { Avatar } from '../components/Avatar';
 import { MapBoard } from '../components/MapBoard';
-import { RankingPanel } from '../components/Ranking';
 import { CoveragePanel, IncidentPanel, MatchClock } from '../components/Panels';
 import { Button, Chip, Panel, deptColor } from '../components/ui';
 import { es, formatPoints } from '../i18n/es';
 import { selectMyDepartment, useGame } from '../store/game';
+
+/** Lista corta de controles para el subtítulo de una tarjeta. */
+function summarizeIds(ids: string[]): string {
+  return ids.length > 5 ? `${ids.slice(0, 5).join(' · ')} …` : ids.join(' · ');
+}
 
 function TaskList() {
   const catalog = useGame((s) => s.catalog);
@@ -47,52 +50,50 @@ function TaskList() {
         )}
         <ul className="cards">
           {cards.map((c) => {
-            const control = catalog.controls.find((x) => x.id === c.controlIds[0]);
+            const names = c.controlIds.map((id) => catalog.controls.find((x) => x.id === id));
             return (
-              <li
-                key={c.taskId}
-                className={`card panel${c.isIncident ? ' card-incident' : ''}${c.status === 'done' ? ' card-done' : ''}`}
-              >
+              <li key={c.taskId} className={`card panel${c.isIncident ? ' card-incident' : ''}`}>
                 <div className="card-top">
                   <span
                     className="card-ctrl"
                     style={{ color: c.isIncident ? 'var(--color-time)' : color }}
                   >
-                    {c.controlIds.join(' · ')}
+                    {c.controlIds.length > 2
+                      ? es.task.severalControls(c.controlIds.length)
+                      : c.controlIds.join(' · ')}
                   </span>
                   {c.isIncident ? (
                     <Chip color="var(--color-time)">{es.tasks.incidentTag}</Chip>
-                  ) : c.status === 'done' && c.nc ? (
-                    <Chip
-                      color={
-                        c.nc === 'major'
-                          ? 'var(--color-bad)'
-                          : c.nc === 'minor'
-                            ? 'var(--color-time)'
-                            : 'var(--color-ok)'
-                      }
-                    >
-                      {es.tasks.ncTags[c.nc]}
-                    </Chip>
                   ) : (
-                    <Chip className="chip-cream">{es.tasks.caseTag}</Chip>
+                    <Chip className="chip-cream">{es.tasks.templateTags[c.template]}</Chip>
                   )}
                 </div>
                 <p className="card-title">{c.title}</p>
-                <p className="card-sub">{control?.title ?? ''}</p>
+                <p className="card-sub">
+                  {c.template !== 'classify'
+                    ? summarizeIds(c.controlIds)
+                    : names.length === 1
+                      ? ''
+                      : names
+                          .map((n) => n?.title)
+                          .filter(Boolean)
+                          .join(' · ')}
+                </p>
                 <div className="card-foot">
                   <span className="card-meta">
-                    {c.status === 'done' ? es.tasks.doneLabel : es.tasks.pendingLabel}
+                    {c.isIncident
+                      ? es.map.incidentProgress(c.timesDone, 3)
+                      : es.tasks.doneTimes(c.timesDone)}
                     <br />
-                    {c.status === 'done' ? '' : es.levelLabel(es.levels[c.isIncident ? 2 : level])}
+                    {es.levelLabel(es.levels[c.isIncident ? 2 : level])}
                   </span>
                   <Button
                     tone={c.isIncident ? 'amber' : 'ghost'}
                     className="btn-small"
-                    disabled={busy || c.status !== 'available'}
+                    disabled={busy}
                     onClick={() => void requestTask(c.taskId)}
                   >
-                    {c.status === 'done' ? es.tasks.doneBtn : es.tasks.doBtn}
+                    {es.buttons.doIt}
                   </Button>
                 </div>
               </li>
@@ -113,7 +114,6 @@ export function MapScreen() {
   const busy = useGame((s) => s.busy);
   const myDept = useGame(selectMyDepartment);
   const enterDepartment = useGame((s) => s.enterDepartment);
-  const endAudit = useGame((s) => s.endAudit);
   if (!state || !catalog || !self) return null;
 
   const incident = state.incident;
@@ -133,17 +133,7 @@ export function MapScreen() {
             <span className="me-sub">
               {es.map.tasksDone(self.tasksCompleted)} · {es.levelLabel(es.levels[self.level])}
             </span>
-            <span className="me-sub me-nc">{es.map.nc(self.ncMajor, self.ncMinor)}</span>
           </div>
-          <Button
-            tone="ghost"
-            className="btn-small"
-            onClick={() => {
-              if (window.confirm(es.map.endConfirm)) void endAudit();
-            }}
-          >
-            {es.buttons.endAudit}
-          </Button>
           <span className="points-pill">
             {formatPoints(self.points)} {es.pixels}
           </span>
@@ -161,11 +151,10 @@ export function MapScreen() {
 
       <div className="bottom-row">
         <CoveragePanel state={state} />
-        <RankingPanel />
         <IncidentPanel
           state={state}
           joined={joined}
-          onGo={() => void enterDepartment(INCIDENT_DEPARTMENT)}
+          onGo={() => void enterDepartment('tecnologia')}
         />
       </div>
 

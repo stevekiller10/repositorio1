@@ -4,198 +4,553 @@
   "controlIds": [
     "A.8.9"
   ],
-  "template": "case",
+  "template": "table_review",
   "title": "Diff de versión",
-  "npcLine": "Tomás: «Aprobamos una configuración y liberamos otra. Compáralas con calma.»",
+  "order": 2,
+  "npcLine": "Tomás: «Aprobamos una configuración y liberamos otra. Compáralas fila por fila.»",
   "evidences": [
     {
       "id": "OPE2-01",
-      "text": "Compara la configuración aprobada de una versión con la que se liberó en producción.",
-      "answer": "no_conformidad",
+      "text": "Aplicación v3.2.0. Regla: todo valor liberado distinto del aprobado debe citar un ticket de cambio. Marca las filas con diferencia sin ticket.",
+      "answer": "t3",
+      "table": {
+        "columns": [
+          "Parámetro",
+          "Aprobado",
+          "Liberado",
+          "Ticket"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "Modo de depuración",
+              "desactivado",
+              "desactivado",
+              "—"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "Pedidos por lote",
+              "200",
+              "200",
+              "—"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "Tiempo de sesión",
+              "30 min",
+              "120 min",
+              "—"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "Idioma por defecto",
+              "es",
+              "es",
+              "—"
+            ]
+          }
+        ]
+      },
       "difficulty": 1,
-      "why": "La configuración liberada debe coincidir con la aprobada, y toda diferencia necesita un cambio autorizado; aquí hay una diferencia sin ningún ticket.",
-      "finding": "El tiempo de sesión de v3.2.0 se liberó en 120 min y lo aprobado era 30, sin ticket. Revertir al valor aprobado o tramitar el cambio, y comparar antes de liberar.",
-      "distractors": [
-        "El tiempo de sesión de v3.2.0 coincide con lo aprobado en 30 min; los 120 min son de otro parámetro. Cumple; conservar la comparación como evidencia.",
-        "Los pedidos por lote de v3.2.0 se liberaron distintos de lo aprobado y sin ticket. No cumple; revertirlos a 200 y comparar antes de liberar.",
-        "El tiempo de sesión de v3.2.0 se liberó en 120 min y lo aprobado era 30, sin ticket. No cumple; sancionar a pub-01 y dejar el valor liberado de 120 min tal como está en producción."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Configuración aprobada v3.2.0",
-          "detail": "Tiempo de sesión 30 min · Pedidos por lote 200 · Modo de depuración desactivado · Idioma es.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Configuración liberada en producción",
-          "detail": "Tiempo de sesión 120 min · Pedidos por lote 200 · Depuración desactivado · Idioma es · No cita ticket para ninguna diferencia.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Tickets de la versión v3.2.0",
-          "detail": "CHG-118 y CHG-121, ambos de ajustes de interfaz."
-        },
-        {
-          "id": "r4",
-          "name": "Notas de la versión",
-          "detail": "Mejora visual del módulo de inventario."
-        }
-      ],
+      "why": "El tiempo de sesión liberado difiere del aprobado y no cita ningún ticket: es una diferencia no autorizada.",
       "validated": true
     },
     {
       "id": "OPE2-02",
-      "text": "Revisa si la configuración que quedó en producción tras una liberación es la que se aprobó.",
-      "answer": "conformidad",
+      "text": "Base de datos de pedidos. Regla: todo valor liberado distinto del aprobado debe citar un ticket de cambio. Marca las filas con diferencia sin ticket.",
+      "answer": "t2",
+      "table": {
+        "columns": [
+          "Parámetro",
+          "Aprobado",
+          "Liberado",
+          "Ticket"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "Copia automática",
+              "diaria",
+              "diaria",
+              "—"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "Cifrado de conexión",
+              "activado",
+              "desactivado",
+              "—"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "Puerto",
+              "5432",
+              "5432",
+              "—"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "Cuenta de servicio",
+              "svc-pedidos",
+              "svc-pedidos",
+              "—"
+            ]
+          }
+        ]
+      },
       "difficulty": 1,
-      "why": "El control pide que lo liberado sea lo aprobado; si la huella de la configuración coincide, no hay diferencias que justificar.",
-      "finding": "Las configuraciones aprobada y liberada de v3.3.0 comparten huella (4e7a21) y sus 18 parámetros no difieren. Cumple; conservar la comparación en cada liberación.",
-      "distractors": [
-        "Las huellas de v3.3.0 difieren (4e7a21 frente a 4e7a12) y hay un parámetro cambiado. No cumple; revertirlo al valor aprobado y abrir un ticket.",
-        "La configuración liberada de v3.3.0 no cumple porque su huella 4e7a21 no cita ningún ticket. Abrir un ticket retroactivo para los 18 parámetros.",
-        "Las configuraciones de v3.3.0 coinciden (huella 4e7a21, 18 parámetros). Cumple; dejar de conservar la comparación, pues el éxito del despliegue en el registro basta como evidencia."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Configuración aprobada v3.3.0",
-          "detail": "Huella (hash) 4e7a21 · 18 parámetros definidos.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Configuración liberada en producción",
-          "detail": "Huella (hash) 4e7a21 · 18 parámetros · sin diferencias frente a lo aprobado.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Ticket CHG-130",
-          "detail": "Cambio normal, cerrado con sus registros enlazados."
-        },
-        {
-          "id": "r4",
-          "name": "Registro de despliegue",
-          "detail": "v3.3.0 publicada por pub-01, resultado: éxito."
-        }
-      ],
+      "why": "El cifrado de la conexión se desactivó sin ticket; el resto coincide con la referencia aprobada.",
       "validated": true
     },
     {
       "id": "OPE2-03",
-      "text": "Evalúa si está bajo control una diferencia entre un valor liberado y el aprobado en un inicio.",
-      "answer": "conformidad",
+      "text": "Entorno de producción. Regla: todo valor liberado distinto del aprobado debe citar un ticket de cambio. Marca las filas con diferencia sin ticket.",
+      "answer": "t4",
+      "table": {
+        "columns": [
+          "Parámetro",
+          "Aprobado",
+          "Liberado",
+          "Ticket"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "Modo del entorno",
+              "production",
+              "production",
+              "—"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "Nivel de registro",
+              "info",
+              "debug",
+              "CHG-231"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "Réplicas",
+              "2",
+              "2",
+              "—"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "Acceso remoto de soporte",
+              "cerrado",
+              "abierto",
+              "—"
+            ]
+          }
+        ]
+      },
       "difficulty": 2,
-      "why": "Una diferencia respecto a lo aprobado es aceptable si tiene un cambio autorizado y vigente para esa versión; el control no prohíbe cambiar, exige que sea controlado.",
-      "finding": "En v3.4.0 los pedidos por lote pasaron de 200 a 500 con CHG-131, aprobado antes de publicar y de esa versión. Cumple; seguir citando el ticket en cada diferencia.",
-      "distractors": [
-        "En v3.4.0 los pedidos por lote pasaron de 200 a 500 y no coinciden con lo aprobado. No cumple; revertir a 200 aunque exista el ticket CHG-131.",
-        "En v3.4.0 los pedidos por lote pasaron de 200 a 500 con CHG-131, aprobado después de publicar y de otra versión. No cumple; tramitar un ticket nuevo.",
-        "En v3.4.0 los pedidos por lote pasaron de 200 a 500 con CHG-131, aprobado y de esa versión. Cumple; permitir en adelante diferencias sin ticket en temporada alta de pedidos."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Comparación aprobada frente a liberada, v3.4.0",
-          "detail": "Pedidos por lote: aprobado 200, liberado 500 · ticket citado: CHG-131.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Ticket CHG-131",
-          "detail": "Aprobado por el Jefe de Operaciones antes de publicar · aplica a v3.4.0 · motivo: pico de pedidos de temporada · prueba registrada.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Resto de parámetros comparados",
-          "detail": "Los otros 17 parámetros son idénticos."
-        },
-        {
-          "id": "r4",
-          "name": "Calendario comercial",
-          "detail": "Temporada alta de pedidos iniciada la semana pasada."
-        }
-      ],
+      "why": "El cambio de nivel de registro cita CHG-231 y está autorizado; el acceso remoto abierto no tiene ticket (R-02).",
       "validated": true
     },
     {
       "id": "OPE2-04",
-      "text": "Revisa si el ticket que cita una diferencia entre lo aprobado y lo liberado realmente la respalda.",
-      "answer": "no_conformidad",
+      "text": "Aplicación v3.2.1. Regla: todo valor liberado distinto del aprobado debe citar un ticket de cambio. Marca las filas con diferencia sin ticket.",
+      "answer": "t2,t5",
+      "table": {
+        "columns": [
+          "Parámetro",
+          "Aprobado",
+          "Liberado",
+          "Ticket"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "Aviso de inventario bajo",
+              "10 uds",
+              "15 uds",
+              "CHG-240"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "Intentos de acceso máximos",
+              "5",
+              "50",
+              "—"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "Tiempo de espera de la API",
+              "30 s",
+              "30 s",
+              "—"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "Moneda",
+              "USD",
+              "USD",
+              "—"
+            ]
+          },
+          {
+            "id": "t5",
+            "cells": [
+              "Registro de auditoría",
+              "activado",
+              "desactivado",
+              "—"
+            ]
+          }
+        ]
+      },
       "difficulty": 2,
-      "why": "Citar un ticket no basta: debe ser un cambio aprobado de esa versión y para ese valor. Un ticket de otra versión y otro tema no autoriza la diferencia (R-03).",
-      "finding": "En v3.5.0 el cifrado de la base de datos se liberó desactivado y CHG-098 es de v3.1.0 y de un puerto. Reactivar el cifrado y validar el ticket al comparar.",
-      "distractors": [
-        "En v3.5.0 el cifrado de la base de datos se liberó desactivado y CHG-098 lo respalda por estar aprobado. Cumple; archivar el ticket como evidencia de la liberación.",
-        "En v3.5.0 el puerto de la base de datos se liberó distinto de lo aprobado y CHG-098 no lo respalda. No cumple; restaurar el puerto aprobado.",
-        "En v3.5.0 el cifrado se liberó desactivado y CHG-098 es de v3.1.0 y de un puerto. No cumple; borrar CHG-098 del sistema de tickets."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Comparación aprobada frente a liberada, v3.5.0",
-          "detail": "Cifrado de conexión a la base de datos: aprobado activado, liberado desactivado · ticket citado: CHG-098.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Ticket CHG-098",
-          "detail": "Aprobado hace 5 meses · aplica a v3.1.0 · motivo: ajuste de puerto.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Historial de versiones",
-          "detail": "Producción pasó de v3.1.0 a v3.5.0 en cuatro liberaciones."
-        },
-        {
-          "id": "r4",
-          "name": "Resto de parámetros comparados",
-          "detail": "Sin otras diferencias."
-        }
-      ],
+      "why": "Dos parámetros cambiaron sin ticket: los intentos de acceso máximos y el registro de auditoría. El aviso de inventario sí cita CHG-240.",
       "validated": true
     },
     {
       "id": "OPE2-05",
-      "text": "Evalúa si las diferencias entre el ambiente de pruebas y producción constituyen un incumplimiento.",
-      "answer": "conformidad",
+      "text": "Regla: una diferencia es válida solo si su ticket está en estado Aprobado. Marca las filas que no la cumplen.",
+      "answer": "t2,t5",
+      "table": {
+        "columns": [
+          "Parámetro",
+          "Aprobado",
+          "Liberado",
+          "Ticket",
+          "Estado"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "Memoria del contenedor",
+              "512 MB",
+              "1 GB",
+              "CHG-250",
+              "Aprobado"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "Librería de pagos",
+              "4.1",
+              "4.2",
+              "CHG-251",
+              "Rechazado"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "Zona horaria del servidor",
+              "UTC-5",
+              "UTC-5",
+              "—",
+              "—"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "Caché del catálogo",
+              "10 min",
+              "10 min",
+              "—",
+              "—"
+            ]
+          },
+          {
+            "id": "t5",
+            "cells": [
+              "Tamaño máximo de archivo",
+              "5 MB",
+              "20 MB",
+              "CHG-252",
+              "Pendiente"
+            ]
+          }
+        ]
+      },
+      "difficulty": 2,
+      "why": "Tener ticket no basta: el de la librería está rechazado y el del tamaño de archivo sigue pendiente, así que ambas diferencias carecen de autorización.",
+      "validated": true
+    },
+    {
+      "id": "OPE2-06",
+      "text": "Base de datos de inventario. Regla: todo valor liberado distinto del aprobado debe citar un ticket de cambio. Marca las filas con diferencia sin ticket.",
+      "answer": "t2",
+      "table": {
+        "columns": [
+          "Parámetro",
+          "Aprobado",
+          "Liberado",
+          "Ticket"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "Retención de copias",
+              "30 días",
+              "30 días",
+              "—"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "Usuario de reportes",
+              "solo lectura",
+              "lectura y escritura",
+              "—"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "Índice de pedidos",
+              "creado",
+              "creado",
+              "—"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "Conexiones máximas",
+              "100",
+              "150",
+              "CHG-260"
+            ]
+          }
+        ]
+      },
+      "difficulty": 1,
+      "why": "El usuario de reportes ganó permiso de escritura sin ticket. El aumento de conexiones cita CHG-260.",
+      "validated": true
+    },
+    {
+      "id": "OPE2-07",
+      "text": "Se liberó la v3.3.0. Una diferencia es válida solo si su ticket autoriza esa misma versión. Marca las que no lo cumplen.",
+      "answer": "t4,t6",
+      "table": {
+        "columns": [
+          "Parámetro",
+          "Aprobado",
+          "Liberado",
+          "Ticket",
+          "Versión del ticket"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "Intentos de acceso máximos",
+              "5",
+              "5",
+              "—",
+              "—"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "Tiempo de sesión",
+              "30 min",
+              "45 min",
+              "CHG-270",
+              "v3.3.0"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "Registro de auditoría",
+              "activado",
+              "activado",
+              "—",
+              "—"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "Límite de exportación",
+              "1000",
+              "5000",
+              "CHG-271",
+              "v3.2.0"
+            ]
+          },
+          {
+            "id": "t5",
+            "cells": [
+              "Modo de mantenimiento",
+              "apagado",
+              "apagado",
+              "—",
+              "—"
+            ]
+          },
+          {
+            "id": "t6",
+            "cells": [
+              "Origen permitido (CORS)",
+              "dominio del cliente",
+              "cualquier origen",
+              "—",
+              "—"
+            ]
+          }
+        ]
+      },
       "difficulty": 3,
-      "why": "La configuración se gestiona por entorno: lo que importa es que cada uno coincida con su línea base aprobada. Diferencias previstas en esa línea base no son desviaciones.",
-      "finding": "Pruebas y producción difieren en depuración y direcciones, como prevé la línea base por entorno, y producción coincide con lo aprobado en v3.6.0. Cumple; mantener la línea base.",
-      "distractors": [
-        "Pruebas y producción difieren en depuración y direcciones, y toda diferencia entre entornos es una desviación. No cumple; igualar ambos entornos.",
-        "Pruebas y producción difieren, y producción tiene la depuración activada frente a lo aprobado en v3.6.0. No cumple; desactivarla en producción.",
-        "Pruebas y producción difieren como prevé la línea base y producción coincide con lo aprobado en v3.6.0. Cumple; activar la depuración en producción para igualarlos y simplificar la comparación."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Línea base de configuración por entorno",
-          "detail": "Regla de SERRANEXO: depuración activada en pruebas y desactivada en producción; URL y credenciales propias de cada entorno.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Comparación de v3.6.0",
-          "detail": "Pruebas: depuración activada, URL de pruebas. Producción: depuración desactivada, URL de producción, igual a lo aprobado. Resto idéntico.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Historial de configuración de producción",
-          "detail": "Sin cambios desde la liberación de v3.6.0."
-        },
-        {
-          "id": "r4",
-          "name": "Inventario de entornos",
-          "detail": "Desarrollo, pruebas y producción."
-        }
-      ],
+      "why": "El ticket CHG-271 autorizó otra versión (v3.2.0) y el origen permitido cambió sin ticket; el tiempo de sesión sí cuenta con CHG-270 de la v3.3.0.",
+      "validated": true
+    },
+    {
+      "id": "OPE2-08",
+      "text": "Regla: los valores equivalentes (30 min = 1800 s) no son diferencia; las demás exigen ticket. Marca las diferencias sin ticket.",
+      "answer": "t4",
+      "table": {
+        "columns": [
+          "Parámetro",
+          "Aprobado",
+          "Liberado",
+          "Ticket"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "Tiempo de sesión",
+              "30 min",
+              "1800 s",
+              "—"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "Réplicas",
+              "2",
+              "2",
+              "—"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "Puerto público",
+              "443",
+              "443",
+              "—"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "Puerto de administración",
+              "cerrado",
+              "8080 abierto",
+              "—"
+            ]
+          },
+          {
+            "id": "t5",
+            "cells": [
+              "Versión del entorno de ejecución",
+              "20.11",
+              "20.12",
+              "CHG-280"
+            ]
+          }
+        ]
+      },
+      "difficulty": 3,
+      "why": "30 min y 1800 s son el mismo valor, así que no hay diferencia; el puerto de administración abierto no tiene ticket. El cambio de versión cita CHG-280.",
+      "validated": true
+    },
+    {
+      "id": "OPE2-09",
+      "text": "Se aprobó la etiqueta v3.4.0. Cada identificador liberado distinto del aprobado debe citar un ticket. Marca los que no lo cumplen.",
+      "answer": "t1,t4",
+      "table": {
+        "columns": [
+          "Elemento",
+          "Aprobado",
+          "Liberado",
+          "Ticket"
+        ],
+        "rows": [
+          {
+            "id": "t1",
+            "cells": [
+              "Etiqueta de la aplicación",
+              "v3.4.0",
+              "v3.4.0-rc2",
+              "—"
+            ]
+          },
+          {
+            "id": "t2",
+            "cells": [
+              "Migración de la base",
+              "m-118",
+              "m-119",
+              "CHG-290"
+            ]
+          },
+          {
+            "id": "t3",
+            "cells": [
+              "Imagen del entorno",
+              "img-45",
+              "img-45",
+              "—"
+            ]
+          },
+          {
+            "id": "t4",
+            "cells": [
+              "Plantilla de correo",
+              "t-07",
+              "t-08",
+              "—"
+            ]
+          }
+        ]
+      },
+      "difficulty": 3,
+      "why": "Se liberó una versión candidata distinta de la etiqueta aprobada y una plantilla distinta, ambas sin ticket; la migración cita CHG-290. Sin identificador exacto no se reconstruye el cambio (R-04).",
       "validated": true
     }
   ]

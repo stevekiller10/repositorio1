@@ -4,23 +4,18 @@ import {
   NETWORK_GRACE_MS,
   SPEED_BONUS_FACTOR,
 } from '@auditas/shared';
-import type { Evidence, Level, TaskKind } from '@auditas/shared';
-import { isCorrectAnswer, isCorrectChoice } from './answers';
+import type { Evidence, Level, TaskKind, Template } from '@auditas/shared';
+import { isCorrectAnswer } from './answers';
 
 export interface SubmittedAnswer {
   evidenceId: string;
   given: string | null;
-  choice?: string | null;
 }
 
 export interface GradedItem {
   evidenceId: string;
   given: string | null;
-  /** Opción de hallazgo que eligió. */
-  choice: string | null;
   correct: boolean;
-  /** Eligió el hallazgo correcto Y decidió bien. */
-  findingOk: boolean;
 }
 
 /**
@@ -30,23 +25,14 @@ export interface GradedItem {
 export function gradeAnswers(
   evidences: readonly Evidence[],
   submitted: readonly SubmittedAnswer[],
-  correctOptions: ReadonlyMap<string, string>,
+  template: Template = 'classify',
   voided = false,
 ): GradedItem[] {
-  const byId = new Map<string, SubmittedAnswer>();
-  for (const s of submitted) if (!byId.has(s.evidenceId)) byId.set(s.evidenceId, s);
+  const byId = new Map<string, string | null>();
+  for (const s of submitted) if (!byId.has(s.evidenceId)) byId.set(s.evidenceId, s.given);
   return evidences.map((ev) => {
-    const sent = voided ? undefined : byId.get(ev.id);
-    const given = sent?.given ?? null;
-    const correct = isCorrectAnswer(given, ev.answer);
-    const choice = sent?.choice ?? null;
-    return {
-      evidenceId: ev.id,
-      given,
-      choice,
-      correct,
-      findingOk: correct && isCorrectChoice(choice, correctOptions.get(ev.id)),
-    };
+    const given = voided ? null : (byId.get(ev.id) ?? null);
+    return { evidenceId: ev.id, given, correct: isCorrectAnswer(template, given, ev.answer) };
   });
 }
 

@@ -14,14 +14,13 @@ import type {
   AckResponse,
   ClientToServerEvents,
   CoverageInfo,
-  FacilitatorState,
   ServerToClientEvents,
   TaskCard,
   TaskInstancePublic,
   TaskResult,
   Welcome,
 } from '@auditas/shared';
-import { ANSWERS, DEPARTMENT_IDS, INCIDENT_DEPARTMENT } from '@auditas/shared';
+import { DEPARTMENT_IDS, INCIDENT_DEPARTMENT } from '@auditas/shared';
 import { startServer } from '../server/src/index';
 import type { RunningServer } from '../server/src/index';
 
@@ -39,7 +38,7 @@ const N = Number(opt('n', '25'));
 const FAST = flag('fast');
 const EXTERNAL_URL = opt('url', '');
 const PIN = opt('pin', '123456');
-const MATCH_SECONDS = Number(opt('seconds', FAST ? '300' : '2700'));
+const MATCH_SECONDS = Number(opt('seconds', FAST ? '90' : '1200'));
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -89,8 +88,6 @@ class Bot {
   private ready: Promise<void> = Promise.resolve();
   private release: () => void = () => undefined;
   private matchOver = false;
-  /** Se resuelve cuando el docente inicia la partida. */
-  readonly started: Promise<void>;
 
   constructor(
     readonly url: string,
@@ -98,11 +95,6 @@ class Bot {
     readonly delays: { min: number; max: number; restMin: number; restMax: number },
   ) {
     this.socket = io(url, { transports: ['websocket'], forceNew: true, reconnection: true });
-    this.started = new Promise<void>((resolve) => {
-      this.socket.on('match:update', (m) => {
-        if (m.phase === 'PLAYING') resolve();
-      });
-    });
     this.socket.on('coverage:update', (c: CoverageInfo & { at: number }) => {
       metrics.coverageLagMs.push(Math.max(0, Date.now() - c.at));
     });
@@ -140,22 +132,9 @@ class Bot {
     this.welcome = res.data;
   }
 
-  /** Como una persona: nunca más de unos 8 mensajes por segundo (el servidor limita a 10). */
-  private lastSend = 0;
-
-  private async send<T>(
-    event: string,
-    payload: unknown,
-    track?: number[],
-  ): Promise<AckResponse<T>> {
+  private async send<T>(event: string, payload: unknown): Promise<AckResponse<T>> {
     await this.ready;
-    const wait = this.lastSend + 125 - Date.now();
-    this.lastSend = Math.max(Date.now(), this.lastSend + 125);
-    if (wait > 0) await sleep(wait);
-    const t0 = performance.now();
-    const res = await call<T>(this.socket, event, payload);
-    track?.push(performance.now() - t0);
-    return res;
+    return call<T>(this.socket, event, payload);
   }
 
   private async rejoin(): Promise<void> {
@@ -170,33 +149,37 @@ class Bot {
     }
   }
 
-  /** Investiga al azar, decide al azar y elige un hallazgo al azar, como una persona apurada. */
-  private async answerCases(inst: TaskInstancePublic) {
-    const out: { evidenceId: string; given: (typeof ANSWERS)[number]; choice: string }[] = [];
-    for (const e of inst.evidences) {
-      const wanted = Math.floor(rand(0, inst.queryLimit + 1));
-      for (const r of [...e.records].sort(() => Math.random() - 0.5).slice(0, wanted)) {
-        const res = await this.send('evidence:inspect', {
-          instanceId: inst.instanceId,
-          evidenceId: e.id,
-          recordId: r.id,
-        });
-        if (!res.ok) metrics.errors.push(`${this.name} inspect: ${res.error.code}`);
+  /** Respuestas aleatorias pero bien formadas para cada plantilla. */
+  private answersFor(inst: TaskInstancePublic) {
+    const cats = inst.categories ?? ['conformidad', 'no_conformidad', 'no_aplica'];
+    const subset = (ids: string[]) =>
+      ids
+        .filter(() => Math.random() < 0.4)
+        .sort()
+        .join(',');
+    return inst.evidences.map((e) => {
+      let given: string;
+      switch (inst.template) {
+        case 'recognize':
+          given = pick(e.options ?? ['']);
+          break;
+        case 'matrix':
+          given = (e.rows ?? []).map((r) => `${r.id}:${pick(e.options ?? [''])}`).join(';');
+          break;
+        case 'table_review':
+          given = subset((e.table?.rows ?? []).map((r) => r.id));
+          break;
+        case 'hotspots':
+          given = subset((e.spots ?? []).map((s) => s.id));
+          break;
+        case 'sequence':
+          given = (e.steps ?? []).map((s) => s.id).join('>');
+          break;
+        default:
+          given = pick(cats);
       }
-      out.push({
-        evidenceId: e.id,
-        given: pick(ANSWERS),
-        choice: pick(e.options).id,
-      });
-    }
-    return out;
-  }
-
-  /** Sala de espera: tutorial y práctica; luego espera la salida del docente y juega. */
-  async run(): Promise<void> {
-    await this.practice();
-    await this.started;
-    await this.playLoop();
+      return { evidenceId: e.id, given };
+    });
   }
 
   async practice(): Promise<void> {
@@ -205,12 +188,10 @@ class Bot {
     await sleep(rand(this.delays.min, this.delays.max));
     const res = await this.send<TaskResult>('practice:submit', {
       instanceId: req.data.instanceId,
-      answers: await this.answerCases(req.data),
+      answers: this.answersFor(req.data),
     });
     if (!res.ok) metrics.errors.push(`${this.name} práctica envío: ${res.error.code}`);
   }
-
-  private exhausted = new Set<string>();
 
   async playLoop(): Promise<void> {
     while (!this.matchOver) {
@@ -227,23 +208,15 @@ class Bot {
         await sleep(500);
         continue;
       }
-      // Libre elección: cualquier tarea pendiente del departamento, o el incidente si hay uno.
       const incident = enter.data.find((c) => c.isIncident);
-      const pending = enter.data.filter((c) => c.status === 'available' && !c.isIncident);
-      const card = incident ?? pick(pending);
-      if (!card) {
-        this.exhausted.add(dept);
-        // Si ya no queda nada por hacer en ningún departamento, se espera a que cierre la auditoría.
-        await sleep(this.exhausted.size >= DEPARTMENT_IDS.length ? 1000 : 100);
-        continue;
-      }
-      this.exhausted.delete(dept);
+      const card = incident ?? pick(enter.data);
+      if (!card) continue;
 
-      const req = await this.send<TaskInstancePublic>(
-        'task:request',
-        { taskId: card.taskId },
-        metrics.openMs,
-      );
+      const t0 = performance.now();
+      const req = await this.send<TaskInstancePublic>('task:request', {
+        taskId: card.taskId,
+      });
+      metrics.openMs.push(performance.now() - t0);
       if (!req.ok) {
         if (this.matchOver) break;
         if (
@@ -257,12 +230,12 @@ class Bot {
       }
       await sleep(req.data.evidences.length * rand(this.delays.min, this.delays.max));
       if (this.matchOver) break;
-      const answers = await this.answerCases(req.data);
-      const res = await this.send<TaskResult>(
-        'task:submit',
-        { instanceId: req.data.instanceId, answers },
-        metrics.submitMs,
-      );
+      const t1 = performance.now();
+      const res = await this.send<TaskResult>('task:submit', {
+        instanceId: req.data.instanceId,
+        answers: this.answersFor(req.data),
+      });
+      metrics.submitMs.push(performance.now() - t1);
       if (res.ok) {
         this.tasks++;
         metrics.tasksDone++;
@@ -313,28 +286,16 @@ async function main(): Promise<void> {
   await Promise.all(bots.map((b) => b.connect()));
   console.log(`  ${N} bots conectados.`);
 
-  // Docente simulado: cuando todos terminaron la práctica inicia la partida común.
-  const teacher: Client = io(url, { transports: ['websocket'], forceNew: true });
-  await new Promise<void>((resolve, reject) => {
-    teacher.once('connect', () => resolve());
-    teacher.once('connect_error', reject);
-  });
-  const auth = await call<{ catalog: unknown }>(teacher, 'facilitator:auth', { pin: PIN });
-  if (!auth.ok) throw new Error(`PIN del docente rechazado: ${auth.error.code}`);
-  const run = Promise.all(bots.map((b) => b.run()));
-  const waitReady = async () => {
-    for (let i = 0; i < 600; i++) {
-      const st = await new Promise<FacilitatorState>((resolve) => {
-        teacher.once('facilitator:state', resolve);
-      });
-      if (st.players.length >= N && st.players.every((pl) => pl.stage === 'ready')) return;
-    }
-  };
-  await waitReady();
+  const fac = io(url, { transports: ['websocket'], forceNew: true });
+  await new Promise<void>((r) => fac.once('connect', () => r()));
+  const auth = await call(fac, 'facilitator:auth', { pin: PIN });
+  if (!auth.ok) throw new Error(`PIN rechazado: ${auth.error.message}`);
+
+  await call(fac, 'facilitator:action', { action: 'tutorial' });
+  await Promise.all(bots.map((b) => b.practice()));
+  await call(fac, 'facilitator:action', { action: 'start' });
   const startedAt = Date.now();
-  const go = await call<null>(teacher, 'facilitator:action', { action: 'start' });
-  if (!go.ok) throw new Error(`No se pudo iniciar la partida: ${go.error.code}`);
-  console.log('  El docente inició la partida: todos juegan a la vez…');
+  console.log('  Auditoría iniciada…');
 
   // Si todo el proceso se congela (suspensión del equipo, antivirus...), lo anotamos para no culpar al servidor.
   let lastBeat = Date.now();
@@ -349,6 +310,9 @@ async function main(): Promise<void> {
     }
     lastBeat = now;
   }, 500);
+  server?.room.on('ended', () => {
+    console.log(`  Sala terminada a los ${Math.round((Date.now() - startedAt) / 1000)} s`);
+  });
 
   const progress = setInterval(() => {
     const s = Math.round((Date.now() - startedAt) / 1000);
@@ -356,7 +320,7 @@ async function main(): Promise<void> {
       `  ${s}s · tareas completadas: ${metrics.tasksDone} · desconexiones: ${metrics.disconnects}`,
     );
   }, 30_000);
-  await run;
+  await Promise.all(bots.map((b) => b.playLoop()));
   clearInterval(progress);
   clearInterval(beat);
   await sleep(500);
@@ -366,18 +330,15 @@ async function main(): Promise<void> {
   let excelOk = false;
   let excelDetail: string;
   try {
-    const res = await fetch(`${url}/api/export`, {
+    const res = await fetch(`${url}/api/export?scope=all`, {
       headers: { 'x-facilitator-pin': PIN },
     });
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(Buffer.from(await res.arrayBuffer()) as never);
     const names = wb.worksheets.map((w) => w.name);
     excelOk =
-      res.ok &&
-      ['Resumen', 'Resultados', 'Detalle', 'Controles', 'No conformidades'].every((n) =>
-        names.includes(n),
-      );
-    excelDetail = `hojas: ${names.join(', ')} · estudiantes en Resultados: ${(wb.getWorksheet('Resultados')?.rowCount ?? 1) - 1}`;
+      res.ok && ['Resumen', 'Ranking', 'Detalle', 'Controles'].every((n) => names.includes(n));
+    excelDetail = `hojas: ${names.join(', ')} · jugadores en Ranking: ${(wb.getWorksheet('Ranking')?.rowCount ?? 1) - 1}`;
   } catch (err) {
     excelDetail = String(err);
   }
@@ -388,7 +349,7 @@ async function main(): Promise<void> {
   const open = stats(metrics.openMs);
   const submit = stats(metrics.submitMs);
   const cov = stats(metrics.coverageLagMs);
-  const reports = server ? server.hub.rooms().map((r) => server.hub.reportOf(r)) : [];
+  const report = server?.room.report ?? null;
 
   console.log('\nResultados');
   console.log(
@@ -414,11 +375,9 @@ async function main(): Promise<void> {
   console.log(
     `  Difusión de cobertura (ms):              p50 ${cov.p50.toFixed(0)} · p95 ${cov.p95.toFixed(0)} · máx ${cov.max.toFixed(0)} (${cov.n} mensajes)`,
   );
-  if (reports.length > 0) {
-    const cov = reports.reduce((n, r) => n + r.coverage.total, 0) / reports.length;
-    const complete = reports.filter((r) => r.status === 'complete').length;
+  if (report) {
     console.log(
-      `  Auditorías:                              ${reports.length} · ${complete} completas · cobertura media ${Math.round(cov * 100)} %`,
+      `  Auditoría:                               ${report.status === 'complete' ? 'completa' : 'parcial'} · cobertura ${Math.round(report.coverage.total * 100)} % · medalla ${report.medal}`,
     );
   }
   console.log(
@@ -445,7 +404,7 @@ async function main(): Promise<void> {
   if (metrics.errors.length > 0) failures.push('hubo errores inesperados');
 
   for (const b of bots) b.socket.close();
-  teacher.close();
+  fac.close();
   if (server) {
     await server.close();
     fs.rmSync(dataDir, { recursive: true, force: true });

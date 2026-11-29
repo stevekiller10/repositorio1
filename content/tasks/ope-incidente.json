@@ -1,106 +1,88 @@
 {
   "id": "ope-incidente",
   "department": "operaciones",
-  "controlIds": ["A.8.32"],
-  "template": "case",
+  "controlIds": [
+    "A.8.32"
+  ],
+  "template": "classify",
   "title": "Publicación sin aprobación",
   "isIncident": true,
-  "npcLine": "Tomás: «¡Alerta! Hay una versión en producción sin aprobación. Evalúa cómo respondió el equipo.»",
+  "npcLine": "Tomás: «¡Alerta! Hay una versión en producción sin aprobación. Decidan cómo responde el equipo.»",
+  "categories": [
+    "conformidad",
+    "no_conformidad"
+  ],
   "evidences": [
     {
       "id": "INC-01",
-      "text": "Revisa la primera reacción del equipo ante una versión en producción sin aprobación registrada.",
+      "text": "El equipo avisa al responsable de Operaciones y congela nuevas publicaciones mientras se revisa la versión.",
       "answer": "conformidad",
       "difficulty": 1,
-      "why": "Contener el problema evita nuevas publicaciones sin control mientras se aclara qué ocurrió (R-02).",
-      "finding": "El equipo avisó al Jefe de Operaciones en 10 minutos y bloqueó nuevas publicaciones mientras se aclara v3.8.0. Levantar el bloqueo solo con decisión escrita.",
-      "distractors": [
-        "El equipo tardó en avisar al Jefe de Operaciones y siguió publicando durante el análisis de v3.8.0. Exigir un aviso inmediato en el futuro.",
-        "El equipo bloqueó la rama de publicación, pero no avisó al Jefe de Operaciones, lo que invalida la contención de v3.8.0. Informarlo cuanto antes.",
-        "El equipo avisó al Jefe de Operaciones en 10 minutos y bloqueó publicaciones. Revertir v3.8.0 de inmediato, sin analizar antes qué ocurrió."
-      ],
-      "records": [
-        { "id": "r1", "name": "Registro de acciones del equipo", "detail": "Aviso al Jefe de Operaciones en 10 min; nuevas publicaciones suspendidas hasta aclarar v3.8.0.", "key": true },
-        { "id": "r2", "name": "Estado de la rama de publicación", "detail": "Bloqueada para publicar desde el aviso.", "key": true },
-        { "id": "r3", "name": "Bitácora de despliegue", "detail": "v3.8.0 publicada sin aprobación citada." }
-      ],
+      "why": "Contener el problema evita que se sigan liberando cambios sin control mientras se aclara qué ocurrió (R-02).",
       "validated": true
     },
     {
       "id": "INC-02",
-      "text": "Revisa cómo trató el equipo el hecho de haber publicado una versión sin aprobación.",
+      "text": "El equipo deja la versión en producción y no anota nada «para no alarmar al cliente».",
       "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Un cambio sin aprobación debe registrarse y tratarse; ocultarlo impide analizarlo y evita que la empresa aprenda de él.",
-      "finding": "El equipo mantuvo v3.8.0 en producción y acordó no registrar el hecho; no hay entrada del incidente. Abrir el registro del incidente y avisar a Gerencia.",
-      "distractors": [
-        "El equipo registró el hecho en el registro de incidentes y avisó a Gerencia. Se cumple el control; mantener el procedimiento de registro.",
-        "El equipo mantuvo v3.8.0 sin registrar nada por orden del Jefe de Operaciones. Abrir un proceso disciplinario contra el Jefe de Operaciones.",
-        "El equipo mantuvo v3.8.0 y no registró el hecho. Avisar al cliente de la falla y cerrar el caso sin abrir ninguna entrada de incidente."
-      ],
-      "records": [
-        { "id": "r1", "name": "Nota del equipo", "detail": "Se acordó mantener la versión y no registrar nada para no alarmar al cliente.", "key": true },
-        { "id": "r2", "name": "Registro de incidentes", "detail": "Sin entrada relacionada con v3.8.0.", "key": true },
-        { "id": "r3", "name": "Bitácora de despliegue", "detail": "v3.8.0 publicada sin aprobación citada." }
-      ],
+      "why": "Un cambio sin aprobación debe contenerse y registrarse; ocultarlo impide tratarlo y aprender de él.",
       "validated": true
     },
     {
       "id": "INC-03",
-      "text": "Revisa si el equipo acertó al dar por válido el respaldo de una versión que ya estaba publicada.",
-      "answer": "no_conformidad",
-      "difficulty": 2,
-      "why": "La excepción debe autorizarse antes de publicar; un ticket creado después no demuestra autorización previa y no cierra el incidente.",
-      "finding": "EXC-010 se creó 24 h después de publicar v3.8.0 y el equipo la dio por válida. La autorización debe ser previa: reabrir el incidente y tratarlo como cambio no autorizado.",
-      "distractors": [
-        "EXC-010 se creó antes de publicar v3.8.0 y respalda la publicación. Se cumple el control; archivar la excepción junto al incidente cerrado.",
-        "EXC-010 se creó 24 h después de publicar v3.8.0 por un error de pub-02. Corregir el autor del ticket y mantener el incidente cerrado.",
-        "EXC-010 se creó 24 h después de publicar v3.8.0 y no autoriza el cambio. Sancionar a pub-01 y mantener cerrado el incidente."
-      ],
-      "records": [
-        { "id": "r1", "name": "Ticket de excepción EXC-010", "detail": "Creado 24 h después de la publicación de v3.8.0 · autor: pub-01.", "key": true },
-        { "id": "r2", "name": "Decisión del equipo", "detail": "Se marcó la excepción como válida y se cerró el incidente.", "key": true },
-        { "id": "r3", "name": "Bitácora de despliegue", "detail": "v3.8.0 publicada ayer a las 09:30." },
-        { "id": "r4", "name": "Procedimiento de ruta urgente", "detail": "La excepción se autoriza antes de publicar." }
-      ],
+      "text": "Antes de señalar a nadie, el equipo busca en el ticket si había una aprobación o una excepción urgente documentada.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "Primero se comprueba si el cambio estaba autorizado: una excepción documentada y autorizada es una vía válida.",
       "validated": true
     },
     {
       "id": "INC-04",
-      "text": "Revisa cómo reconstruyó el equipo la historia de una versión publicada sin aprobación.",
-      "answer": "conformidad",
+      "text": "Aparece un ticket de excepción creado un día después de la publicación y el equipo lo da por válido.",
+      "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "Reconstruir con los registros, versión por versión, permite ver qué eslabón falló y no depende de la memoria de nadie (R-04).",
-      "finding": "El equipo enlazó CHG-140, las pruebas y el despliegue de v3.8.0 y vio que faltaba la revisión de código. Registrar el hallazgo y exigir revisión antes de publicar.",
-      "distractors": [
-        "El equipo reconstruyó el cambio de v3.8.0 de memoria, sin registros, y no ubicó el fallo. Repetir el análisis con entrevistas a todo el equipo.",
-        "El equipo enlazó CHG-140 y el despliegue de v3.8.0 y concluyó que faltaban las pruebas. Registrar el hallazgo y exigir más pruebas antes de publicar.",
-        "El equipo enlazó CHG-140, las pruebas y el despliegue de v3.8.0 y vio que faltaba la revisión. Cambiar de método: preguntar a pub-02 quién publicó."
-      ],
-      "records": [
-        { "id": "r1", "name": "Reconstrucción del equipo", "detail": "Ticket CHG-140, pruebas y despliegue de v3.8.0 enlazados por versión; sin registro de revisión.", "key": true },
-        { "id": "r2", "name": "Fuentes consultadas", "detail": "Repositorio, tickets, registros de revisión, pruebas y bitácora de despliegue.", "key": true },
-        { "id": "r3", "name": "Bitácora de despliegue", "detail": "v3.8.0 publicada por pub-02." }
-      ],
+      "why": "La excepción debe autorizarse antes de publicar; un ticket posterior no demuestra autorización previa.",
       "validated": true
     },
     {
       "id": "INC-05",
-      "text": "Revisa cómo verificó el equipo, tras cerrar el incidente, si el problema podía repetirse.",
+      "text": "El equipo reconstruye la cadena con ticket, revisión, prueba y registro de despliegue, y comprueba que la versión es la misma en todos.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "La trazabilidad solicitud-revisión-prueba-publicación por versión muestra qué eslabón falta (R-04).",
+      "validated": true
+    },
+    {
+      "id": "INC-06",
+      "text": "Para reconstruir el caso, el equipo solo confía en lo que recuerda quien publicó, sin consultar los registros.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "La memoria no sustituye a los registros: la reconstrucción debe apoyarse en evidencia verificable.",
+      "validated": true
+    },
+    {
+      "id": "INC-07",
+      "text": "El hallazgo queda anotado con la versión, el actor, la hora y la contención aplicada.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "Registrar el hallazgo con esos datos permite tratarlo, hacer seguimiento y demostrar la respuesta.",
+      "validated": true
+    },
+    {
+      "id": "INC-08",
+      "text": "Para cerrar el expediente, alguien aprueba la versión hoy con fecha de ayer.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "Retroceder la fecha oculta que la aprobación fue posterior y falsea el registro; el hallazgo debe quedar tal como ocurrió.",
+      "validated": true
+    },
+    {
+      "id": "INC-09",
+      "text": "Tras corregir el fallo, el equipo programa revisar una muestra de las próximas publicaciones para confirmar que ya llevan aprobación previa.",
       "answer": "conformidad",
       "difficulty": 3,
-      "why": "Verificar con una muestra posterior comprueba si fue un caso aislado; separar lo autorizado de lo no autorizado y escalar lo hallado es la respuesta esperada.",
-      "finding": "El equipo revisó las últimas 10 publicaciones: 8 con aprobación, 1 con excepción previa y 1 sin aprobación, registrada y escalada. Repetir la muestra cada mes.",
-      "distractors": [
-        "El equipo revisó las últimas 10 publicaciones y las 10 tenían aprobación, sin hallazgos. Se cumple; no hace falta repetir la muestra.",
-        "El equipo revisó las últimas 10 publicaciones y trató como no autorizada la que tenía excepción previa. Revocar la excepción y registrarla como incidente.",
-        "El equipo revisó las últimas 10 publicaciones y halló una sin aprobación. Registrarla sin escalarla; basta con avisar a pub-02."
-      ],
-      "records": [
-        { "id": "r1", "name": "Informe de muestra posterior", "detail": "Últimas 10 publicaciones: 8 con aprobación previa, 1 con excepción autorizada antes de publicar, 1 sin aprobación.", "key": true },
-        { "id": "r2", "name": "Registro de incidentes", "detail": "El caso sin aprobación se registró como INC nuevo y se informó al Jefe de Operaciones.", "key": true },
-        { "id": "r3", "name": "Plan de seguimiento", "detail": "Muestra mensual de 10 publicaciones." }
-      ],
+      "why": "Una muestra posterior comprueba que la corrección funciona y que la causa no se repite.",
       "validated": true
     }
   ]

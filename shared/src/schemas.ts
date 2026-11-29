@@ -3,8 +3,9 @@ import {
   ANSWERS,
   DEPARTMENT_IDS,
   FACILITATOR_ACTIONS,
+  ANSWER_MAX_LENGTH,
   NAME_MAX_LENGTH,
-  DISTRACTOR_COUNT,
+  SPOT_KINDS,
   TEMPLATES,
 } from './constants';
 
@@ -49,35 +50,44 @@ export const npcSchema = z
   })
   .strict();
 
-// Identificadores de registros y criterios: cortos y sin signos.
+// Identificadores de filas, pasos y objetos: sin separadores, porque se codifican en las respuestas.
 const partId = z.string().regex(/^[A-Za-z0-9_-]{1,12}$/, 'id corto sin espacios ni signos');
+const labeled = z.object({ id: partId, label: z.string().min(1) }).strict();
 
-/** Registro de la empresa que el jugador puede solicitar antes de decidir. */
-export const recordSchema = z
+/** Tabla de la plantilla `table_review`. */
+export const tableSchema = z
   .object({
-    id: partId,
-    name: z.string().min(1).max(60),
-    detail: z.string().min(1).max(280),
-    /** Aporta un hecho necesario para decidir; los demás son de contexto o distractores. */
-    key: z.boolean().optional(),
+    columns: z.array(z.string().min(1)).min(2).max(5),
+    rows: z
+      .array(z.object({ id: partId, cells: z.array(z.string().min(1)).min(2).max(5) }).strict())
+      .min(3)
+      .max(8),
   })
   .strict();
 
-/** Un caso: situación general, registros por investigar, decisión y hallazgo elegido entre 4 opciones. */
+/** Objeto de la escena de la plantilla `hotspots`. */
+export const spotSchema = z
+  .object({
+    id: partId,
+    kind: z.enum(SPOT_KINDS),
+    name: z.string().min(1),
+    detail: z.string().min(1),
+  })
+  .strict();
+
 export const evidenceSchema = z
   .object({
     id: z.string().min(1),
-    /** Situación, planteada en general: los hechos precisos están en los registros. */
-    text: z.string().min(1).max(220),
-    answer: answerSchema,
+    text: z.string().min(1),
+    answer: z.string().min(1),
+    options: z.array(controlId).min(2).max(4).optional(),
+    rows: z.array(labeled).min(2).max(4).optional(), // matrix
+    table: tableSchema.optional(), // table_review
+    spots: z.array(spotSchema).min(4).max(8).optional(), // hotspots
+    steps: z.array(labeled).min(3).max(7).optional(), // sequence (en el orden correcto)
+    controlId: controlId.optional(),
     difficulty: difficultySchema,
-    /** Por qué esa es la decisión correcta. */
-    why: z.string().min(1).max(320),
-    /** Hallazgo correcto (qué se encontró y qué se recomienda): una de las 4 opciones. */
-    finding: z.string().min(1).max(220),
-    /** Tres hallazgos plausibles pero incorrectos. */
-    distractors: z.array(z.string().min(1).max(220)).length(DISTRACTOR_COUNT),
-    records: z.array(recordSchema).min(2).max(4),
+    why: z.string().min(1),
     validated: z.boolean(),
   })
   .strict();
@@ -86,11 +96,13 @@ export const taskDefSchema = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/, 'id en minúsculas, números y guiones'),
     department: departmentIdSchema,
-    /** El control principal va primero. */
     controlIds: z.array(controlId).min(1),
     template: templateSchema,
     title: z.string().min(1),
+    /** Posición de la tarea en la lista de su departamento (1, 2, 3…). Es solo el orden en que se muestran. */
+    order: z.number().int().min(1).max(9).optional(),
     npcLine: z.string().min(1).optional(),
+    categories: z.array(answerSchema).min(2).optional(),
     evidences: z.array(evidenceSchema).min(1),
     isIncident: z.boolean().optional(),
     isPractice: z.boolean().optional(),
@@ -116,25 +128,19 @@ export const taskSubmitSchema = z.object({
     .array(
       z.object({
         evidenceId: z.string().min(1).max(100),
-        given: answerSchema.nullable(),
-        /** Opción de hallazgo elegida (id que el servidor le mostró). */
-        choice: z.string().min(1).max(10).nullable().default(null),
+        given: z.string().max(ANSWER_MAX_LENGTH).nullable(),
       }),
     )
     .max(10),
 });
-export const inspectSchema = z.object({
-  instanceId: z.string().min(1).max(100),
-  evidenceId: z.string().min(1).max(100),
-  recordId: z.string().min(1).max(20),
-});
+
 // ---------- Tipos derivados ----------
 
 export type DepartmentDef = z.infer<typeof departmentSchema>;
 export type ControlDef = z.infer<typeof controlSchema>;
 export type NpcDef = z.infer<typeof npcSchema>;
 export type Evidence = z.infer<typeof evidenceSchema>;
+export type TableData = z.infer<typeof tableSchema>;
+export type SpotDef = z.infer<typeof spotSchema>;
 export type TaskDef = z.infer<typeof taskDefSchema>;
 export type TaskSubmitPayload = z.infer<typeof taskSubmitSchema>;
-export type InspectPayload = z.infer<typeof inspectSchema>;
-export type RecordDef = z.infer<typeof recordSchema>;

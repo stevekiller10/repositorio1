@@ -91,30 +91,24 @@ export function writeBackup(dataDir: string, room: Room): string {
   return file;
 }
 
-/** Respaldos recientes de auditorías (en curso o terminadas), de la más antigua a la más reciente. */
-export function findRestorableAll(dataDir: string, maxAgeMs: number, now: number): SessionBackup[] {
-  if (!fs.existsSync(dataDir)) return [];
-  const found: SessionBackup[] = [];
+/** Último respaldo reciente de una sesión sin terminar, o null. */
+export function findRestorable(
+  dataDir: string,
+  maxAgeMs: number,
+  now: number,
+): SessionBackup | null {
+  if (!fs.existsSync(dataDir)) return null;
+  let best: SessionBackup | null = null;
   for (const f of fs.readdirSync(dataDir)) {
     if (!f.endsWith('.json')) continue;
     try {
       const b = JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8')) as SessionBackup;
-      if (b.version !== 1 || b.session.state === 'LOBBY' || b.players.length === 0) continue;
+      if (b.version !== 1 || b.session.state === 'ENDED' || b.session.state === 'LOBBY') continue;
       if (now - b.savedAt > maxAgeMs) continue;
-      found.push(b);
+      if (!best || b.savedAt > best.savedAt) best = b;
     } catch {
       /* archivo dañado: se ignora */
     }
   }
-  return found.sort((a, b) => a.savedAt - b.savedAt);
-}
-
-/** Borra los respaldos (contienen nombres reales): se usa al limpiar los resultados. */
-export function clearBackups(dataDir: string): void {
-  if (!fs.existsSync(dataDir)) return;
-  for (const f of fs.readdirSync(dataDir)) {
-    if (f.endsWith('.json') || f.endsWith('.xlsx') || f.endsWith('.tmp')) {
-      fs.rmSync(path.join(dataDir, f), { force: true });
-    }
-  }
+  return best;
 }

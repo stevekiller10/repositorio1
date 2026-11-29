@@ -1,201 +1,124 @@
 {
   "id": "ger-04-revision-cumplimiento",
   "department": "gerencia",
-  "controlIds": [
-    "A.5.36"
-  ],
-  "template": "case",
+  "controlIds": ["A.5.36"],
+  "template": "hotspots",
   "title": "Revisión de cumplimiento",
-  "npcLine": "Marta: «Cada responsable debe comprobar que su área cumple lo que decidimos. Revisa si lo hacen y si corrigen lo que encuentran.»",
+  "order": 4,
+  "npcLine": "Marta: «Mira mi escritorio y mi sala. Marca lo que un auditor no aceptaría como revisión de cumplimiento.»",
   "evidences": [
     {
       "id": "GER4-01",
-      "text": "Revisa qué constancia hay de que Seguridad de la Información comprueba periódicamente el cumplimiento de la directriz de acceso.",
-      "answer": "no_conformidad",
+      "text": "El escritorio de la Gerente tras el cierre del trimestre. Marca los documentos que un auditor no aceptaría.",
+      "answer": "s2",
+      "spots": [
+        { "id": "s1", "kind": "paper", "name": "Acta de Tecnología", "detail": "Fecha 14/04, responsable ti-lead, 2 hallazgos con acción y fecha límite" },
+        { "id": "s2", "kind": "paper", "name": "Informe de Operaciones", "detail": "Concluye «cumple» pero no lleva fecha ni firma de responsable" },
+        { "id": "s3", "kind": "laptop", "name": "Hoja de seguimiento", "detail": "Cada hallazgo abierto tiene responsable y fecha de cierre" },
+        { "id": "s4", "kind": "note", "name": "Recordatorio", "detail": "Revisión de Seguridad de la Información fijada para el 30/06, según el calendario anual" }
+      ],
       "difficulty": 1,
-      "why": "A.5.36 pide que los responsables comprueben con regularidad el cumplimiento de su área. Una hoja sin fecha ni responsable y sin frecuencia definida no demuestra ni la regularidad ni la comprobación.",
-      "finding": "La única constancia es una hoja sin fecha ni responsable, y no hay frecuencia definida. Fijar frecuencia y registrar con fecha lo revisado.",
-      "distractors": [
-        "La hoja de revisión demuestra la comprobación porque dice «Todo bien» y la directriz está vigente. Se cumple; archivar la hoja en el expediente del área.",
-        "Hay revisiones periódicas fechadas, pero las firma quien administra los controles y no es independiente. Encargar la revisión a alguien ajeno al área.",
-        "No hay constancia fechada de las revisiones. Pedir a la Gerencia que revise ella misma el área cada trimestre y que el responsable deje de comprobarla."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Hoja de revisión de cumplimiento (SI)",
-          "detail": "Título: revisión de la directriz de acceso. Fecha: (vacía). Responsable: (vacío). Resultado: «Todo bien». Sin lista de lo revisado.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Calendario de revisiones de cumplimiento",
-          "detail": "Seguridad de la Información: sin revisión programada ni frecuencia definida; no hay otra hoja de revisión archivada.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Directriz de acceso al código v3",
-          "detail": "Aprobada por la Gerencia y vigente."
-        },
-        {
-          "id": "r4",
-          "name": "Registro de capacitaciones",
-          "detail": "Charla de seguridad del trimestre: 17 de 17 personas."
-        }
-      ],
+      "why": "Una revisión sin fecha ni responsable no permite saber cuándo ni quién comprobó el cumplimiento, así que no sirve como evidencia.",
       "validated": true
     },
     {
       "id": "GER4-02",
-      "text": "Revisa si el responsable de Operaciones comprueba con regularidad que su equipo sigue el procedimiento de excepciones urgentes.",
-      "answer": "conformidad",
+      "text": "La sala de reuniones de la Gerencia. Marca lo que un auditor no aceptaría.",
+      "answer": "s1",
+      "spots": [
+        { "id": "s1", "kind": "screen", "name": "Panel de incumplimientos", "detail": "Tres incumplimientos abiertos; ninguno tiene acción correctiva asignada" },
+        { "id": "s2", "kind": "paper", "name": "Calendario de revisiones", "detail": "Cada área tiene fecha y responsable de su revisión" },
+        { "id": "s3", "kind": "paper", "name": "Acta del comité", "detail": "Anota la decisión sobre cada hallazgo, con responsable y fecha" },
+        { "id": "s4", "kind": "cabinet", "name": "Archivador", "detail": "Informes de los últimos dos años, ordenados y fechados" }
+      ],
       "difficulty": 1,
-      "why": "A.5.36 pide comprobaciones regulares del cumplimiento por parte del responsable del área. Hay revisiones mensuales fechadas, firmadas, con muestra revisada y resultado.",
-      "finding": "Hay revisiones mensuales fechadas y firmadas por el responsable, y la última comprobó una muestra sin incumplimientos. Mantener la frecuencia y el archivo.",
-      "distractors": [
-        "Las revisiones mensuales existen, pero la última encontró excepciones sin ticket ni autorización que no se corrigieron. Abrir un hallazgo y asignar responsable.",
-        "El responsable afirma revisar cada mes, pero no hay archivo de revisiones firmadas. Pedir que deje constancia fechada de cada comprobación.",
-        "Las revisiones mensuales son regulares y firmadas. Se cumple; reducirlas a una al año porque no se encontraron incumplimientos."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Calendario y archivo de revisiones de Operaciones",
-          "detail": "Revisión mensual del procedimiento de excepciones urgentes. Últimas tres: hace 1, 2 y 3 meses. Responsable: jefe de Operaciones (ope-01). Las tres, firmadas y fechadas.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Informe de la revisión del último mes",
-          "detail": "Se revisaron 6 excepciones urgentes: las 6 con ticket, autorización y registro en la bitácora. Incumplimientos: ninguno.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Procedimiento de excepciones urgentes v1.2",
-          "detail": "Vigente. Exige ticket, autorización previa y registro de cada excepción."
-        },
-        {
-          "id": "r4",
-          "name": "Lista de operadores",
-          "detail": "4 operadores activos."
-        }
-      ],
+      "why": "Los incumplimientos detectados deben registrarse y corregirse; tres abiertos sin acción asignada no se están corrigiendo.",
       "validated": true
     },
     {
       "id": "GER4-03",
-      "text": "Revisa qué se hizo con la desviación que detectó la última revisión trimestral de Tecnología y TI.",
-      "answer": "no_conformidad",
+      "text": "La cajonera de la Gerencia. Regla de SERRANEXO: cada área se revisa al menos una vez al año. Marca lo que un auditor no aceptaría.",
+      "answer": "s1",
+      "spots": [
+        { "id": "s1", "kind": "paper", "name": "Informe de Atención al Cliente", "detail": "Última revisión de cumplimiento hace 26 meses" },
+        { "id": "s2", "kind": "paper", "name": "Informe de Operaciones", "detail": "Revisión de hace 5 meses; hallazgos cerrados con evidencia" },
+        { "id": "s3", "kind": "paper", "name": "Informe de Seguridad", "detail": "Revisión de hace 8 meses, con fecha, responsable y acciones" },
+        { "id": "s4", "kind": "cabinet", "name": "Carpeta de acciones", "detail": "Acciones correctivas cerradas con evidencia y fecha de verificación" }
+      ],
       "difficulty": 2,
-      "why": "A.5.36 exige que los incumplimientos detectados se registren y se corrijan, analizando su causa. Un hallazgo abierto sin acción ni responsable durante semanas deja el incumplimiento vigente.",
-      "finding": "La desviación detectada sigue abierta semanas después, sin acción, responsable ni análisis de causa. Asignar titular, corregir y registrar el cierre.",
-      "distractors": [
-        "La revisión trimestral no detectó desviaciones, así que no hay nada que corregir. Se cumple; mantener la frecuencia trimestral y el archivo de informes.",
-        "La desviación se detectó tarde porque la revisión trimestral no se hizo a tiempo. Reprogramar la revisión y acortar su periodicidad a cada mes.",
-        "La desviación sigue abierta sin acción. Cerrarla en el seguimiento por el tiempo transcurrido, sin corregir las cuentas ni analizar la causa."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Informe de revisión trimestral de TI",
-          "detail": "Hace 10 semanas · responsable: adm-01 · Hallazgo H-07: 2 cuentas del proyecto (ACT-07) sin propietario identificable. Acción propuesta: (vacía). Fecha compromiso: —.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Seguimiento de hallazgos de TI",
-          "detail": "H-07 · estado: abierto desde hace 10 semanas · responsable de la corrección: sin asignar · causa analizada: no · las 2 cuentas siguen activas.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Informe de la revisión anterior",
-          "detail": "Sin hallazgos. Realizada hace 5 meses."
-        },
-        {
-          "id": "r4",
-          "name": "Lista de cuentas del proyecto",
-          "detail": "Dos cuentas técnicas sin propietario registrado; último acceso hace 2 días."
-        }
-      ],
+      "why": "La comprobación debe hacerse con regularidad; una revisión de hace 26 meses incumple el intervalo anual que fijó la empresa.",
       "validated": true
     },
     {
       "id": "GER4-04",
-      "text": "Revisa si un hallazgo de Operaciones cerrado, sin adjuntos en su ficha, se corrigió realmente.",
-      "answer": "conformidad",
-      "difficulty": 3,
-      "why": "A.5.36 pide registrar y corregir los incumplimientos y comprobar que la corrección funciona. Aunque la ficha no tenga adjuntos, la evidencia está en el ticket enlazado y el responsable la verificó.",
-      "finding": "La ficha no tiene adjuntos, pero remite a un ticket con la prueba de la corrección verificada. Enlazar siempre la evidencia en la ficha.",
-      "distractors": [
-        "La ficha cerrada no tiene adjuntos ni evidencia de la corrección, así que el hallazgo no está resuelto. Reabrirlo hasta que se adjunte algún archivo.",
-        "El hallazgo se corrigió, pero nadie verificó la corrección y el fallo se repitió en la revisión siguiente. Repetir la corrección y volver a verificarla.",
-        "La corrección está demostrada en el ticket enlazado. Se cumple; borrar el ticket una vez cerrada la ficha para no duplicar la evidencia."
+      "text": "El escritorio de la Gerente al revisar las publicaciones del trimestre. Marca lo que un auditor no aceptaría.",
+      "answer": "s1,s3",
+      "spots": [
+        { "id": "s1", "kind": "paper", "name": "Informe de publicaciones", "detail": "Comprueba la ruta de liberación contra la versión 1 de la directriz; la vigente es la 3" },
+        { "id": "s2", "kind": "laptop", "name": "Registro de revisión", "detail": "Fecha, responsable, alcance y resultado completos" },
+        { "id": "s3", "kind": "paper", "name": "Acción correctiva AC-07", "detail": "Marcada como cerrada, sin evidencia ni fecha de verificación" },
+        { "id": "s4", "kind": "paper", "name": "Resumen trimestral", "detail": "Entregado a la Gerencia con hallazgos, acciones y estado" }
       ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Ficha del hallazgo H-09 (Operaciones)",
-          "detail": "Publicación de v3.1.2 sin revisión previa. Acción: activar la revisión obligatoria en el flujo de publicación. Estado: cerrada hace 4 semanas. Adjuntos: ninguno. Referencia: CHG-142.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Ticket CHG-142",
-          "detail": "Regla de rama protegida activada. Prueba: un intento de publicar sin revisión fue rechazado por el flujo (registro adjunto). Aprobado por rev-02; verificado por el jefe de Operaciones hace 4 semanas.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Informe de la revisión mensual siguiente",
-          "detail": "Sin nuevas publicaciones sin revisión; H-09 no se repitió."
-        },
-        {
-          "id": "r4",
-          "name": "Procedimiento de publicación v2.0",
-          "detail": "Toda publicación exige revisión y aprobación previas."
-        }
-      ],
+      "difficulty": 2,
+      "why": "Comprobar contra una directriz superada no demuestra cumplimiento, y cerrar una acción sin evidencia no demuestra que el incumplimiento se corrigió.",
       "validated": true
     },
     {
       "id": "GER4-05",
-      "text": "Revisa si el último informe de cumplimiento de Tecnología y TI demuestra una comprobación regular con la frecuencia fijada.",
-      "answer": "no_conformidad",
+      "text": "La pantalla del tablero de cumplimiento. Marca lo que un auditor no aceptaría.",
+      "answer": "s1",
+      "spots": [
+        { "id": "s1", "kind": "screen", "name": "Hallazgo HC-04", "detail": "Vencido hace 40 días, sin nueva fecha ni justificación" },
+        { "id": "s2", "kind": "paper", "name": "Informe de Tecnología", "detail": "Fecha 02/05, responsable asignado, 1 hallazgo abierto que vence el 30/05" },
+        { "id": "s3", "kind": "laptop", "name": "Hoja de incumplimientos", "detail": "Desvío de la ruta de excepción urgente, con responsable y fecha de cierre" },
+        { "id": "s4", "kind": "paper", "name": "Informe de Operaciones", "detail": "Fecha, responsable y lista de las reglas verificadas, sin hallazgos" }
+      ],
       "difficulty": 2,
-      "why": "A.5.36 pide comprobar el cumplimiento con regularidad. El informe es correcto, pero con frecuencia trimestral debió repetirse al menos dos veces desde entonces; la ausencia de incidentes no sustituye la revisión.",
-      "finding": "El informe es completo y firmado, pero tiene nueve meses y la frecuencia es trimestral. Hacer la revisión pendiente y programar las siguientes.",
-      "distractors": [
-        "El informe está completo, firmado y sin incumplimientos, por lo que demuestra el cumplimiento. Se cumple; archivarlo como evidencia anual de la revisión.",
-        "El informe tiene fallos de contenido: su alcance es parcial y le falta la firma del responsable. Rehacerlo con alcance completo y recabar la firma.",
-        "La revisión trimestral no se repitió. Reemplazarla por el tablero de incidentes, que no muestra problemas desde entonces, y no programar más revisiones."
+      "why": "Un incumplimiento registrado debe corregirse; uno vencido sin nueva fecha ni justificación queda abandonado.",
+      "validated": true
+    },
+    {
+      "id": "GER4-06",
+      "text": "El archivador de la Gerencia. Marca lo que un auditor no aceptaría.",
+      "answer": "s1",
+      "spots": [
+        { "id": "s1", "kind": "paper", "name": "Informe de Operaciones", "detail": "Concluye «todo conforme» sin indicar qué reglas ni registros se verificaron" },
+        { "id": "s2", "kind": "paper", "name": "Informe de Seguridad", "detail": "Lista las 6 reglas verificadas, la muestra y el resultado de cada una" },
+        { "id": "s3", "kind": "laptop", "name": "Registro de revisiones", "detail": "Fecha, responsable y próxima revisión de cada área" },
+        { "id": "s4", "kind": "note", "name": "Aplazamiento", "detail": "TI pidió aplazar la revisión del 15/06; la Gerencia aprobó y fijó el 30/06" }
       ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Informe de revisión de cumplimiento de TI",
-          "detail": "Firmado por adm-01 · alcance completo · incumplimientos: ninguno · Fecha: hace 9 meses.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Calendario de revisiones de TI",
-          "detail": "Frecuencia fijada: trimestral. Revisiones registradas en los últimos 12 meses: una (la de hace 9 meses). Próxima programada: sin fecha.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Tablero de incidentes",
-          "detail": "Sin incidentes de acceso en los últimos 9 meses."
-        },
-        {
-          "id": "r4",
-          "name": "Directriz de acceso al código v3",
-          "detail": "Aprobada por la Gerencia y vigente."
-        }
+      "difficulty": 2,
+      "why": "Una conclusión sin alcance ni evidencia no demuestra que se comprobó algo; el aplazamiento aprobado y con nueva fecha sí queda documentado.",
+      "validated": true
+    },
+    {
+      "id": "GER4-07",
+      "text": "La sala de la Gerencia antes de una visita del cliente. Marca lo que un auditor no aceptaría.",
+      "answer": "s1,s3",
+      "spots": [
+        { "id": "s1", "kind": "paper", "name": "Informe de publicaciones 2T", "detail": "2 liberaciones sin aprobación previa; acción anotada: «tener más cuidado», sin responsable ni fecha" },
+        { "id": "s2", "kind": "laptop", "name": "Revisión de permisos", "detail": "Fecha, responsable y 1 permiso excesivo retirado el mismo día, con evidencia" },
+        { "id": "s3", "kind": "paper", "name": "Informe de retención", "detail": "Comprueba ACT-03 contra el plazo de 2 años; el contrato vigente del cliente exige 5" },
+        { "id": "s4", "kind": "paper", "name": "Acta del comité", "detail": "Resultados presentados a la Gerencia; decisiones y responsables anotados" },
+        { "id": "s5", "kind": "cabinet", "name": "Archivador", "detail": "Informes del último año, cada uno con fecha, alcance y responsable" }
       ],
+      "difficulty": 3,
+      "why": "Una frase sin responsable ni plazo no corrige las liberaciones sin aprobación (R-02), y comprobar contra un plazo que ya no es el exigido no demuestra cumplimiento.",
+      "validated": true
+    },
+    {
+      "id": "GER4-08",
+      "text": "El escritorio de la Gerente a fin de año. Marca lo que un auditor no aceptaría.",
+      "answer": "s2,s3",
+      "spots": [
+        { "id": "s1", "kind": "paper", "name": "Plan anual de revisiones", "detail": "Cuatro revisiones, cada una con fecha, responsable y alcance" },
+        { "id": "s2", "kind": "paper", "name": "Informe 1T de Tecnología", "detail": "Detectó que 2 de 10 liberaciones omitieron la aprobación previa; no registra ninguna acción" },
+        { "id": "s3", "kind": "paper", "name": "Revisión 3T de Operaciones", "detail": "Cancelada con la nota «no hubo tiempo»; no se reprogramó" },
+        { "id": "s4", "kind": "laptop", "name": "Registro de acciones", "detail": "Todas las acciones tienen responsable, fecha y estado actualizado" },
+        { "id": "s5", "kind": "note", "name": "Cierre de año", "detail": "La Gerencia revisó los informes y aprobó las acciones el 20/12" }
+      ],
+      "difficulty": 3,
+      "why": "Un incumplimiento hallado sin acción no se corrige, y una revisión cancelada sin reprogramar rompe la regularidad que el plan se había fijado.",
       "validated": true
     }
   ]

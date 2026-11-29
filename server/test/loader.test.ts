@@ -63,14 +63,14 @@ describe('loader', () => {
     expect(res.errors.join('\n')).toMatch(/ya existe|duplicad/);
   });
 
-  it('falla con un banco de menos de 4 casos', () => {
+  it('falla con un banco de menos de 8 evidencias', () => {
     const dir = cloneContent();
     editTask(dir, 'ger-01-tablon-politicas.json', (t) => {
-      (t.evidences as unknown[]).splice(3); // deja 3
+      (t.evidences as unknown[]).splice(6); // deja 6
     });
     const res = loadContent(dir);
     expect(res.content).toBeNull();
-    expect(res.errors.join('\n')).toMatch(/mínimo es 4/);
+    expect(res.errors.join('\n')).toMatch(/mínimo es 8/);
   });
 
   it('falla si falta un nivel de dificultad', () => {
@@ -83,48 +83,29 @@ describe('loader', () => {
     expect(res.errors.join('\n')).toMatch(/dificultad 3/);
   });
 
-  it('falla si la decisión no es una de las tres respuestas', () => {
+  it('falla si la respuesta no pertenece a las categorías u opciones', () => {
     const dir = cloneContent();
     editTask(dir, 'ger-01-tablon-politicas.json', (t) => {
       (t.evidences as { answer: string }[])[0]!.answer = 'quizas';
     });
-    const res = loadContent(dir);
-    expect(res.content).toBeNull();
-    expect(res.errors.join(' | ')).toMatch(/answer/);
-  });
-
-  it('falla si un caso no tiene registro clave o tiene más de los que se pueden consultar', () => {
-    const dir = cloneContent();
-    editTask(dir, 'ger-01-tablon-politicas.json', (t) => {
-      const evs = t.evidences as { records: { key?: boolean }[] }[];
-      for (const r of evs[0]!.records) delete r.key; // sin ningún registro clave
-      for (const r of evs[1]!.records) r.key = true; // todos clave
+    editTask(dir, 'seg-05-ventana-auditor.json', (t) => {
+      (t.evidences as { answer: string }[])[0]!.answer = 'A.9.9';
     });
     const res = loadContent(dir);
     expect(res.content).toBeNull();
-    const text = res.errors.join(' | ');
-    expect(text).toMatch(/al menos un registro "key"/);
-    expect(text).toMatch(/registros clave y solo se pueden consultar/);
+    const text = res.errors.join('\n');
+    expect(text).toMatch(/no está en categories/);
+    expect(text).toMatch(/no está en options/);
   });
 
-  it('falla si un caso tiene pocos registros para que investigar sea una decisión', () => {
+  it('falla si la cadena de un departamento tiene orden repetido o con huecos', () => {
     const dir = cloneContent();
-    editTask(dir, 'ger-01-tablon-politicas.json', (t) => {
-      const evs = t.evidences as { records: unknown[] }[];
-      evs[0]!.records = evs[0]!.records.slice(0, 2);
-    });
-    expect(loadContent(dir).errors.join(' | ')).toMatch(/necesita más de 2 registros/);
-  });
-
-  it('rechaza los campos de las plantillas antiguas', () => {
-    const dir = cloneContent();
-    editTask(dir, 'ger-01-tablon-politicas.json', (t) => {
-      (t.evidences as Record<string, unknown>[])[0]!.options = ['A.5.1', 'A.5.4'];
-      t.order = 2;
+    editTask(dir, 'ger-02-despacho-gerencia.json', (task) => {
+      task.order = 1; // repite el de la primera tarea
     });
     const res = loadContent(dir);
     expect(res.content).toBeNull();
-    expect(res.errors.join(' | ')).toMatch(/options|order/);
+    expect(res.errors.join(' | ')).toMatch(/"order" 1\.\.5/);
   });
 
   it('falla si el incidente no está en el departamento de los incidentes', () => {

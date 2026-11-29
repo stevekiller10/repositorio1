@@ -76,12 +76,16 @@ export function IncidentPanel({
       </div>
       <div className="incident-text">
         <p className="incident-title">{es.map.incidentTitle}</p>
-        <p>{es.map.incidentText(formatClock(remaining))}</p>
+        <p>{es.map.incidentText(incident.needed, formatClock(remaining))}</p>
         <div className="incident-row">
-          <span className="incident-progress">{joined ? es.map.incidentJoined : ''}</span>
+          <span className="incident-progress">
+            {joined
+              ? es.map.incidentJoined
+              : es.map.incidentProgress(incident.participants, incident.needed)}
+          </span>
           {!joined && onGo && (
             <Button className="btn-small" onClick={onGo}>
-              {es.buttons.goToIncident}
+              {es.buttons.goToTech}
             </Button>
           )}
         </div>

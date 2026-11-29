@@ -1,201 +1,146 @@
 {
   "id": "ger-02-despacho-gerencia",
   "department": "gerencia",
-  "controlIds": [
-    "A.5.4"
-  ],
-  "template": "case",
+  "controlIds": ["A.5.4"],
+  "template": "table_review",
   "title": "Despacho de Gerencia",
-  "npcLine": "Marta: «Exigir seguridad también es parte de mi trabajo. Mira mi despacho y dime si lo hago bien.»",
+  "order": 2,
+  "npcLine": "Marta: «Exigir seguridad también es trabajo mío. Revisa estos registros de mi despacho.»",
   "evidences": [
     {
       "id": "GER2-01",
-      "text": "Revisa si la Gerencia comunica por escrito lo que espera de cada rol en materia de seguridad y si el personal lo conoce.",
-      "answer": "conformidad",
+      "text": "Regla de SERRANEXO: la Gerencia exige a cada persona firmar el compromiso de seguridad en su primera semana. Marca los casos que no lo cumplen.",
+      "answer": "t3",
+      "table": {
+        "columns": ["Persona", "Rol", "Ingreso", "Compromiso de seguridad"],
+        "rows": [
+          { "id": "t1", "cells": ["dev-04", "Desarrollador", "03/02", "Firmado el 05/02"] },
+          { "id": "t2", "cells": ["rev-02", "Revisor", "03/02", "Firmado el 06/02"] },
+          { "id": "t3", "cells": ["ope-03", "Operador", "03/02", "Pendiente al 28/02"] },
+          { "id": "t4", "cells": ["pub-01", "Publicador", "17/02", "Firmado el 19/02"] }
+        ]
+      },
       "difficulty": 1,
-      "why": "La dirección debe comunicar a cada rol lo que espera de él en seguridad. Aquí hay un memorando con expectativas por rol y acuse de todo el personal, lo que lo demuestra (A.5.4).",
-      "finding": "Un memorando de la Gerente General define lo esperado de cada rol y todo el personal lo acusó. Mantenerlo actualizado y exigir acuse a quien ingrese.",
-      "distractors": [
-        "El memorando de expectativas existe, pero solo lo recibieron los desarrolladores; faltan acuses de otros roles. Reenviarlo a revisores, publicadores y operadores.",
-        "No hay un documento por rol: solo la política general, que fija objetivos iguales para todos. Elaborar un memorando específico para cada rol.",
-        "La Gerencia comunica por escrito sus expectativas por rol y todo el personal las acusó. Se cumple; pedir que cada persona renueve su firma cada semana."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Memorando GG-12 «Qué esperamos de cada rol»",
-          "detail": "Revisor: no aprobar cambios propios. Publicador: publicar solo versiones aprobadas. Desarrollador: proteger el acceso al repositorio. Operador: registrar toda excepción urgente. Firma la Gerente General, hace 3 meses.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Acuses de recibo del memorando",
-          "detail": "Revisores 3 de 3 · Publicadores 2 de 2 · Desarrolladores 8 de 8 · Operadores 4 de 4. Firma electrónica con fecha, dentro de la primera semana.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Organigrama de SERRANEXO",
-          "detail": "Gerencia General, Tecnología y TI, Operaciones, Seguridad de la Información y Atención al Cliente."
-        },
-        {
-          "id": "r4",
-          "name": "Calendario de comités",
-          "detail": "Comité de seguridad el primer lunes de cada mes."
-        }
-      ],
+      "why": "La dirección debe exigir al personal aplicar la seguridad; ope-03 lleva casi un mes sin comprometerse y nadie lo reclamó.",
       "validated": true
     },
     {
       "id": "GER2-02",
-      "text": "Revisa si la Gerencia dio los medios necesarios para aplicar una medida de seguridad que ella misma aprobó.",
-      "answer": "no_conformidad",
-      "difficulty": 2,
-      "why": "La dirección debe dar al personal los medios (tiempo, recursos y planificación) para aplicar las medidas que aprueba. Sin horas asignadas la medida no avanza, y el atraso es responsabilidad de la dirección.",
-      "finding": "La prueba de restauración aprobada no tiene horas asignadas y va atrasada. Asignar horas, responsable y fecha, y verificar su ejecución.",
-      "distractors": [
-        "La prueba de restauración está atrasada porque los operadores descuidaron el plan; la Gerencia sí dio los medios. Llamar la atención a Operaciones y exigir la prueba.",
-        "La prueba de restauración tiene horas asignadas y avanza dentro del plan. Se cumple; mantener el seguimiento mensual de las horas de cada medida.",
-        "La prueba de restauración no tiene horas y va atrasada. Retirar la medida del plan, porque la Gerencia ya cumplió con aprobarla."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Plan anual de seguridad (horas por medida)",
-          "detail": "Prueba de restauración · responsable: operador · 0 h asignadas · atrasada dos trimestres. Revisión mensual de permisos: 4 h · en curso.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Acta GG-09 de aprobación de la medida",
-          "detail": "La Gerencia aprueba la prueba de restauración hace 8 meses «con los medios actuales», sin reservar tiempo ni presupuesto.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Carga de trabajo de Operaciones",
-          "detail": "Los 4 operadores dedican su jornada completa a soporte de producción; no queda tiempo libre para tareas del plan."
-        },
-        {
-          "id": "r4",
-          "name": "Memorando GG-12 (expectativas por rol)",
-          "detail": "Emitido hace 3 meses y acusado por todo el personal."
-        }
-      ],
+      "text": "Regla: la Gerencia comunica por escrito y con fecha a cada rol lo que espera de él en seguridad. Marca los roles sin esa comunicación.",
+      "answer": "t3",
+      "table": {
+        "columns": ["Rol", "Lo que se espera", "Medio", "Fecha"],
+        "rows": [
+          { "id": "t1", "cells": ["Revisor", "No aprobar cambios propios", "Memorando GG-12", "10/01"] },
+          { "id": "t2", "cells": ["Publicador", "Publicar solo versiones aprobadas", "Memorando GG-12", "10/01"] },
+          { "id": "t3", "cells": ["Desarrollador", "Proteger el acceso al repositorio", "Comentario verbal", "Sin acta"] },
+          { "id": "t4", "cells": ["Operador", "Registrar toda excepción urgente", "Memorando GG-13", "12/01"] }
+        ]
+      },
+      "difficulty": 1,
+      "why": "Comunicar las expectativas de cada rol incluye dejar constancia; un comentario verbal sin acta no permite demostrarlo.",
       "validated": true
     },
     {
       "id": "GER2-03",
-      "text": "Revisa si una persona recién incorporada a Operaciones conocía sus responsabilidades de seguridad antes de recibir acceso a producción.",
-      "answer": "no_conformidad",
-      "difficulty": 1,
-      "why": "La dirección debe asegurarse de que el personal conoce sus responsabilidades de seguridad antes de darle acceso. Aquí el acceso a producción se concedió sin inducción ni compromiso firmado.",
-      "finding": "Un operador nuevo accede a producción sin inducción de seguridad ni compromiso firmado. Completar ambos ya y exigirlos antes de todo acceso.",
-      "distractors": [
-        "El operador nuevo cumple la regla: tiene la inducción al día y su compromiso firmado antes del acceso a producción. Mantener el control actual del alta.",
-        "El acceso es correcto, pues la regla da una semana tras el alta para la inducción y el compromiso. Esperar a que venza ese plazo para volver a revisar.",
-        "El operador nuevo accedió a producción sin inducción ni compromiso. Sancionar al jefe de Operaciones y dejar el acceso del operador como está."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Alta de cuenta de ope-04",
-          "detail": "Cuenta creada con acceso al ambiente de producción (ACT-06) hace 3 semanas. Aprobó el alta: jefe de Operaciones.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Control de inducción de seguridad",
-          "detail": "ope-04 · Inducción de seguridad: pendiente · Compromiso de seguridad: sin firma · Regla de SERRANEXO: antes del primer acceso y, como plazo máximo, en la primera semana.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Perfil del puesto de operador",
-          "detail": "Funciones: liberar versiones aprobadas y registrar toda excepción urgente."
-        },
-        {
-          "id": "r4",
-          "name": "Lista de roles y suplencias",
-          "detail": "Operadores: 4 (uno con alta reciente)."
-        }
-      ],
+      "text": "Regla: cada trimestre la Gerencia verifica y firma que cada área aplica la política. Marca las áreas sin verificación firmada.",
+      "answer": "t2,t4",
+      "table": {
+        "columns": ["Área", "Trimestre", "Verificación de la Gerencia", "Fecha"],
+        "rows": [
+          { "id": "t1", "cells": ["Tecnología y TI", "1T", "Realizada y firmada", "14/04"] },
+          { "id": "t2", "cells": ["Operaciones", "1T", "Realizada, sin firma", "15/04"] },
+          { "id": "t3", "cells": ["Seguridad de la Información", "1T", "Realizada y firmada", "16/04"] },
+          { "id": "t4", "cells": ["Atención al Cliente", "1T", "Pendiente", "—"] }
+        ]
+      },
+      "difficulty": 2,
+      "why": "La dirección debe comprobar que se cumple; sin firma o sin verificación no queda constancia de esa comprobación.",
       "validated": true
     },
     {
       "id": "GER2-04",
-      "text": "Revisa si un hallazgo abierto durante meses en el informe de cumplimiento de un área demuestra que la Gerencia no exige la seguridad.",
-      "answer": "no_aplica",
-      "difficulty": 3,
-      "why": "Que el responsable de un área no corrija un hallazgo es un fallo de la revisión de cumplimiento de esa área (A.5.36). La dirección sí exigió, comunicó y dio medios, así que no hay incumplimiento de A.5.4.",
-      "finding": "La Gerencia comunicó sus expectativas y obtuvo compromisos, así que A.5.4 se cumple. El hallazgo sin responsable es de A.5.36; asignarle titular.",
-      "distractors": [
-        "El hallazgo abierto durante meses prueba que la Gerencia no exige la seguridad y se incumple A.5.4. Emitir de nuevo el memorando de expectativas y pedir firmas.",
-        "La Gerencia no dio medios para corregir el hallazgo, por lo que se incumple A.5.4. Asignar horas del plan anual a corregir el permiso sobrante del repositorio.",
-        "A.5.4 se cumple y el hallazgo abierto es un fallo de A.5.36. Cerrar el hallazgo en el informe, porque el memorando de la Gerencia ya cubre la situación."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Informe mensual de cumplimiento de TI",
-          "detail": "H-03: permiso de escritura sobrante en el repositorio. Detectado por adm-01 hace 2 meses. Estado: abierto · Acción: sin definir · Responsable de corregir: sin asignar.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Memorando GG-12 y compromisos firmados",
-          "detail": "La Gerencia comunicó por escrito lo que espera de cada rol: acuse de 17 de 17 personas y compromiso de seguridad firmado por todo el personal de TI.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Procedimiento de revisión de cumplimiento PR-05",
-          "detail": "El responsable de cada área comprueba cada mes que su área cumple las políticas, registra los incumplimientos y define su corrección."
-        },
-        {
-          "id": "r4",
-          "name": "Plan anual de seguridad",
-          "detail": "La revisión mensual de cumplimiento de TI tiene 6 h asignadas cada mes."
-        }
-      ],
+      "text": "Regla: antes de conceder acceso al repositorio (ACT-01), la persona debe haber aceptado la directriz de acceso. Marca los casos que la incumplen.",
+      "answer": "t2,t4",
+      "table": {
+        "columns": ["Cuenta", "Acceso desde", "Aceptó la directriz", "Fecha de aceptación"],
+        "rows": [
+          { "id": "t1", "cells": ["dev-05", "02/03", "Sí", "01/03"] },
+          { "id": "t2", "cells": ["dev-06", "09/03", "Sí", "11/03"] },
+          { "id": "t3", "cells": ["rev-03", "09/03", "Sí", "08/03"] },
+          { "id": "t4", "cells": ["ope-04", "16/03", "No", "—"] }
+        ]
+      },
+      "difficulty": 2,
+      "why": "La dirección debe asegurar que el personal conoce sus responsabilidades antes del acceso: dev-06 aceptó después y ope-04 no aceptó (R-01).",
       "validated": true
     },
     {
       "id": "GER2-05",
-      "text": "Revisa si cualquier persona puede avisar de un incumplimiento de seguridad y si la Gerencia responde a esos avisos.",
-      "answer": "conformidad",
+      "text": "Regla de SERRANEXO: la Gerencia exige capacitación anual de seguridad a todo el personal de cada rol. Marca los roles que no la cumplen.",
+      "answer": "t3",
+      "table": {
+        "columns": ["Rol", "Personas", "Capacitadas este año", "Constancia"],
+        "rows": [
+          { "id": "t1", "cells": ["Desarrollador", "8", "8", "Lista firmada"] },
+          { "id": "t2", "cells": ["Revisor", "3", "3", "Lista firmada"] },
+          { "id": "t3", "cells": ["Publicador", "2", "1", "Lista firmada"] },
+          { "id": "t4", "cells": ["Operador", "4", "4", "Lista firmada"] }
+        ]
+      },
       "difficulty": 2,
-      "why": "La dirección debe ofrecer un medio para comunicar incumplimientos y atenderlos. El canal existe, es conocido por el personal y las respuestas llegaron dentro del plazo fijado.",
-      "finding": "Existe un canal de reportes, también confidencial, con plazo de cinco días, y los reportes recientes se atendieron a tiempo. Mantener el registro.",
-      "distractors": [
-        "El canal de reportes existe, pero varios avisos del trimestre superaron el plazo de respuesta de cinco días. Pedir a la Gerencia que cumpla ese plazo.",
-        "No hay un canal para reportar incumplimientos; el personal solo puede avisar a su jefe directo. Crear un canal confidencial con un plazo de respuesta.",
-        "El canal de reportes funciona y se responde a tiempo. Se cumple; cerrarlo a los reportes anónimos para evitar avisos sin fundamento."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Procedimiento del canal de reportes",
-          "detail": "Cualquier persona puede reportar, también de forma confidencial, a la Gerente General o a Seguridad de la Información. Respuesta en 5 días hábiles.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Registro de reportes del trimestre",
-          "detail": "REP-01 respondido en 2 días (se corrigió un permiso) · REP-02 en 4 días (se reasignó una revisión) · REP-03 en 1 día (se reforzó una directriz). Ninguno abierto.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Encuesta anónima al personal",
-          "detail": "16 de 17 personas saben cómo reportar un incumplimiento."
-        },
-        {
-          "id": "r4",
-          "name": "Directorio de contactos",
-          "detail": "Correo y teléfono de la Gerente General y de Seguridad de la Información."
-        }
-      ],
+      "why": "Exigir la seguridad a todo el personal incluye mantener sus competencias; un publicador sin capacitar rompe la exigencia que la Gerencia fijó.",
+      "validated": true
+    },
+    {
+      "id": "GER2-06",
+      "text": "Regla: toda medida de seguridad que la Gerencia aprueba debe tener horas asignadas en el plan anual. Marca las medidas que la incumplen.",
+      "answer": "t2,t4",
+      "table": {
+        "columns": ["Medida aprobada", "Responsable", "Horas en el plan", "Estado"],
+        "rows": [
+          { "id": "t1", "cells": ["Revisión mensual de permisos", "Administrador de TI", "4 h", "En curso"] },
+          { "id": "t2", "cells": ["Prueba de restauración", "Operador", "0 h", "Atrasada"] },
+          { "id": "t3", "cells": ["Revisión de directrices", "Gerencia", "2 h", "Hecha"] },
+          { "id": "t4", "cells": ["Verificación de cambios urgentes", "Operaciones", "0 h", "Atrasada"] }
+        ]
+      },
+      "difficulty": 2,
+      "why": "Para que el personal pueda aplicar la seguridad, la dirección debe darle recursos y tiempo; las medidas sin horas quedaron atrasadas.",
+      "validated": true
+    },
+    {
+      "id": "GER2-07",
+      "text": "Regla de SERRANEXO: toda comunicación de un incumplimiento recibe respuesta de la Gerencia en 5 días hábiles. Marca las que no la cumplen (cierre el 31/03).",
+      "answer": "t2,t4",
+      "table": {
+        "columns": ["Reporte", "Recibido", "Respuesta de la Gerencia", "Acción"],
+        "rows": [
+          { "id": "t1", "cells": ["REP-01", "03/03", "05/03", "Se corrigió un permiso"] },
+          { "id": "t2", "cells": ["REP-02", "10/03", "24/03", "Se reasignó una revisión"] },
+          { "id": "t3", "cells": ["REP-03", "12/03", "13/03", "Se reforzó una directriz"] },
+          { "id": "t4", "cells": ["REP-04", "20/03", "Sin respuesta al 31/03", "—"] }
+        ]
+      },
+      "difficulty": 3,
+      "why": "La dirección debe ofrecer un canal para comunicar incumplimientos y atenderlo; REP-02 tardó 10 días hábiles y REP-04 sigue sin respuesta.",
+      "validated": true
+    },
+    {
+      "id": "GER2-08",
+      "text": "Regla: cada contrato de trabajo vigente incluye la cláusula de seguridad y la Gerencia verifica su firma. Marca los contratos que incumplen alguna de las dos condiciones.",
+      "answer": "t3,t4",
+      "table": {
+        "columns": ["Contrato", "Rol", "Cláusula de seguridad", "Firma verificada"],
+        "rows": [
+          { "id": "t1", "cells": ["C-11", "Desarrollador", "Incluida", "Sí"] },
+          { "id": "t2", "cells": ["C-12", "Revisor", "Incluida", "Sí"] },
+          { "id": "t3", "cells": ["C-13", "Operador", "Incluida", "No verificada"] },
+          { "id": "t4", "cells": ["C-14", "Publicador", "No incluida", "Sí"] }
+        ]
+      },
+      "difficulty": 3,
+      "why": "Quedan dos fallos distintos: C-13 tiene la cláusula pero la dirección no comprobó su firma, y C-14 no exige la seguridad en su contrato.",
       "validated": true
     }
   ]

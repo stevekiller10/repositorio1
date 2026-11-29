@@ -4,198 +4,86 @@
   "controlIds": [
     "A.8.4"
   ],
-  "template": "case",
+  "template": "classify",
   "title": "Bóveda del repositorio",
-  "npcLine": "Ivana: «Revisa quién puede leer y quién puede tocar nuestro código y dime qué encuentras.»",
+  "order": 2,
+  "npcLine": "Ivana: «Aquí está la exportación del repositorio. Dime qué cumple y qué no.»",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ],
   "evidences": [
     {
       "id": "TEC2-01",
-      "text": "Revisa cómo se asignan los permisos de escritura del repositorio al cambiar de área una persona.",
-      "answer": "no_conformidad",
+      "text": "Atención al Cliente no tiene acceso al repositorio privado (ACT-01): solo consulta los tickets, y su perfil autorizado no incluye código.",
+      "answer": "conformidad",
       "difficulty": 1,
-      "why": "El acceso de escritura debe corresponder al perfil actual; si el perfil cambió y el permiso sigue, el acceso al código no está bien controlado.",
-      "finding": "dev-07 pasó a Operaciones hace 30 días y conserva escritura sin excepción. Retirar el permiso y revisar accesos en cada cambio de área.",
-      "distractors": [
-        "dev-07 conserva escritura, pero su último acceso fue hace 2 días. Se cumple el control; basta mantener el registro de actividad del repositorio.",
-        "dev-07 tiene escritura desde hace 18 meses por un error en el alta inicial. Corregir el procedimiento de altas de cuentas del repositorio.",
-        "dev-07 conserva escritura tras pasar a Operaciones. Sancionar a dev-07 por usar el acceso y dejar los permisos del repositorio como están."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Lista de colaboradores del repositorio",
-          "detail": "dev-07 · Escritura · alta hace 18 meses · último acceso hace 2 días.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Registro de traslados de personal",
-          "detail": "dev-07 · de Desarrollo a Operaciones · efectivo desde hace 30 días.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Política de acceso al código",
-          "detail": "Escritura solo para quien trabaja en el código del proyecto."
-        },
-        {
-          "id": "r4",
-          "name": "Calendario de capacitaciones",
-          "detail": "Taller de Git el próximo trimestre."
-        }
-      ],
+      "why": "El derecho efectivo (sin acceso al código) coincide con el perfil autorizado, que es lo que A.8.4 pide comprobar.",
       "validated": true
     },
     {
       "id": "TEC2-02",
-      "text": "Comprueba si los permisos del repositorio privado coinciden con lo que cada rol necesita para su trabajo.",
-      "answer": "conformidad",
+      "text": "La exportación de colaboradores del repositorio incluye una cuenta de un tercero con permiso de escritura y sin autorización registrada.",
+      "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Los permisos están repartidos según el perfil de cada rol y se revisan de forma periódica; así el acceso al código es mínimo y controlado.",
-      "finding": "La lista de colaboradores coincide con la matriz de roles y la última revisión fue hace 3 semanas. Mantener la matriz y la revisión trimestral.",
-      "distractors": [
-        "Hay cuentas de revisores con acceso al repositorio que no les corresponde según la matriz. Retirar a rev-01 y rev-02 de la lista de colaboradores.",
-        "Cuentas de Atención al Cliente y de Operación tienen acceso al repositorio, contra la matriz de roles. Retirar esos permisos de inmediato.",
-        "Los permisos de las 8 cuentas coinciden con la matriz de roles. Subir a rev-01 y rev-02 a escritura para agilizar las aprobaciones del equipo."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Lista de colaboradores del repositorio",
-          "detail": "8 cuentas: dev-01 a dev-05 con escritura; rev-01 y rev-02 con lectura y aprobación. Sin cuentas de otras áreas.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Matriz de roles y permisos del repositorio",
-          "detail": "Desarrollador: escritura. Revisor: lectura y aprobación. Publicador: lectura. Atención al Cliente y Operación: sin acceso.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Acta de la última revisión de accesos",
-          "detail": "Hecha hace 3 semanas por el administrador de TI; sin diferencias encontradas."
-        },
-        {
-          "id": "r4",
-          "name": "Plan de capacitación 2025",
-          "detail": "Dos talleres sobre control de versiones, ambos ya impartidos."
-        }
-      ],
+      "why": "El acceso de escritura al código debe estar autorizado y limitado al perfil previsto. Sin autorización queda abierto R-01.",
       "validated": true
     },
     {
       "id": "TEC2-03",
-      "text": "Revisa quién puede cambiar directamente la rama de liberación, de donde sale lo que llega a producción.",
-      "answer": "no_conformidad",
-      "difficulty": 2,
-      "why": "El código que va a producción debe poder modificarse solo por quien está autorizado; permitir escritura directa a más cuentas de las previstas deja el acceso sin controlar.",
-      "finding": "La rama release/v3.2 permite escritura directa a 4 cuentas y dev-03 empujó cambios sin solicitud. Reactivar la protección y limitar la escritura.",
-      "distractors": [
-        "En release/v3.2 escriben solo cuentas autorizadas por la guía de ramas. Se cumple el control; mantener la bitácora de actividad de la rama de liberación.",
-        "Solo dev-03 tiene escritura directa en release/v3.2, por un descuido puntual de esa cuenta. Retirar ese permiso y dar por cerrado el caso de la rama.",
-        "La rama release/v3.2 permite escritura directa a 4 cuentas. Mantener los permisos, pues existe una guía de ramas, y recordarla al equipo por correo."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Permisos de la rama de liberación release/v3.2",
-          "detail": "Regla de la empresa: solo pub-01 y pub-02 escriben en esta rama. Permisos actuales: pub-01, pub-02, dev-03 y dev-04 con escritura directa; protección desactivada.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Bitácora de actividad de la rama",
-          "detail": "dev-03 empujó cambios directamente a release/v3.2 hace 5 días, sin solicitud de integración asociada.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Guía de trabajo con ramas",
-          "detail": "El trabajo diario se hace en ramas de desarrollo; la de liberación se actualiza solo por solicitud de integración."
-        },
-        {
-          "id": "r4",
-          "name": "Notas de la versión v3.2.0",
-          "detail": "Corrige un fallo en el listado de pedidos pendientes."
-        }
-      ],
+      "text": "La rama de liberación del repositorio no admite escritura directa y exige una revisión aprobada, según la regla de SERRANEXO.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "Limitar la escritura sobre la rama de liberación protege el código que se publica. La regla está aplicada y coincide con lo previsto.",
       "validated": true
     },
     {
       "id": "TEC2-04",
-      "text": "Revisa el acceso de una cuenta ajena al equipo de desarrollo en el repositorio privado.",
-      "answer": "conformidad",
-      "difficulty": 3,
-      "why": "El acceso es de solo lectura, tiene una autorización formal vigente, un motivo documentado y fecha de caducidad; es un acceso controlado y no un incumplimiento.",
-      "finding": "ext-02 tiene solo lectura por la excepción EXC-04, vigente 10 días más y autorizada por Gerencia. Cerrar el acceso al vencer y archivar el registro.",
-      "distractors": [
-        "ext-02 es ajena al equipo y tiene acceso al repositorio privado, lo que incumple el control. Eliminar la cuenta y prohibir toda revisión externa.",
-        "ext-02 tiene escritura sin fecha de vencimiento, amparada en la excepción EXC-04. Reducir el acceso a lectura y fijarle una fecha límite.",
-        "ext-02 tiene lectura con la excepción EXC-04 vigente y autorizada. Renovar la excepción cada mes de forma automática para no frenar la revisión externa."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Lista de colaboradores del repositorio",
-          "detail": "ext-02 · Solo lectura · alta hace 20 días · caduca en 10 días · referencia EXC-04.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Registro de excepciones EXC-04",
-          "detail": "Autorizada por Gerencia. Motivo: revisión externa de código. Alcance: solo lectura. Vigencia: 30 días desde el alta, aún vigente.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Registro de actividad de ext-02",
-          "detail": "Accesos de lectura en horario laboral; sin descargas masivas ni intentos de escritura."
-        },
-        {
-          "id": "r4",
-          "name": "Contrato con el proveedor de revisión",
-          "detail": "Incluye cláusula de confidencialidad sobre el código revisado."
-        }
-      ],
+      "text": "El perfil de dev-04 solo prevé lectura, pero la exportación de roles le muestra permiso de escritura sobre la rama de liberación.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "Los derechos efectivos exceden el perfil autorizado. Es el caso típico de R-03 aplicado al código fuente.",
       "validated": true
     },
     {
       "id": "TEC2-05",
-      "text": "Revisa quién puede administrar la herramienta de CI/CD y publicar las librerías internas del equipo.",
+      "text": "dev-06 tiene escritura temporal fuera de su perfil, amparada por una excepción que autorizó el administrador de TI y cuyo plazo sigue vigente.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "Una desviación del perfil con excepción autorizada, acotada en el tiempo y vigente es la evidencia esperada para este caso. No es un acceso sin control.",
+      "validated": true
+    },
+    {
+      "id": "TEC2-06",
+      "text": "Las librerías internas compartidas de la aplicación las puede modificar cualquier desarrollador, aunque el perfil solo asigna esa tarea a dos roles.",
       "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "El control alcanza también a herramientas de desarrollo y librerías; que cuentas de desarrollo tengan permisos de administración sobre ellas supera lo que su perfil necesita.",
-      "finding": "Cinco cuentas de desarrollo administran el CI/CD y publican librerías sin aprobación, contra la regla que lo reserva a TI. Limitar esos permisos.",
-      "distractors": [
-        "Las cuentas de desarrollo administran el CI/CD según la regla de la empresa, que lo permite a todo el equipo técnico. Se cumple; documentar los roles.",
-        "El problema está en admin-ti, que publica librerías internas sin aprobación previa. Retirar a admin-ti sus permisos de administración del CI/CD.",
-        "Cinco cuentas de desarrollo administran el CI/CD sin que les corresponda. Sancionar al equipo de desarrollo y mantener esos permisos mientras tanto."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Permisos de la herramienta de CI/CD",
-          "detail": "Administrador: admin-ti y dev-01 a dev-05. Regla de la empresa: la administración de la herramienta es solo del administrador de TI.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Permisos del almacén de librerías internas",
-          "detail": "Publicar nuevas versiones: dev-01 a dev-05 y admin-ti. Sin aprobación previa para publicar.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Inventario de herramientas de desarrollo",
-          "detail": "Repositorio privado, CI/CD, almacén de librerías y gestor de tickets; todas con propietario asignado."
-        },
-        {
-          "id": "r4",
-          "name": "Boletín de actualizaciones de la herramienta",
-          "detail": "Versión nueva disponible; se aplicará en la próxima ventana de mantenimiento."
-        }
-      ],
+      "why": "A.8.4 cubre también el acceso a librerías y herramientas, no solo al código propio. El permiso real es más amplio que el perfil.",
+      "validated": true
+    },
+    {
+      "id": "TEC2-07",
+      "text": "Los ambientes de pruebas y producción se alojan en el mismo servidor y comparten la cuenta de despliegue.",
+      "answer": "no_aplica",
+      "difficulty": 2,
+      "why": "Es un problema de separación de entornos (A.8.31), no de quién puede leer o escribir el código fuente del repositorio.",
+      "validated": true
+    },
+    {
+      "id": "TEC2-08",
+      "text": "Una persona que pasó a Operaciones hace un mes conserva escritura en el repositorio, y su perfil actual no incluye trabajo sobre el código.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "Aunque su cuenta sea legítima, su derecho efectivo ya no coincide con el perfil autorizado. Ese desajuste es lo que la verificación busca.",
+      "validated": true
+    },
+    {
+      "id": "TEC2-09",
+      "text": "La aplicación valida en el servidor los datos que llegan del formulario de pedidos antes de usarlos.",
+      "answer": "no_aplica",
+      "difficulty": 3,
+      "why": "Es una práctica de codificación segura (A.8.28), no de quién puede leer o escribir el código fuente en el repositorio.",
       "validated": true
     }
   ]

@@ -1,5 +1,5 @@
-import { LEVELS, LEVEL_THRESHOLDS } from '@auditas/shared';
-import type { GameSettings, Level } from '@auditas/shared';
+import { LEVELS, LEVEL_THRESHOLDS, TEMPLATE_PROFILES } from '@auditas/shared';
+import type { GameSettings, Level, Template } from '@auditas/shared';
 
 /** Nivel del jugador según las tareas que ya completó (sin contar la actual). */
 export function levelFor(
@@ -11,11 +11,19 @@ export function levelFor(
   return 1;
 }
 
-/** Casos y tiempo de una tarea según el nivel. */
+/**
+ * Evidencias y tiempo de una tarea. Las plantillas con evidencias pesadas (matrix, table_review,
+ * hotspots, sequence) muestran menos evidencias y dan más tiempo en total.
+ */
 export function levelParams(
   level: Level,
+  template: Template = 'classify',
   levels: GameSettings['levels'] = LEVELS,
 ): { n: number; seconds: number } {
   const base = levels[level];
-  return { n: Math.max(1, base.n), seconds: base.seconds };
+  const profile = TEMPLATE_PROFILES[template];
+  return {
+    n: Math.max(1, Math.round(base.n * profile.countFactor)),
+    seconds: Math.round(base.seconds * profile.timeFactor),
+  };
 }

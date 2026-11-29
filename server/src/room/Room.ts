@@ -4,10 +4,7 @@ import {
   AVATAR_PALETTE_COUNT,
   DEPARTMENT_IDS,
   INCIDENT_DEPARTMENT,
-  INCIDENT_PLAYERS_NEEDED,
   INCIDENT_TASK,
-  REASONING_POINTS,
-  RECORD_QUERY_LIMIT,
   INCIDENT_STARTS_SEC,
   INSTANCE_AUTOCLOSE_MS,
   MATCH_SECONDS,
@@ -21,14 +18,11 @@ import type {
   DepartmentId,
   Evidence,
   FacilitatorAction,
-  FacilitatorPlayer,
+  FacilitatorState,
   GameSettings,
   IncidentPublic,
-  NcLevel,
-  InspectPayload,
   PlayerStage,
   PublicState,
-  RecordOpened,
   Report,
   ResultItem,
   SelfState,
@@ -41,7 +35,7 @@ import type {
 } from '@auditas/shared';
 import type { Content } from '../content/loader';
 import { fail, ok } from '../errors';
-import { presentEvidence } from '../game/answers';
+import { describeAnswer, presentEvidence } from '../game/answers';
 import { drawEvidences } from '../game/draw';
 import type { Rng } from '../game/draw';
 import {
@@ -61,7 +55,6 @@ import {
 } from '../game/incidents';
 import type { IncidentRecord } from '../game/incidents';
 import { levelFor, levelParams } from '../game/levels';
-import { classifyNc, ncPenalty } from '../game/nonconformity';
 import { buildReport } from '../game/report';
 import { computePoints, evaluateTiming, gradeAnswers } from '../game/scoring';
 import type { AnswerItem, AnswerRecord, Player, Session, TaskInstance } from './types';
@@ -74,6 +67,7 @@ export interface RoomConfig {
   incidentPlayersNeeded: number;
   incidentPoints: number;
   maxPlayers: number;
+  tasksPerPlayer: number;
   levels: GameSettings['levels'];
   levelThresholds: GameSettings['levelThresholds'];
   now?: () => number;
@@ -90,9 +84,10 @@ export function defaultRoomConfig(overrides: Partial<RoomConfig> = {}): RoomConf
     matchSeconds,
     incidentStartsSec: INCIDENT_STARTS_SEC.map((s) => Math.round(s * scale)),
     incidentWindowSec: Math.max(10, Math.round(d.incidents.windowSec * Math.min(1, scale * 2))),
-    incidentPlayersNeeded: INCIDENT_PLAYERS_NEEDED,
+    incidentPlayersNeeded: d.incidents.playersNeeded,
     incidentPoints: d.incidents.points,
     maxPlayers: d.maxPlayers,
+    tasksPerPlayer: d.tasksPerPlayer,
     levels: d.levels,
     levelThresholds: d.levelThresholds,
     ...overrides,
@@ -109,8 +104,6 @@ export interface RoomEvents {
   'incident:progress': [IncidentPublic];
   'incident:end': [payload: { id: number; success: boolean }];
   ended: [Report];
-  /** El jugador terminó la práctica y espera (o puede empezar) su auditoría. */
-  ready: [playerId: string];
   reset: [];
 }
 
@@ -269,6 +262,9 @@ export class Room extends EventEmitter<RoomEvents> {
         break;
       case 'start':
         if (s.state !== 'LOBBY' && s.state !== 'TUTORIAL') return fail('INVALID_ACTION');
+        if (this.connectedCount() === 0) {
+          return fail('INVALID_ACTION', 'No hay jugadores conectados para iniciar la auditoría.');
+        }
         this.startMatch();
         break;
       case 'pause':
@@ -289,6 +285,15 @@ export class Room extends EventEmitter<RoomEvents> {
       case 'reset':
         this.resetSession();
         return ok(null);
+      case 'restart':
+        // Otra partida seguida con los jugadores conectados, sin pasar por el tutorial.
+        if (this.connectedCount() === 0) {
+          return fail('INVALID_ACTION', 'No hay jugadores conectados para jugar otra vez.');
+        }
+        this.resetSession();
+        this.startMatch();
+        this.emit('dirty');
+        return ok(null);
     }
     this.emit('dirty');
     return ok(null);
@@ -301,6 +306,7 @@ export class Room extends EventEmitter<RoomEvents> {
     return {
       matchSeconds: c.matchSeconds,
       maxPlayers: c.maxPlayers,
+      tasksPerPlayer: c.tasksPerPlayer,
       levels: {
         1: { ...c.levels[1] },
         2: { ...c.levels[2] },
@@ -310,19 +316,10 @@ export class Room extends EventEmitter<RoomEvents> {
       incidents: {
         startsSec: [...c.incidentStartsSec],
         windowSec: c.incidentWindowSec,
+        playersNeeded: c.incidentPlayersNeeded,
         points: c.incidentPoints,
       },
     };
-  }
-
-  /** Aplica nuevas reglas a una auditoría que aún no empezó (sala de espera). */
-  reconfigure(next: GameSettings): void {
-    const maxPlayers = this.cfg.maxPlayers;
-    this.loadSettings(next);
-    this.cfg.maxPlayers = maxPlayers;
-    if (this.session.state === 'TUTORIAL' || this.session.state === 'LOBBY') {
-      this.session.incidents = createIncidents(this.cfg.incidentStartsSec);
-    }
   }
 
   /** Copia los ajustes a la configuración viva (sin tocar la sesión). */
@@ -330,31 +327,41 @@ export class Room extends EventEmitter<RoomEvents> {
     const c = this.cfg;
     c.matchSeconds = next.matchSeconds;
     c.maxPlayers = next.maxPlayers;
+    c.tasksPerPlayer = next.tasksPerPlayer;
     c.levels = { 1: { ...next.levels[1] }, 2: { ...next.levels[2] }, 3: { ...next.levels[3] } };
     c.levelThresholds = { ...next.levelThresholds };
     c.incidentStartsSec = [...next.incidents.startsSec];
     c.incidentWindowSec = next.incidents.windowSec;
+    c.incidentPlayersNeeded = next.incidents.playersNeeded;
     c.incidentPoints = next.incidents.points;
   }
 
-  /**
-   * Quien entra con la partida ya en marcha juega solo el tiempo que queda: se recorta la duración
-   * de su auditoría y se adelantan los incidentes que todavía no han ocurrido.
-   */
-  retimeForLateStart(remainingSec: number, elapsedSec: number): void {
-    this.cfg.matchSeconds = Math.max(1, Math.round(remainingSec));
-    this.cfg.incidentStartsSec = this.cfg.incidentStartsSec
-      .map((t) => Math.round(t - elapsedSec))
-      .filter((t) => t > 0 && t < this.cfg.matchSeconds);
-    this.session.incidents = createIncidents(this.cfg.incidentStartsSec);
+  /** Los ajustes solo cambian antes de iniciar la auditoría: después alterarían una partida en curso. */
+  updateSettings(next: GameSettings): Res<null> {
+    const s = this.session;
+    if (s.state !== 'LOBBY' && s.state !== 'TUTORIAL') {
+      return fail(
+        'INVALID_ACTION',
+        'La configuración solo se puede cambiar antes de iniciar la auditoría. Para usar otra, empieza una sesión nueva.',
+      );
+    }
+    if (next.maxPlayers < s.players.size) {
+      return fail(
+        'INVALID_ACTION',
+        `Ya hay ${s.players.size} jugadores en la sala: el máximo no puede ser menor.`,
+      );
+    }
+    this.loadSettings(next);
+    s.incidents = createIncidents(this.cfg.incidentStartsSec);
+    this.emit('dirty');
+    return ok(null);
   }
 
   private startMatch(): void {
     const s = this.session;
     const now = this.now();
     s.playersAtStart = this.connectedCount();
-    // La auditoría cubre todas las tareas, cada una una vez.
-    s.targetTotal = targetTotalFor(s.playersAtStart, this.chainLength());
+    s.targetTotal = targetTotalFor(s.playersAtStart, this.cfg.tasksPerPlayer);
     s.targets = departmentTargets(s.targetTotal);
     s.startedAt = now;
     s.endsAt = now + this.cfg.matchSeconds * 1000;
@@ -536,40 +543,19 @@ export class Room extends EventEmitter<RoomEvents> {
     }
   }
 
-  /** Tareas jugables de un departamento. */
-  private chain(department: DepartmentId): TaskDef[] {
-    return this.content.tasks.filter(
-      (t) => t.department === department && !t.isIncident && !t.isPractice,
-    );
-  }
-
-  private chainLength(): number {
-    return this.content.tasks.filter((t) => !t.isIncident && !t.isPractice).length;
-  }
-
-  /** Tareas normales que el jugador ya terminó, con su no conformidad. */
-  private doneTasks(p: Player): Map<string, NcLevel> {
-    const done = new Map<string, NcLevel>();
-    for (const rec of p.answers) if (rec.kind === 'task') done.set(rec.taskId, rec.nc ?? 'none');
-    return done;
-  }
-
   cardsFor(playerId: string, department: DepartmentId): TaskCard[] {
     const s = this.session;
     const player = s.players.get(playerId);
-    const done = player ? this.doneTasks(player) : new Map<string, NcLevel>();
-    const cards: TaskCard[] = this.chain(department).map((t) => {
-      const isDone = done.has(t.id);
-      return {
+    const cards: TaskCard[] = this.content.tasks
+      .filter((t) => t.department === department && !t.isIncident && !t.isPractice)
+      .map((t) => ({
         taskId: t.id,
         template: t.template,
         controlIds: t.controlIds,
         title: t.title,
+        timesDone: s.taskCounts[t.id] ?? 0,
         isIncident: false,
-        status: isDone ? 'done' : 'available',
-        nc: isDone ? (done.get(t.id) ?? 'none') : null,
-      };
-    });
+      }));
     const active = s.incidents.find(isActive);
     if (
       active &&
@@ -584,9 +570,8 @@ export class Room extends EventEmitter<RoomEvents> {
           template: t.template,
           controlIds: t.controlIds,
           title: t.title,
+          timesDone: active.participants.length,
           isIncident: true,
-          status: 'available',
-          nc: null,
         });
       }
     }
@@ -622,8 +607,8 @@ export class Room extends EventEmitter<RoomEvents> {
       level: inst.level,
       durationMs: inst.limitMs,
       remainingMs: remaining,
-      queryLimit: RECORD_QUERY_LIMIT,
-      // Las respuestas, los motivos y el contenido de los registros nunca salen en la instancia.
+      categories: task.template === 'classify' ? task.categories : undefined,
+      // Las respuestas y los motivos nunca salen en la instancia.
       evidences: inst.presented,
     };
   }
@@ -650,7 +635,6 @@ export class Room extends EventEmitter<RoomEvents> {
       rng: this.rng,
     });
     for (const e of evidences) p.seenEvidenceIds.add(e.id);
-    const shown = evidences.map((e) => presentEvidence(e, this.rng));
     const inst: TaskInstance = {
       id: randomUUID(),
       playerId: p.id,
@@ -660,11 +644,9 @@ export class Room extends EventEmitter<RoomEvents> {
       startedAt: this.now(),
       limitMs: seconds * 1000,
       evidences,
-      presented: shown.map((x) => x.view),
-      correctOptions: new Map(evidences.map((e, i) => [e.id, shown[i]!.correctOption])),
+      presented: evidences.map((e) => presentEvidence(task.template, e, this.rng)),
       incidentId,
       submitted: false,
-      consulted: new Map(),
     };
     this.instances.set(inst.id, inst);
     p.open = inst;
@@ -703,13 +685,8 @@ export class Room extends EventEmitter<RoomEvents> {
       return ok(this.publicInstance(inst));
     }
 
-    // Cada tarea se hace una sola vez; el jugador elige libremente el departamento y la tarea.
-    if (this.doneTasks(p).has(task.id)) {
-      return fail('TASK_DONE', 'Ya completaste esta tarea: no se puede repetir.');
-    }
-
     const level = levelFor(p.tasksCompleted, this.cfg.levelThresholds);
-    const params = levelParams(level, this.cfg.levels);
+    const params = levelParams(level, task.template, this.cfg.levels);
     const inst = this.createInstance(p, task, 'task', level, params.n, params.seconds, null);
     return ok(this.publicInstance(inst));
   }
@@ -725,43 +702,6 @@ export class Room extends EventEmitter<RoomEvents> {
     if (inst.submitted) return fail('ALREADY_SUBMITTED');
     if (inst.kind === 'practice') return fail('INSTANCE_NOT_FOUND');
     return ok(this.finishTask(p, inst, payload.answers, this.now()));
-  }
-
-  /** El jugador solicita un registro: solo se pueden abrir RECORD_QUERY_LIMIT por caso. */
-  inspectRecord(playerId: string, payload: InspectPayload): Res<RecordOpened> {
-    const p = this.session.players.get(playerId);
-    if (!p) return fail('NOT_JOINED');
-    const inst = this.instances.get(payload.instanceId);
-    if (!inst) return fail('INSTANCE_NOT_FOUND');
-    if (inst.playerId !== p.id) return fail('INSTANCE_NOT_YOURS');
-    if (inst.submitted) return fail('ALREADY_SUBMITTED');
-    if (inst.kind !== 'practice') {
-      const blocked = this.requirePlaying();
-      if (blocked) return blocked;
-    }
-    const ev = inst.evidences.find((e) => e.id === payload.evidenceId);
-    const record = ev?.records.find((r) => r.id === payload.recordId);
-    if (!ev || !record) return fail('INVALID_ACTION', 'Ese registro no existe en este caso.');
-    let opened = inst.consulted.get(ev.id);
-    if (!opened) {
-      opened = new Set();
-      inst.consulted.set(ev.id, opened);
-    }
-    if (!opened.has(record.id)) {
-      if (opened.size >= RECORD_QUERY_LIMIT) {
-        return fail(
-          'INVALID_ACTION',
-          `Ya usaste tus ${RECORD_QUERY_LIMIT} consultas en este caso.`,
-        );
-      }
-      opened.add(record.id);
-    }
-    return ok({
-      id: record.id,
-      name: record.name,
-      detail: record.detail,
-      queriesLeft: RECORD_QUERY_LIMIT - opened.size,
-    });
   }
 
   // ---------- Práctica ----------
@@ -802,7 +742,6 @@ export class Room extends EventEmitter<RoomEvents> {
     p.stage = 'ready';
     this.emit('dirty');
     this.emit('self', p.id);
-    this.emit('ready', p.id);
     return ok(result);
   }
 
@@ -821,9 +760,9 @@ export class Room extends EventEmitter<RoomEvents> {
       submittedAt,
       limitMs: inst.limitMs,
     });
-    const graded = gradeAnswers(inst.evidences, submitted, inst.correctOptions, timing.late);
+    const graded = gradeAnswers(inst.evidences, submitted, task.template, timing.late);
     const correct = graded.filter((g) => g.correct).length;
-    const rawPts = computePoints({
+    const pts = computePoints({
       level: inst.level,
       correct,
       total: graded.length,
@@ -832,49 +771,23 @@ export class Room extends EventEmitter<RoomEvents> {
       kind: inst.kind,
     });
 
-    // No conformidad: solo las tareas normales la registran; resta puntos sin bajar de cero.
-    const nc: NcLevel | undefined =
-      inst.kind === 'task'
-        ? classifyNc(
-            graded.map((g, i) => ({
-              correct: g.correct,
-              given: g.given,
-              answer: inst.evidences[i]!.answer,
-            })),
-          )
-        : undefined;
-    // Razonamiento: puntos por elegir el hallazgo correcto en los casos que decidió bien.
-    const findingsOk = graded.filter((g) => g.findingOk).length;
-    const reasoning =
-      inst.kind === 'task' && graded.length > 0
-        ? Math.round((REASONING_POINTS * inst.level * findingsOk) / graded.length)
-        : 0;
-    const awarded = Math.max(0, rawPts.points + reasoning - (nc ? ncPenalty(nc) : 0));
-    const pts = { ...rawPts, points: awarded };
-    const ncLost = rawPts.points + reasoning - awarded;
-
     inst.submitted = true;
     p.open = null;
 
-    const optionText = (ev: Evidence, id: string | null): string | null =>
-      inst.presented.find((v) => v.id === ev.id)?.options.find((o) => o.id === id)?.text ?? null;
+    const labels = inst.evidences.map((ev: Evidence, i) => ({
+      given: describeAnswer(task.template, ev, graded[i]!.given),
+      answer: describeAnswer(task.template, ev, ev.answer),
+    }));
     const items: ResultItem[] = inst.evidences.map((ev: Evidence, i) => ({
       evidenceId: ev.id,
       text: ev.text,
-      given: graded[i]!.given as ResultItem['given'],
+      given: graded[i]!.given,
       answer: ev.answer,
+      ...(labels[i]!.answer
+        ? { givenLabel: labels[i]!.given, answerLabel: labels[i]!.answer }
+        : {}),
       correct: graded[i]!.correct,
       why: ev.why,
-      choice: optionText(ev, graded[i]!.choice),
-      finding: ev.finding,
-      findingOk: graded[i]!.findingOk,
-      records: ev.records.map((r) => ({
-        id: r.id,
-        name: r.name,
-        detail: r.detail,
-        key: r.key === true,
-        consulted: inst.consulted.get(ev.id)?.has(r.id) ?? false,
-      })),
     }));
 
     const levelBefore = p.level;
@@ -894,17 +807,17 @@ export class Room extends EventEmitter<RoomEvents> {
         timedOut: timing.timedOut,
         items: inst.evidences.map((ev, i): AnswerItem => ({
           evidenceId: ev.id,
-          controlId: task.controlIds[0]!,
+          controlId:
+            task.template === 'recognize' ? ev.answer : (ev.controlId ?? task.controlIds[0]!),
           text: ev.text,
           given: graded[i]!.given,
           answer: ev.answer,
+          ...(labels[i]!.answer
+            ? { givenLabel: labels[i]!.given, answerLabel: labels[i]!.answer }
+            : {}),
           correct: graded[i]!.correct,
-          choice: optionText(ev, graded[i]!.choice),
-          findingOk: graded[i]!.findingOk,
         })),
         pointsAwarded: pts.points,
-        ...(reasoning > 0 ? { reasoningPoints: reasoning } : {}),
-        ...(nc ? { nc, ncPenalty: ncLost } : {}),
       };
       p.answers.push(record);
       p.points += pts.points;
@@ -940,9 +853,6 @@ export class Room extends EventEmitter<RoomEvents> {
       levelAfter: p.level,
       totalPoints: p.points,
       tasksCompleted: p.tasksCompleted,
-      reasoningPoints: reasoning,
-      reasoningMax: inst.kind === 'task' ? REASONING_POINTS * inst.level : 0,
-      ...(nc ? { nc, ncPenalty: ncLost } : {}),
       ...(incidentInfo ? { incident: incidentInfo } : {}),
     };
 
@@ -1052,30 +962,33 @@ export class Room extends EventEmitter<RoomEvents> {
       accuracy: total > 0 ? correct / total : null,
       incidentsJoined: p.incidentsJoined,
       joinedIncidentIds: p.joinedIncidentIds,
-      ncMajor: p.answers.filter((r) => r.nc === 'major').length,
-      ncMinor: p.answers.filter((r) => r.nc === 'minor').length,
     };
   }
 
-  /** Fila de esta auditoría para el panel del docente. */
-  facilitatorRow(): FacilitatorPlayer | null {
-    const p = [...this.session.players.values()][0];
-    if (!p) return null;
-    const self = this.selfState(p.id)!;
+  facilitatorState(): FacilitatorState {
+    const players = [...this.session.players.values()];
     return {
-      id: p.id,
-      name: p.name,
-      connected: p.connected,
-      audit: this.session.state,
-      stage: p.stage,
-      department: p.department,
-      tasks: p.tasksCompleted,
-      points: p.points,
-      accuracy: self.accuracy,
-      ncMajor: self.ncMajor,
-      ncMinor: self.ncMinor,
-      remainingMs: this.matchRemainingMs(),
-      coverage: this.coverage().total,
+      settings: this.getSettings(),
+      players: players.map((p) => {
+        const self = this.selfState(p.id)!;
+        return {
+          id: p.id,
+          name: p.name,
+          connected: p.connected,
+          stage: p.stage,
+          department: p.department,
+          tasks: p.tasksCompleted,
+          points: p.points,
+          accuracy: self.accuracy,
+        };
+      }),
+      stats: {
+        total: players.length,
+        connected: players.filter((p) => p.connected).length,
+        ready: players.filter((p) => p.connected && p.stage === 'ready').length,
+        playing: players.filter((p) => p.connected && p.stage === 'playing').length,
+        tasksCompleted: players.reduce((n, p) => n + p.tasksCompleted, 0),
+      },
     };
   }
 }

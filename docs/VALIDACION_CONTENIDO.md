@@ -14,6 +14,8 @@
 - No reemplaza la revisión de un auditor o un implementador certificado. Si alguna persona con esa formación puede revisar una muestra (por ejemplo, las evidencias de dificultad 3, que son las más ambiguas), conviene hacerlo antes de la sesión.
 - Las evidencias son situaciones ficticias redactadas por el equipo. No se copió texto de las normas.
 
+> **Nota (versión SERRANEXO ligera):** el contenido descrito en las secciones siguientes es el de SoftCorp. Se sustituyó por el de SERRANEXO; ver la sección «Versión SERRANEXO» al final.
+
 ## Criterios
 
 1. Que el número y el título de cada control coincidan con ISO/IEC 27002:2022.
@@ -61,20 +63,10 @@ Algunas evidencias tocan dos controles. Se dejaron en el control del juego porqu
 
 ## Versión SERRANEXO (contenido nuevo)
 
-El contenido de SoftCorp descrito arriba fue **sustituido** por el de SERRANEXO Software S.A.S. (20 tareas, un incidente y una práctica; 189 evidencias), a partir del documento de configuración «ISO27001_AnexoA_actividades_videojuego» (fichas de los controles, activos ACT-01 a 07 y riesgos R-01 a 05).
+El contenido de SoftCorp descrito arriba fue **sustituido** por el de SERRANEXO Software S.A.S. (20 tareas, un incidente y una práctica; 189 evidencias en las 6 plantillas), a partir del documento de configuración «ISO27001_AnexoA_actividades_videojuego» (fichas de los controles, activos ACT-01 a 07 y riesgos R-01 a 05).
 
 - **Quién lo redactó y validó:** cuatro agentes de IA (uno por departamento) lo escribieron con una segunda lectura crítica contra el control; después el asistente revisó la muestra marcada como dudosa y reemplazó dos evidencias ambiguas (SEG1-09 y TEC2-09). Todas llevan `validated: true`. **Nadie con formación en ISO 27001 lo ha revisado**: conviene hacerlo antes de usarlo con calificación real.
 - **Controles diseñados sin ficha:** A.5.4, A.5.31, A.5.35 y A.5.36 (Gerencia) no están en el documento; se redactaron a partir de ISO/IEC 27002:2022 sin acceso al texto oficial.
 - **Reglas de la empresa, no de ISO:** varias tablas y secuencias enuncian reglas propias de SERRANEXO (compromiso firmado en la primera semana, capacitación anual, orden de una ruta urgente, equivalencias de valores). Cada texto lo dice, pero un revisor puede discrepar.
 - **Puntos que los agentes marcaron para revisar:** orden de los pasos de las secuencias (TEC3-05, SEG4-07/08, OPE5-02/07/08), los `no_aplica` de las tareas de clasificar (TEC2-07, TEC4, OPE1, OPE3) y las matrices de Gerencia (GER5, en especial GER5-09).
 - **Límites:** sin el texto oficial de la norma; las evidencias de dificultad 3 son las más expuestas a más de una lectura razonable.
-
-## Segunda versión del contenido SERRANEXO (casos para razonar)
-
-Al pasar a la modalidad individual se **reescribió todo** el contenido de SERRANEXO: 20 tareas, un incidente y una práctica, 109 casos. Cada caso trae una situación general, 3 o 4 registros de la empresa (1 o 2 clave), la decisión correcta, por qué, el hallazgo correcto y 3 hallazgos incorrectos (opción múltiple de 4).
-
-- **Quién lo redactó y validó:** cuatro agentes de IA (uno por departamento) lo escribieron con una segunda lectura crítica; el asistente comprobó que todo cumple el esquema (`npm run validate:content -- --strict`). Todas las evidencias llevan `validated: true`. **Nadie con formación en ISO 27001 lo ha revisado**; la revisión de la versión anterior (47 evidencias corregidas) no aplica a este contenido.
-- **Controles diseñados sin ficha:** A.5.4, A.5.31, A.5.35 y A.5.36 (Gerencia) salen de ISO/IEC 27002:2022 sin acceso al texto oficial.
-- **Decisiones que merecen una segunda opinión** (las marcaron los agentes): los casos de dificultad 3 que dependen de una excepción vigente o de un matiz de fechas (TEC1-04, TEC2-04, TEC3-04, TEC4-04, TEC5-04, OPE2-05, OPE3-05, OPE4-05, OPE5-05, SEG4-05); los `no_aplica` que separan controles vecinos (TEC1-05, TEC3-05, GER1-04, GER2-04, GER3-04, PRA-03); si la falta de formación del rol (SEG4-03, SEG4-05) es incumplimiento de A.6.3; y las reglas internas de SERRANEXO que aparecen en los registros (rama de liberación protegida, retención de 24 y 36 meses, memorando GG-12, personal de 17 personas) y que no son exigencias de la norma.
-- **Opción múltiple (tercera versión):** se acortaron las situaciones a una frase general y cada caso trae `finding` + 3 `distractors`. Los agentes igualaron la longitud y la forma de las opciones (el correcto no es el más largo) y cada distractor falla por un motivo distinto (conclusión opuesta, registro mal leído o acción inadecuada). **Conviene una lectura humana de los distractores**: es donde más fácil se cuela una opción también defendible. Los agentes señalaron para revisar: los distractores que alteran un dato de un registro (SEG1-02, SEG2-04, SEG3-04), los de «no resuelto / no independiente» en GER4-04 y GER5-05, y los `no_aplica` (el hallazgo correcto cita otro control, lo que puede dar pistas).
-- **Límite del diseño:** las opciones se califican solas, pero un jugador puede acertar por descarte sin haber razonado; por eso los registros consultados y la decisión también pesan en la nota.

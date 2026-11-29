@@ -1,9 +1,6 @@
 # 01. PROJECT_OVERVIEW: Visión y contexto del proyecto
 
-> **Actualización (versión SERRANEXO):** la empresa ficticia es ahora SERRANEXO Software S.A.S., con 4 departamentos, 20 controles, tareas en cadena y no conformidades. Donde este documento dice SoftCorp o 3 departamentos, vale lo nuevo. Detalle en `06_IMPLEMENTATION_NOTES.md`, decisión 19.
-
-
-> **Actualización (versión individual):** el juego es individual: cada persona audita sola a SERRANEXO y el docente ve los resultados. Donde este documento habla de equipo, facilitador, sala o cooperación, vale lo nuevo. Detalle en `06_IMPLEMENTATION_NOTES.md`, decisión 20.
+> **Actualización (versión SERRANEXO ligera):** la empresa ficticia es ahora SERRANEXO Software S.A.S., con 4 departamentos (Tecnología y TI, Seguridad de la Información, Operaciones y Gerencia General) y 20 controles. Donde este documento dice SoftCorp, 3 departamentos o 27 controles, vale lo nuevo; las reglas de juego (cooperativo, sala del facilitador, parámetros configurables, tareas libres y repetibles) son las originales. Detalle en `06_IMPLEMENTATION_NOTES.md`, decisión 19.
 
 > **Nombre de trabajo:** Auditas of Court. El nombre vive en un solo lugar del código (`GAME_NAME` en `shared/src/constants.ts`) y se puede cambiar sin tocar nada más. Los mockups muestran el nombre anterior "Operación 27001": hay que reemplazarlo por `GAME_NAME`.
 >

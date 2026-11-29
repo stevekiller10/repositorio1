@@ -1,18 +1,19 @@
 import { useEffect } from 'react';
 import { Stage } from './components/Stage';
-import { Button, ConnectionBanner, MuteButton, ToastLayer } from './components/ui';
+import { ConnectionBanner, MuteButton, ToastLayer } from './components/ui';
 import { useNow } from './hooks/useNow';
 import { es } from './i18n/es';
 import { useGame } from './store/game';
 import type { Role } from './store/game';
 import { EntryScreen } from './screens/EntryScreen';
 import { FacilitatorScreen } from './screens/FacilitatorScreen';
+import { LobbyScreen } from './screens/LobbyScreen';
 import { MapScreen } from './screens/MapScreen';
 import { ProjectionScreen } from './screens/ProjectionScreen';
 import { ReportView } from './screens/ReportView';
 import { ResultScreen } from './screens/ResultScreen';
 import { TaskScreen } from './screens/TaskScreen';
-import { MissedScreen, ReadyScreen, TutorialScreen } from './screens/TutorialScreen';
+import { ReadyScreen, TutorialScreen } from './screens/TutorialScreen';
 
 function roleFromPath(): Role {
   const p = window.location.pathname.replace(/\/+$/, '');
@@ -44,15 +45,6 @@ function PauseOverlay() {
   );
 }
 
-function NewAuditButton() {
-  const newAudit = useGame((s) => s.newAudit);
-  return (
-    <Button tone="green" className="btn-small" onClick={newAudit}>
-      {es.buttons.newAudit}
-    </Button>
-  );
-}
-
 function PlayerFlow() {
   const self = useGame((s) => s.self);
   const state = useGame((s) => s.state);
@@ -60,7 +52,6 @@ function PlayerFlow() {
   const result = useGame((s) => s.result);
   const view = useGame((s) => s.view);
   const report = useGame((s) => s.report);
-  const phase = useGame((s) => s.match?.phase);
 
   if (!self || !state) return <EntryScreen />;
   // La etapa pública (cambia con la acción del facilitador) manda sobre la copia local.
@@ -68,16 +59,13 @@ function PlayerFlow() {
 
   const resultOpen = result !== null && (view === 'result' || result.kind === 'practice');
   if (state.state === 'ENDED' && !(resultOpen && result?.kind !== 'practice')) {
-    return report ? <ReportView report={report} actions={<NewAuditButton />} /> : null;
+    return report ? <ReportView report={report} selfId={self.id} /> : null;
   }
   if (resultOpen) return <ResultScreen />;
-  // El docente cerró la partida y esta persona nunca llegó a jugar.
-  if (phase === 'ENDED' && state.state !== 'PLAYING' && state.state !== 'PAUSED') {
-    return <MissedScreen />;
-  }
 
   switch (stage) {
     case 'lobby':
+      return <LobbyScreen />;
     case 'tutorial':
       return <TutorialScreen />;
     case 'practice':

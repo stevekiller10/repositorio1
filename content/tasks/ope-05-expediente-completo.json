@@ -4,198 +4,323 @@
   "controlIds": [
     "A.8.32"
   ],
-  "template": "case",
+  "template": "sequence",
   "title": "Expediente completo",
-  "npcLine": "Tomás: «Un cambio bien hecho deja un expediente de principio a fin. Revisemos uno.»",
+  "order": 5,
+  "npcLine": "Tomás: «Un cambio bien hecho deja un expediente de principio a fin. Ponlo en orden.»",
   "evidences": [
     {
       "id": "OPE5-01",
-      "text": "Toma un cambio reciente ya cerrado y revisa si su expediente cuenta la historia completa.",
-      "answer": "conformidad",
-      "difficulty": 1,
-      "why": "El proceso de cambios debe enlazar solicitud, impacto, autorización, revisión, prueba, liberación y cierre; aquí todos los eslabones están y apuntan al mismo ticket.",
-      "finding": "CHG-125 tiene solicitud, impacto, autorización y cierre, y la revisión REV-049, 40 de 40 pruebas y el despliegue citan ese ticket. Cumple; mantener los enlaces.",
-      "distractors": [
-        "CHG-125 tiene solicitud y cierre, pero sin análisis de impacto ni autorización. No cumple; completar los campos obligatorios antes de cerrar.",
-        "CHG-125 está completo, pero la revisión REV-049 corresponde a otro ticket. No cumple; rehacer la revisión de v3.3.0 y enlazarla.",
-        "CHG-125 tiene solicitud, impacto, autorización, revisión, pruebas y despliegue enlazados. Cumple; eliminar el análisis de impacto de la plantilla para agilizar los cambios futuros."
-      ],
-      "records": [
+      "text": "Cambio normal en la aplicación de pedidos: ordena el recorrido.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
         {
-          "id": "r1",
-          "name": "Ticket CHG-125",
-          "detail": "Solicitud, análisis de impacto (pedidos, inventario, permisos) y autorización del Jefe de Operaciones; cerrado hace 4 días.",
-          "key": true
+          "id": "p1",
+          "label": "Se registra la solicitud en un ticket"
         },
         {
-          "id": "r2",
-          "name": "Registros enlazados a CHG-125",
-          "detail": "Revisión REV-049 (rev-01), pruebas 40 de 40, despliegue de v3.3.0 por pub-01; todos citan CHG-125.",
-          "key": true
+          "id": "p2",
+          "label": "Se analiza el impacto en pedidos, inventario y permisos"
         },
         {
-          "id": "r3",
-          "name": "Plantilla del ticket de cambio",
-          "detail": "Campos obligatorios de impacto y autorización."
+          "id": "p3",
+          "label": "El responsable autoriza iniciar el cambio"
         },
         {
-          "id": "r4",
-          "name": "Comentarios del ticket",
-          "detail": "Dos consultas aclaradas por el solicitante."
+          "id": "p4",
+          "label": "Otra persona revisa el código y aprueba la versión"
+        },
+        {
+          "id": "p5",
+          "label": "Se prueba la versión candidata en el ambiente de pruebas"
+        },
+        {
+          "id": "p6",
+          "label": "El publicador libera en producción la misma versión aprobada"
+        },
+        {
+          "id": "p7",
+          "label": "Se verifica el resultado y se cierra el ticket con los registros enlazados"
         }
       ],
+      "difficulty": 1,
+      "why": "La solicitud y su impacto preceden a la autorización; la revisión y la prueba, a la liberación; el cierre enlaza todo.",
       "validated": true
     },
     {
       "id": "OPE5-02",
-      "text": "Revisa el expediente de un cambio al módulo de inventario cerrado hace una semana.",
-      "answer": "no_conformidad",
-      "difficulty": 1,
-      "why": "Un cambio sin impacto analizado, sin autorización y sin prueba no sigue el proceso, aunque tenga revisión y una publicación exitosa (R-02).",
-      "finding": "CHG-132 se cerró con impacto y autorización vacíos y sin pruebas; solo constan la revisión y el despliegue. Impedir cerrar con campos vacíos y completar el expediente.",
-      "distractors": [
-        "CHG-132 tiene revisión REV-055 aprobada y despliegue exitoso, evidencia suficiente. Cumple; mantener el proceso tal como está.",
-        "CHG-132 se cerró sin revisión de rev-01, aunque sí tiene pruebas y autorización. No cumple; exigir la revisión antes de cerrar cada ticket.",
-        "CHG-132 se cerró con impacto y autorización vacíos y sin pruebas. No cumple; sancionar a pub-02 por publicar v3.5.0 y dejar el ticket tal cual, ya cerrado, sin completar los campos."
-      ],
-      "records": [
+      "text": "Ruta urgente de SERRANEXO: la excepción se autoriza antes de publicar y la documentación completa se cierra después.",
+      "answer": "p1>p2>p3>p4>p5>p6",
+      "steps": [
         {
-          "id": "r1",
-          "name": "Ticket CHG-132",
-          "detail": "Solicitud y cierre registrados; campos «Análisis de impacto» y «Autorización» vacíos.",
-          "key": true
+          "id": "p1",
+          "label": "Se abre un ticket urgente que describe la falla"
         },
         {
-          "id": "r2",
-          "name": "Pruebas asociadas a CHG-132",
-          "detail": "No hay ejecución de pruebas vinculada a este cambio.",
-          "key": true
+          "id": "p2",
+          "label": "El responsable autoriza la excepción por escrito"
         },
         {
-          "id": "r3",
-          "name": "Revisión REV-055",
-          "detail": "Aprobada por rev-01."
+          "id": "p3",
+          "label": "Otra persona revisa la corrección"
         },
         {
-          "id": "r4",
-          "name": "Despliegue de v3.5.0",
-          "detail": "pub-02, resultado: éxito."
+          "id": "p4",
+          "label": "Se ejecuta la prueba mínima definida"
+        },
+        {
+          "id": "p5",
+          "label": "Se publica la versión indicada en la excepción"
+        },
+        {
+          "id": "p6",
+          "label": "Se completa la documentación pendiente y se cierra el ticket"
         }
       ],
+      "difficulty": 2,
+      "why": "La excepción debe estar documentada y autorizada antes de publicar; solo lo que la ruta permite se completa después.",
       "validated": true
     },
     {
       "id": "OPE5-03",
-      "text": "Compara la versión aprobada en la revisión con la que quedó corriendo en producción para un mismo cambio.",
-      "answer": "no_conformidad",
-      "difficulty": 2,
-      "why": "La versión liberada debe ser la aprobada y probada; publicar otra, aunque sea un ajuste menor, deja fuera de control lo realmente desplegado (R-02).",
-      "finding": "CHG-135 aprobó y probó v3.6.0, pero producción corre v3.6.1 (huella 7c21) bajo el mismo ticket y sin nueva revisión. Validar la huella antes de publicar.",
-      "distractors": [
-        "CHG-135 aprobó v3.6.0 y producción corre esa misma versión, con huella 3f9a. Cumple; conservar la comparación de huellas en cada liberación.",
-        "CHG-135 aprobó v3.6.1 y producción corre v3.6.0, por lo que la falla es un retraso en publicar. No cumple; publicar de inmediato la v3.6.1.",
-        "CHG-135 aprobó v3.6.0 y producción corre v3.6.1 sin nueva revisión. No cumple; dar por válida la v3.6.1 por ser un ajuste menor y cerrar el ticket de CHG-135 sin más trámite."
-      ],
-      "records": [
+      "text": "La prueba de la versión candidata falla. Ordena el recorrido.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
         {
-          "id": "r1",
-          "name": "Aprobación REV-058",
-          "detail": "Ticket CHG-135 · aprobada v3.6.0 · huella 3f9a.",
-          "key": true
+          "id": "p1",
+          "label": "Se registra la solicitud y se analiza su impacto"
         },
         {
-          "id": "r2",
-          "name": "Registro de despliegue en producción",
-          "detail": "Publicada v3.6.1 · huella 7c21 · cita CHG-135 · sin nueva revisión asociada.",
-          "key": true
+          "id": "p2",
+          "label": "El responsable autoriza iniciar el cambio"
         },
         {
-          "id": "r3",
-          "name": "Resultado de pruebas",
-          "detail": "v3.6.0 superó 40 de 40 casos."
+          "id": "p3",
+          "label": "Se revisa y aprueba el código"
         },
         {
-          "id": "r4",
-          "name": "Ticket CHG-135",
-          "detail": "Cambio de interfaz de inventario; cerrado."
+          "id": "p4",
+          "label": "La prueba de la versión candidata falla"
+        },
+        {
+          "id": "p5",
+          "label": "Se corrige, se genera una nueva versión y se vuelve a revisar"
+        },
+        {
+          "id": "p6",
+          "label": "Se repite la prueba con la nueva versión y pasa"
+        },
+        {
+          "id": "p7",
+          "label": "Se libera esa versión y se cierra el ticket"
         }
       ],
+      "difficulty": 3,
+      "why": "Tras un fallo se corrige y se revisa de nuevo; la prueba que cuenta es la de la versión nueva, y solo con ella aprobada se libera (R-05).",
       "validated": true
     },
     {
       "id": "OPE5-04",
-      "text": "Revisa si una publicación urgente de un sábado por una falla grave se manejó dentro del proceso de cambios.",
-      "answer": "conformidad",
-      "difficulty": 2,
-      "why": "Los cambios urgentes son válidos si se autorizan como excepción antes de publicar y se completa la documentación después; aquí se hizo en ese orden.",
-      "finding": "EXC-007 se autorizó a las 09:05, antes de publicar v3.6.2 a las 10:20, y el expediente se completó el lunes dentro de las 48 h. Cumple; mantener la ruta urgente.",
-      "distractors": [
-        "EXC-007 se autorizó después de publicar v3.6.2, a las 10:20. No cumple; exigir la autorización antes de toda publicación urgente.",
-        "EXC-007 no cumple porque publicar un sábado exige el flujo normal de cambios. Reprogramar las urgencias al horario hábil de la semana y avisar a Atención al Cliente.",
-        "EXC-007 se autorizó antes de publicar y el expediente se completó en 48 h. Cumple; omitir el expediente posterior en futuras urgencias."
-      ],
-      "records": [
+      "text": "Cambio de un texto de pantalla pedido por Atención al Cliente: ordena el recorrido.",
+      "answer": "p1>p2>p3>p4>p5",
+      "steps": [
         {
-          "id": "r1",
-          "name": "Excepción EXC-007",
-          "detail": "Autorizada por el Jefe de Operaciones el sábado a las 09:05, antes de publicar · versión v3.6.2 · motivo: inventario negativo · plazo de documentación: 48 h.",
-          "key": true
+          "id": "p1",
+          "label": "Atención al Cliente solicita el cambio en un ticket"
         },
         {
-          "id": "r2",
-          "name": "Despliegue de v3.6.2",
-          "detail": "Publicada el sábado a las 10:20 por pub-01 · cita EXC-007 · expediente completado el lunes (revisión y pruebas posteriores sin diferencias).",
-          "key": true
+          "id": "p2",
+          "label": "TI evalúa el impacto y el responsable autoriza"
         },
         {
-          "id": "r3",
-          "name": "Mensaje de Atención al Cliente",
-          "detail": "Dos reclamos por inventario el viernes por la tarde."
+          "id": "p3",
+          "label": "Se revisa y se prueba la nueva versión"
         },
         {
-          "id": "r4",
-          "name": "Procedimiento de cambios, ruta urgente",
-          "detail": "Aplica a fallas que no pueden esperar el flujo normal."
+          "id": "p4",
+          "label": "Se publica la versión aprobada"
+        },
+        {
+          "id": "p5",
+          "label": "Se cierra el ticket"
         }
       ],
+      "difficulty": 1,
+      "why": "Aun siendo un cambio pequeño sigue la cadena: solicitud, impacto y autorización, revisión y prueba, publicación y cierre.",
       "validated": true
     },
     {
       "id": "OPE5-05",
-      "text": "Revisa cómo quedó el expediente de un cambio urgente publicado hace varias semanas con una excepción.",
-      "answer": "no_conformidad",
-      "difficulty": 3,
-      "why": "Una excepción bien autorizada no basta: el cambio urgente exige completar después revisión, prueba y cierre. Dejarlo abierto semanas deja el cambio sin la trazabilidad completa.",
-      "finding": "EXC-009 se autorizó antes de publicar v3.7.1, pero CHG-141 sigue abierto tras 25 días, sin revisión ni pruebas pese al plazo de 48 h. Completar el expediente.",
-      "distractors": [
-        "EXC-009 se autorizó antes de publicar v3.7.1 y eso basta para cumplir el proceso de cambios urgentes. Cumple; archivar la excepción.",
-        "EXC-009 se autorizó después de publicar v3.7.1 y CHG-141 está cerrado sin pruebas. No cumple; exigir la autorización antes de publicar.",
-        "EXC-009 se autorizó antes de publicar v3.7.1, pero CHG-141 sigue abierto tras 25 días. No cumple; cerrar CHG-141 sin revisión ni pruebas para ponerse al día con el plazo de 48 h."
-      ],
-      "records": [
+      "text": "El análisis de impacto revela que el cambio toca la autorización de pedidos. Ordena el recorrido.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
         {
-          "id": "r1",
-          "name": "Excepción EXC-009",
-          "detail": "Autorizada antes de publicar · versión v3.7.1 · compromiso: revisión posterior y pruebas en 48 h.",
-          "key": true
+          "id": "p1",
+          "label": "Se registra la solicitud"
         },
         {
-          "id": "r2",
-          "name": "Estado del ticket CHG-141",
-          "detail": "Abierto hace 25 días; sin revisión posterior, sin pruebas y sin cierre.",
-          "key": true
+          "id": "p2",
+          "label": "El análisis detecta que el cambio afecta permisos de pedidos"
         },
         {
-          "id": "r3",
-          "name": "Registro de despliegue",
-          "detail": "v3.7.1 publicada por pub-02, resultado: éxito, cita EXC-009."
+          "id": "p3",
+          "label": "Se añade al ticket un requisito de seguridad y quién aceptará el resultado"
         },
         {
-          "id": "r4",
-          "name": "Mensajes del equipo",
-          "detail": "Recordatorio enviado hace 2 semanas."
+          "id": "p4",
+          "label": "El responsable autoriza iniciar el cambio"
+        },
+        {
+          "id": "p5",
+          "label": "Se revisa el código y se prueba el requisito en pruebas"
+        },
+        {
+          "id": "p6",
+          "label": "Se libera en producción y se verifica"
+        },
+        {
+          "id": "p7",
+          "label": "Se cierra el ticket"
         }
       ],
+      "difficulty": 2,
+      "why": "El impacto detectado se traduce en requisito y aceptante antes de autorizar; la prueba verifica ese requisito antes de liberar.",
+      "validated": true
+    },
+    {
+      "id": "OPE5-06",
+      "text": "Cambio de un parámetro de configuración, no de código: ordena el recorrido.",
+      "answer": "p1>p2>p3>p4>p5>p6",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "Se solicita el ajuste del parámetro en un ticket"
+        },
+        {
+          "id": "p2",
+          "label": "Se evalúa el impacto y el responsable autoriza"
+        },
+        {
+          "id": "p3",
+          "label": "Se aplica primero en el ambiente de pruebas"
+        },
+        {
+          "id": "p4",
+          "label": "Se comprueba el resultado y se acepta"
+        },
+        {
+          "id": "p5",
+          "label": "Se aplica en producción la misma configuración aceptada"
+        },
+        {
+          "id": "p6",
+          "label": "Se actualiza la referencia de configuración y se cierra el ticket"
+        }
+      ],
+      "difficulty": 3,
+      "why": "Un parámetro también es un cambio: se prueba antes, se promueve lo mismo que se aceptó y la referencia queda actualizada (A.8.9).",
+      "validated": true
+    },
+    {
+      "id": "OPE5-07",
+      "text": "Ruta urgente con excepción autorizada y una prueba mínima fallida: ordena el recorrido.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "Se abre un ticket urgente que describe la falla"
+        },
+        {
+          "id": "p2",
+          "label": "El responsable autoriza la excepción por escrito"
+        },
+        {
+          "id": "p3",
+          "label": "Otra persona revisa la corrección"
+        },
+        {
+          "id": "p4",
+          "label": "La prueba mínima falla"
+        },
+        {
+          "id": "p5",
+          "label": "Se corrige, se vuelve a revisar y se prueba de nuevo con éxito"
+        },
+        {
+          "id": "p6",
+          "label": "Se publica la versión que superó la prueba"
+        },
+        {
+          "id": "p7",
+          "label": "Se documenta lo pendiente y se cierra el ticket"
+        }
+      ],
+      "difficulty": 3,
+      "why": "La excepción no elimina la revisión ni la prueba: ante el fallo se repiten con la corrección y solo entonces se publica.",
+      "validated": true
+    },
+    {
+      "id": "OPE5-08",
+      "text": "Un cambio liberado causa un error y se revierte. Ordena el recorrido.",
+      "answer": "p1>p2>p3>p4>p5>p6",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "Se libera la versión aprobada en producción"
+        },
+        {
+          "id": "p2",
+          "label": "Se detecta un error que afecta los pedidos"
+        },
+        {
+          "id": "p3",
+          "label": "Se aplica el plan de reversión a la versión anterior"
+        },
+        {
+          "id": "p4",
+          "label": "Se registra la reversión en la bitácora y en el ticket"
+        },
+        {
+          "id": "p5",
+          "label": "Se analiza la causa y se abre un ticket de corrección"
+        },
+        {
+          "id": "p6",
+          "label": "Se cierra el ticket original citando la reversión y la corrección"
+        }
+      ],
+      "difficulty": 2,
+      "why": "La reversión se ejecuta y se registra de inmediato; el análisis y el ticket de corrección vienen después y permiten cerrar el expediente original.",
+      "validated": true
+    },
+    {
+      "id": "OPE5-09",
+      "text": "Una solicitud de cambio que no se autoriza: ordena el recorrido.",
+      "answer": "p1>p2>p3>p4>p5",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "Se registra la solicitud en un ticket"
+        },
+        {
+          "id": "p2",
+          "label": "Se analiza el impacto del cambio"
+        },
+        {
+          "id": "p3",
+          "label": "El responsable no autoriza y anota el motivo"
+        },
+        {
+          "id": "p4",
+          "label": "Se informa al solicitante de la decisión"
+        },
+        {
+          "id": "p5",
+          "label": "Se cierra el ticket como rechazado"
+        }
+      ],
+      "difficulty": 1,
+      "why": "Un cambio rechazado también deja expediente: la decisión y su motivo quedan escritos, se comunica y luego se cierra.",
       "validated": true
     }
   ]

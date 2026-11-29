@@ -4,198 +4,86 @@
   "controlIds": [
     "A.8.28"
   ],
-  "template": "case",
+  "template": "classify",
   "title": "Revisión de código",
-  "npcLine": "Ivana: «Mira cómo escribimos el código de pedidos e inventario y qué pasó con lo que señaló el revisor.»",
+  "order": 4,
+  "npcLine": "Ivana: «Revisé cómo está escrita la aplicación. Dime si cada práctica cumple o no.»",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ],
   "evidences": [
     {
       "id": "TEC4-01",
-      "text": "Revisa cómo el buscador de pedidos trata lo que escribe la persona usuaria.",
-      "answer": "no_conformidad",
+      "text": "Los mensajes de error que ve el cliente en la aplicación de pedidos son genéricos; el detalle técnico queda solo en el registro interno.",
+      "answer": "conformidad",
       "difficulty": 1,
-      "why": "Una práctica básica de codificación segura es no tratar como confiable lo que escribe el usuario; armar consultas uniendo texto sin parámetros abre la puerta a manipular los datos.",
-      "finding": "La búsqueda de pedidos arma la consulta uniendo texto del usuario sin parámetros (alerta alta). Parametrizar y validar en el servidor.",
-      "distractors": [
-        "La búsqueda de pedidos valida la entrada y el análisis estático no dio alertas altas. Se cumple la guía; repetir el análisis en cada versión.",
-        "El problema del buscador es que los filtros de v3.5.0 muestran demasiados pedidos. Limitar los resultados que ve cada cliente en pantalla.",
-        "La búsqueda de pedidos arma la consulta con texto del usuario sin parámetros. Ocultar el buscador en producción y dejar el código como está."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Observaciones del revisor sobre el módulo de pedidos",
-          "detail": "rev-01: la búsqueda de pedidos arma la consulta uniendo directamente el texto escrito por el usuario, sin parámetros ni validación.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Informe del análisis estático",
-          "detail": "Alerta de severidad alta en el módulo de pedidos: consulta construida con entrada no controlada. Sin otras alertas altas.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Guía de codificación segura de SERRANEXO",
-          "detail": "Toda consulta a la base de datos debe usar parámetros y toda entrada se valida en el servidor."
-        },
-        {
-          "id": "r4",
-          "name": "Notas de la versión v3.5.0",
-          "detail": "Añade filtros por estado y por cliente en el buscador de pedidos."
-        }
-      ],
+      "why": "No revelar detalles internos al usuario ante un fallo es una práctica de codificación segura, y el detalle queda disponible para el equipo.",
       "validated": true
     },
     {
       "id": "TEC4-02",
-      "text": "Revisa cómo maneja el código de inventario las claves de conexión a la base de datos y a otros servicios.",
-      "answer": "conformidad",
+      "text": "El módulo de inventario arma sus consultas a la base de datos pegando directamente el texto que escribe el usuario.",
+      "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "Mantener las claves fuera del código y comprobarlo con revisión y escaneo es una práctica de codificación segura que evita su exposición en el repositorio.",
-      "finding": "El escaneo de secretos salió limpio en 30 confirmaciones y CHG-205 lee la clave de configuración externa. Mantener el escaneo.",
-      "distractors": [
-        "La clave de conexión de inventario está escrita en el código de CHG-205, aunque el escaneo no la detectó. Moverla al gestor de secretos.",
-        "El escaneo de secretos solo revisó una confirmación y la clave de CHG-205 no se verificó. Ampliar el escaneo a todo el historial del repositorio.",
-        "Las claves se leen de configuración externa y el escaneo salió limpio. Desactivar el escaneo automático, pues la revisión de código ya basta."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Resultado del escaneo de secretos del repositorio",
-          "detail": "Últimas 30 confirmaciones: 0 hallazgos. Las claves de producción se leen del gestor de secretos.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Revisión de código de CHG-205",
-          "detail": "rev-02 confirma que la clave de conexión al inventario se obtiene de configuración externa, no del código.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Guía de codificación segura de SERRANEXO",
-          "detail": "Ninguna clave se escribe en el código ni en archivos del repositorio."
-        },
-        {
-          "id": "r4",
-          "name": "Inventario de servicios externos",
-          "detail": "Pasarela de correo y almacenamiento de archivos; ambos con propietario asignado."
-        }
-      ],
+      "why": "Mezclar entrada del usuario con la consulta abre la puerta a la inyección. Las consultas deben separar el dato de la instrucción.",
       "validated": true
     },
     {
       "id": "TEC4-03",
-      "text": "Revisa qué ve la persona usuaria cuando falla el guardado de un pedido y cómo se maneja ese error.",
+      "text": "La aplicación guarda la clave de acceso a la base de datos escrita en el propio código del repositorio.",
       "answer": "no_conformidad",
-      "difficulty": 2,
-      "why": "Un manejo seguro de errores muestra mensajes genéricos al usuario y guarda el detalle técnico en un registro interno; exponer nombres de tablas y rutas ayuda a quien quiera atacar.",
-      "finding": "Al fallar el guardado de un pedido, el navegador recibe nombre de tabla y ruta del servidor (3 veces esta semana). Mostrar un mensaje genérico.",
-      "distractors": [
-        "Los errores de pedidos muestran un mensaje genérico y el detalle va solo al registro interno. Se cumple la guía; mantener las pruebas de errores.",
-        "Los 3 errores de pedidos de esta semana muestran datos de otros clientes en pantalla. Restringir la consulta de pedidos por cliente en el módulo.",
-        "La aplicación muestra tablas y rutas internas cuando falla un pedido. Ocultar el registro de errores de producción a todo el equipo técnico."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Registro de errores de producción",
-          "detail": "3 errores en pedidos esta semana; la respuesta enviada al navegador incluyó nombre de tabla y ruta interna del servidor.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Prueba forzando un error en pedidos",
-          "detail": "En el ambiente de pruebas, la pantalla mostró el mensaje técnico completo en lugar de un aviso genérico.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Guía de codificación segura de SERRANEXO",
-          "detail": "Los errores muestran un mensaje genérico al usuario; el detalle va solo al registro interno."
-        },
-        {
-          "id": "r4",
-          "name": "Estadísticas de uso de la aplicación",
-          "detail": "Unos 400 pedidos diarios en horario laboral."
-        }
-      ],
+      "difficulty": 1,
+      "why": "Un secreto en el código queda en el historial y a la vista de todo colaborador. Debe gestionarse fuera del código.",
       "validated": true
     },
     {
       "id": "TEC4-04",
-      "text": "Revisa un cambio que se publicó teniendo todavía una observación del revisor sin cerrar.",
-      "answer": "conformidad",
-      "difficulty": 3,
-      "why": "Lo que importa es que las observaciones de seguridad se resuelvan antes de publicar; la abierta no es de seguridad y fue aplazada con una decisión registrada del revisor.",
-      "finding": "En CHG-220 se cerró la observación de seguridad antes de publicar; la abierta es de estilo y se aplazó a CHG-224. Registrar los aplazamientos.",
-      "distractors": [
-        "CHG-220 se publicó con una observación del revisor abierta, lo que incumple la práctica. Retirar la versión hasta cerrar todas las observaciones.",
-        "La observación abierta de CHG-220 es de seguridad y se aplazó a CHG-224 sin aceptación del revisor. Cerrarla de inmediato y confirmar con rev-01.",
-        "CHG-220 resolvió su observación de seguridad antes de publicar. Dejar de registrar el aplazamiento de las de estilo, que no necesitan ticket."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Observaciones del revisor de CHG-220",
-          "detail": "Obs. 1 (seguridad: validar la cantidad): resuelta y confirmada por rev-01. Obs. 2 (estilo de nombres): aplazada al ticket CHG-224, aceptada por rev-01.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Registro de publicación de CHG-220",
-          "detail": "Publicado hace 4 días, 2 horas después de que rev-01 confirmó el cierre de la observación 1.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Ticket CHG-224",
-          "detail": "Renombrar variables del módulo de inventario. Prioridad baja; planificado para el próximo ciclo."
-        },
-        {
-          "id": "r4",
-          "name": "Guía de revisión de código",
-          "detail": "Toda observación de seguridad se cierra antes de publicar; las de estilo pueden aplazarse con ticket."
-        }
-      ],
+      "text": "La pantalla de inventario muestra al usuario, ante un fallo, el detalle técnico completo, con nombres de tablas y rutas internas.",
+      "answer": "no_conformidad",
+      "difficulty": 2,
+      "why": "Mostrar detalles internos facilita el ataque. El manejo de errores debe informar al usuario sin exponer la estructura del sistema.",
       "validated": true
     },
     {
       "id": "TEC4-05",
-      "text": "Revisa qué ocurrió con lo que el revisor señaló en un cambio de inventario antes de que se publicara.",
+      "text": "El revisor observó que el campo de búsqueda no se validaba. El commit enlazado a la observación añade la validación y la observación se cerró antes de publicar.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "La observación está vinculada al cambio y a su commit de resolución, y se cerró antes de la liberación. Es la trazabilidad que busca este control.",
+      "validated": true
+    },
+    {
+      "id": "TEC4-06",
+      "text": "El revisor dejó una observación sobre una consulta sin parámetros. El cambio se publicó con la observación abierta y sin commit de resolución.",
       "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "Las observaciones de seguridad deben resolverse antes de publicar; liberar con una observación de severidad alta abierta deja una debilidad conocida en producción.",
-      "finding": "CHG-231 se publicó con una observación de seguridad alta abierta y sin aplazamiento. Corregirla y bloquear publicaciones con observaciones abiertas.",
-      "distractors": [
-        "La observación de CHG-231 es de estilo y se aplazó con ticket y aceptación de rev-02. Se cumple; seguir registrando los aplazamientos y su ticket.",
-        "La observación de CHG-231 se cerró antes de publicar, pero el autor no la confirmó por escrito. Pedir esa confirmación escrita al autor antes de seguir.",
-        "v3.4.2 salió con una observación de seguridad alta de rev-02 sin cerrar. Sancionar al autor y aceptar la observación como riesgo sin registrarlo."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Observaciones del revisor de CHG-231",
-          "detail": "rev-02: falta un límite de tamaño en el campo de notas del inventario. Severidad alta. Estado: abierta. Respuesta del autor: «lo veo luego».",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Registro de publicación de v3.4.2",
-          "detail": "Publicada hace 2 días con CHG-231 incluido. Sin referencia de cierre ni de aplazamiento para la observación.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Guía de revisión de código",
-          "detail": "Toda observación de seguridad se cierra antes de publicar."
-        },
-        {
-          "id": "r4",
-          "name": "Calendario de liberaciones",
-          "detail": "La versión v3.4.2 estaba prevista para esa fecha."
-        }
-      ],
+      "why": "La práctica insegura quedó sin corregir y sin enlace a su resolución, y el cambio salió igual. Eso alimenta R-02 y R-05.",
+      "validated": true
+    },
+    {
+      "id": "TEC4-07",
+      "text": "Los ambientes de prueba usan copias de datos reales de clientes sin autorización de uso.",
+      "answer": "no_aplica",
+      "difficulty": 2,
+      "why": "Trata del origen y la autorización de los datos de prueba (A.8.33), no de cómo está escrito el código.",
+      "validated": true
+    },
+    {
+      "id": "TEC4-08",
+      "text": "El cambio lo publicó la misma identidad que lo escribió, sin que otra persona lo aprobara.",
+      "answer": "no_aplica",
+      "difficulty": 3,
+      "why": "Es un fallo de segregación de funciones (A.5.3). La práctica de codificación no se evalúa en ese hecho.",
+      "validated": true
+    },
+    {
+      "id": "TEC4-09",
+      "text": "El servidor valida el tipo y el rango de la cantidad de cada pedido, aunque el formulario del navegador también lo hace.",
+      "answer": "conformidad",
+      "difficulty": 3,
+      "why": "La validación que protege es la del servidor, porque la del navegador se puede saltar. Que haya una doble comprobación no es un defecto.",
       "validated": true
     }
   ]

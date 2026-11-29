@@ -1,201 +1,132 @@
 {
   "id": "ger-03-requisitos-cliente",
   "department": "gerencia",
-  "controlIds": [
-    "A.5.31"
-  ],
-  "template": "case",
+  "controlIds": ["A.5.31"],
+  "template": "sequence",
   "title": "Requisitos del cliente",
-  "npcLine": "Marta: «Los clientes y las normas nos piden cosas. Revisa si sabemos cuáles son y quién se encarga de cada una.»",
+  "order": 3,
+  "npcLine": "Marta: «Los clientes y la ley nos piden cosas. Ordena cómo las convertimos en trabajo.»",
   "evidences": [
     {
       "id": "GER3-01",
-      "text": "Revisa cómo registra SERRANEXO las exigencias de seguridad de su cliente principal y si alguien responde por ellas.",
-      "answer": "conformidad",
+      "text": "Ordena cómo se incorporan al registro los requisitos de un cliente nuevo.",
+      "answer": "p1>p2>p3>p4",
+      "steps": [
+        { "id": "p1", "label": "Leer el contrato del cliente y listar sus exigencias de seguridad" },
+        { "id": "p2", "label": "Documentar cada exigencia en el registro de requisitos" },
+        { "id": "p3", "label": "Asignar un responsable a cada requisito" },
+        { "id": "p4", "label": "Comunicar los requisitos a las áreas que deben cumplirlos" }
+      ],
       "difficulty": 1,
-      "why": "A.5.31 pide identificar y documentar los requisitos contractuales y mantenerlos al día, con responsable. Cada exigencia del contrato figura en el registro con titular y fecha reciente.",
-      "finding": "Las dos exigencias del contrato figuran en el registro con responsable y actualización reciente. Revisarlo ante cada cambio contractual.",
-      "distractors": [
-        "Una de las dos exigencias del contrato no figura en el registro de requisitos aplicables. Incorporarla, asignarle responsable y actualizar el registro.",
-        "Las exigencias del contrato están registradas, pero sin responsable ni fecha de revisión. Asignar un titular y fijar la fecha de actualización.",
-        "Las exigencias del contrato están registradas con responsable y al día. Se cumple; archivar el contrato y no volver a revisar el registro."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Contrato con el cliente principal (anexo de seguridad)",
-          "detail": "Exige: (1) toda publicación en producción cuenta con autorización previa del enlace del cliente; (2) conservar los registros de aprobación y despliegue durante 24 meses.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Registro de requisitos aplicables",
-          "detail": "REQ-01 Autorización previa del enlace del cliente · responsable: Operaciones. REQ-02 Conservación de registros 24 meses · responsable: Seguridad de la Información. Actualizado hace 2 meses.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Política de conservación de registros",
-          "detail": "Registros de aprobación y despliegue: 24 meses (v1.2)."
-        },
-        {
-          "id": "r4",
-          "name": "Correo del enlace del cliente",
-          "detail": "Agradece el informe trimestral de servicio."
-        }
-      ],
+      "why": "Primero se identifica, luego se documenta, se asigna responsable y al final se comunica; sin lo anterior no hay qué comunicar.",
       "validated": true
     },
     {
       "id": "GER3-02",
-      "text": "Revisa si SERRANEXO ya conoce y registra lo que un cliente nuevo le exige en seguridad según su contrato.",
-      "answer": "no_conformidad",
+      "text": "Ordena cómo SERRANEXO incorpora un cambio normativo que le puede afectar.",
+      "answer": "p1>p2>p3>p4>p5",
+      "steps": [
+        { "id": "p1", "label": "Detectar la nueva norma mediante la vigilancia normativa" },
+        { "id": "p2", "label": "Evaluar si aplica a SERRANEXO y a sus clientes" },
+        { "id": "p3", "label": "Registrarla como requisito y asignar su responsable" },
+        { "id": "p4", "label": "Traducirla en reglas o controles internos" },
+        { "id": "p5", "label": "Comunicar los cambios a las áreas afectadas" }
+      ],
       "difficulty": 1,
-      "why": "A.5.31 exige identificar y documentar los requisitos contractuales aplicables. Las exigencias del cliente nuevo no están en el registro, y la política interna (24 meses) no alcanza lo pactado (36 meses).",
-      "finding": "Las exigencias del contrato nuevo no están en el registro de requisitos y la política conserva menos tiempo. Registrarlas y ajustar la política.",
-      "distractors": [
-        "Las exigencias del cliente nuevo ya figuran en el registro de requisitos y la política de conservación las cubre. Se cumple; mantener el registro actualizado.",
-        "El contrato del cliente nuevo exige lo mismo que el del cliente principal, así que el registro actual basta. Añadir solo una nota al pie del registro.",
-        "El registro no incluye al cliente nuevo. Pedirle que acepte los requisitos del cliente principal en lugar de registrar los suyos."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Contrato con el cliente nuevo (cláusula 7)",
-          "detail": "Exige conservar los registros de aprobación y despliegue durante 36 meses y autorización previa por escrito de su enlace para cada publicación.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Registro de requisitos aplicables",
-          "detail": "Última actualización: hace 11 meses. Clientes registrados: 1 (el cliente principal). El cliente nuevo no figura.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Política de conservación de registros",
-          "detail": "Registros de aprobación y despliegue: 24 meses (v1.2)."
-        },
-        {
-          "id": "r4",
-          "name": "Calendario comercial",
-          "detail": "Reunión de seguimiento con el cliente nuevo cada mes."
-        }
-      ],
+      "why": "No se registra ni se traduce a reglas lo que antes no se evaluó como aplicable; la comunicación cierra el ciclo.",
       "validated": true
     },
     {
       "id": "GER3-03",
-      "text": "Revisa si cada exigencia registrada del cliente principal tiene a alguien concreto encargado de mantenerla y cumplirla.",
-      "answer": "no_conformidad",
-      "difficulty": 2,
-      "why": "A.5.31 pide que cada requisito aplicable tenga un responsable que lo mantenga y cumpla. Un requisito identificado pero sin titular queda sin quien responda por él.",
-      "finding": "Un requisito de conservación de registros no tiene responsable ni revisión; el acta solo dice que lo ve «alguien». Asignar un titular y una fecha.",
-      "distractors": [
-        "Los dos requisitos del cliente tienen responsable y una revisión reciente, por lo que se cumple. Mantener el registro de requisitos tal como está hoy.",
-        "El requisito de conservación no tiene responsable porque el contrato no lo exige. Eliminarlo del registro de requisitos aplicables del cliente.",
-        "El requisito de conservación se trató en el acta mensual. Darlo por cumplido por haberse mencionado, sin asignar titular ni fecha de revisión."
+      "text": "Ordena cómo se revisa de forma periódica el registro de requisitos legales y contractuales.",
+      "answer": "p1>p2>p3>p4>p5",
+      "steps": [
+        { "id": "p1", "label": "Reunir los contratos y las normas vigentes" },
+        { "id": "p2", "label": "Contrastar cada requisito del registro con su fuente" },
+        { "id": "p3", "label": "Corregir o retirar los obsoletos y añadir los nuevos" },
+        { "id": "p4", "label": "Anotar la fecha de la revisión y quién la hizo" },
+        { "id": "p5", "label": "Fijar la fecha de la próxima revisión" }
       ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Registro de requisitos aplicables",
-          "detail": "REQ-01 Autorización previa del cliente · responsable: Operaciones · revisado hace 1 mes. REQ-02 Conservación de registros 24 meses · responsable: (vacío) · revisado: —.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Acta de la reunión mensual de seguridad",
-          "detail": "Se mencionó REQ-02: «lo ve alguien de TI o de Operaciones». Sin acuerdo, sin responsable y sin fecha.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Contrato con el cliente principal",
-          "detail": "Ambos requisitos figuran en el anexo de seguridad."
-        },
-        {
-          "id": "r4",
-          "name": "Organigrama de SERRANEXO",
-          "detail": "Gerencia General, Tecnología y TI, Operaciones, Seguridad de la Información y Atención al Cliente."
-        }
-      ],
+      "difficulty": 1,
+      "why": "Para mantener el registro al día hay que reunir las fuentes, contrastarlas, corregir, dejar constancia y programar la siguiente.",
       "validated": true
     },
     {
       "id": "GER3-04",
-      "text": "Revisa si la edición de un registro de aprobación tras su emisión revela un fallo en la identificación de requisitos contractuales.",
-      "answer": "no_aplica",
+      "text": "El cliente firmó una adenda que cambia una exigencia de seguridad. Ordena cómo se actualiza el requisito.",
+      "answer": "p1>p2>p3>p4>p5",
+      "steps": [
+        { "id": "p1", "label": "Recibir la adenda firmada por el cliente" },
+        { "id": "p2", "label": "Comparar la adenda con el requisito registrado y anotar qué cambia" },
+        { "id": "p3", "label": "Actualizar el requisito en el registro con nueva versión y fecha" },
+        { "id": "p4", "label": "Ajustar la regla interna que lo aplica" },
+        { "id": "p5", "label": "Comunicar el ajuste al responsable y a las áreas" }
+      ],
       "difficulty": 2,
-      "why": "Los requisitos del cliente están identificados, con responsable y al día, así que A.5.31 se cumple. Que un registro emitido pueda editarse es un asunto de protección de los registros (A.5.33) y de restricción de acceso (A.8.3).",
-      "finding": "Los requisitos del cliente están identificados y al día, así que A.5.31 se cumple. La edición del registro es de protección de registros (A.5.33).",
-      "distractors": [
-        "El registro editado incumple A.5.31 porque no se actualizó el requisito de conservación del contrato. Actualizar el registro de requisitos y asignar responsable.",
-        "La edición posterior la autorizó quien aprobó el cambio, por lo que no hay fallo en ningún control. Archivar el caso sin más acciones.",
-        "A.5.31 se cumple y la edición es un asunto de A.5.33. Sancionar a quien editó el registro y mantener su permiso de edición sobre registros emitidos."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Historial de edición del registro de CHG-118",
-          "detail": "Aprobado por rev-01 hace 6 semanas. Editado hace 3 semanas por dev-04, que tiene permiso de edición sobre registros emitidos. Sin motivo registrado.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Registro de requisitos aplicables",
-          "detail": "REQ-01 Autorización previa del enlace · responsable: Operaciones · revisado hace 1 mes. REQ-02 Conservación de registros 24 meses · responsable: Seguridad de la Información · revisado hace 1 mes.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Contrato con el cliente principal",
-          "detail": "Anexo de seguridad: autorización previa y conservación de registros por 24 meses."
-        },
-        {
-          "id": "r4",
-          "name": "Política de conservación de registros",
-          "detail": "Registros de aprobación y despliegue: 24 meses (v1.2)."
-        }
-      ],
+      "why": "El registro se actualiza antes de ajustar la regla interna que depende de él, y solo entonces se comunica lo ya decidido.",
       "validated": true
     },
     {
       "id": "GER3-05",
-      "text": "Revisa si SERRANEXO mantiene al día los requisitos del cliente principal tras la renovación reciente de su contrato.",
-      "answer": "conformidad",
+      "text": "Un cliente termina su contrato. Ordena cómo se actualiza el registro de requisitos.",
+      "answer": "p1>p2>p3>p4>p5",
+      "steps": [
+        { "id": "p1", "label": "Confirmar la fecha de terminación del contrato" },
+        { "id": "p2", "label": "Identificar qué obligaciones de conservación siguen vigentes después" },
+        { "id": "p3", "label": "Retirar las exigencias que terminan y conservar las demás con su responsable" },
+        { "id": "p4", "label": "Comunicar la actualización a las áreas afectadas" },
+        { "id": "p5", "label": "Fijar la próxima revisión del registro" }
+      ],
+      "difficulty": 2,
+      "why": "Antes de retirar un requisito hay que saber cuáles obligaciones sobreviven al contrato; así no se pierde una de conservación.",
+      "validated": true
+    },
+    {
+      "id": "GER3-06",
+      "text": "Un cliente exige que ninguna versión se publique sin dos aprobaciones previas. Ordena cómo se incorpora.",
+      "answer": "p1>p2>p3>p4>p5>p6",
+      "steps": [
+        { "id": "p1", "label": "Identificar la exigencia en el contrato del cliente" },
+        { "id": "p2", "label": "Documentarla como requisito con una redacción verificable" },
+        { "id": "p3", "label": "Asignar un responsable de su cumplimiento" },
+        { "id": "p4", "label": "El responsable la traduce en una regla del flujo de publicación" },
+        { "id": "p5", "label": "Comunicar la regla a revisores y publicadores" },
+        { "id": "p6", "label": "Verificar con una muestra de cambios que se cumple" }
+      ],
       "difficulty": 3,
-      "why": "A.5.31 pide mantener los requisitos al día cuando cambian. Aunque la última revisión general sea antigua, el cambio de la adenda ya se reflejó en el registro, con responsable, y se comunicó.",
-      "finding": "El cambio de la adenda se reflejó en el registro y la política, con responsable y aviso a las áreas. Repetirlo en cada renovación.",
-      "distractors": [
-        "La adenda cambió un requisito del cliente, pero el registro y la política siguen con el plazo anterior. Actualizarlos y avisar a Operaciones y TI.",
-        "La revisión general del registro tiene siete meses, lo que incumple A.5.31 aunque la adenda se reflejara. Repetir la revisión general completa cada mes.",
-        "El cambio de la adenda está reflejado en el registro, con responsable. Se cumple; no hace falta avisar a las áreas, porque el registro ya lo contiene."
+      "why": "El requisito se identifica, se documenta y se asigna antes de convertirse en regla; la verificación solo tiene sentido cuando la regla ya se comunicó (R-02).",
+      "validated": true
+    },
+    {
+      "id": "GER3-07",
+      "text": "El contrato exige conservar 5 años los registros de aprobación (ACT-03); la regla interna dice 2. Ordena el proceso.",
+      "answer": "p1>p2>p3>p4>p5>p6",
+      "steps": [
+        { "id": "p1", "label": "Identificar en el contrato el plazo de conservación exigido" },
+        { "id": "p2", "label": "Documentarlo en el registro de requisitos con su responsable" },
+        { "id": "p3", "label": "El responsable compara el plazo con la regla interna de retención" },
+        { "id": "p4", "label": "La Gerencia aprueba el ajuste de la regla interna" },
+        { "id": "p5", "label": "Operaciones aplica el nuevo plazo en la conservación" },
+        { "id": "p6", "label": "Registrar la evidencia del ajuste para la próxima revisión" }
       ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Adenda de renovación del contrato",
-          "detail": "Firmada hace 5 semanas. La conservación de registros de aprobación y despliegue sube de 24 a 36 meses. La autorización previa del enlace sigue igual.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Historial del registro de requisitos",
-          "detail": "REQ-02 modificado hace 3 semanas por Seguridad de la Información (ref. adenda): conservación 36 meses · responsable: Seguridad de la Información. Comunicado a Operaciones y TI.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Resumen del registro de requisitos",
-          "detail": "Última revisión general completa: hace 7 meses · 2 requisitos vigentes."
-        },
-        {
-          "id": "r4",
-          "name": "Política de conservación de registros",
-          "detail": "v1.5, actualizada hace 3 semanas: 36 meses para registros de aprobación y despliegue."
-        }
+      "difficulty": 3,
+      "why": "La brecha se detecta al comparar con la regla vigente; el ajuste necesita aprobación de la dirección antes de aplicarse y dejar evidencia (R-04).",
+      "validated": true
+    },
+    {
+      "id": "GER3-08",
+      "text": "SERRANEXO va a atender a un cliente en otro país. Ordena cómo identifica y cubre sus requisitos legales de datos.",
+      "answer": "p1>p2>p3>p4>p5>p6",
+      "steps": [
+        { "id": "p1", "label": "Consultar al asesor legal qué normas aplican al nuevo cliente" },
+        { "id": "p2", "label": "Registrar cada requisito con su fuente" },
+        { "id": "p3", "label": "Asignar un responsable a cada requisito" },
+        { "id": "p4", "label": "El responsable compara el requisito con las medidas actuales y anota las brechas" },
+        { "id": "p5", "label": "Acordar acciones y plazos para cerrar cada brecha" },
+        { "id": "p6", "label": "Programar la revisión periódica del registro" }
       ],
+      "difficulty": 3,
+      "why": "Se identifica con apoyo legal, se documenta y se asigna; el responsable mide la brecha antes de decidir acciones y se mantiene la revisión periódica.",
       "validated": true
     }
   ]

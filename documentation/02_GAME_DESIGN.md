@@ -1,9 +1,6 @@
 # 02. GAME_DESIGN: Diseño y experiencia del videojuego
 
-> **Actualización (versión SERRANEXO):** el mapa tiene 4 departamentos (Tecnología y TI, Seguridad de la Información, Operaciones, Gerencia General) y 20 controles; las tareas se hacen una vez y en orden; hay no conformidades mayores y menores. Esas reglas sustituyen a lo que este documento dice de SoftCorp, 3 departamentos y 27 controles. Detalle en `06_IMPLEMENTATION_NOTES.md`, decisión 19.
-
-
-> **Actualización (versión individual):** cada tarea es un caso (situación, registros que se pueden solicitar, decisión y hallazgo redactado con autoevaluación), la persona elige libremente departamento y tarea y cada tarea se hace una vez. Las 6 plantillas de minijuego de este documento ya no existen. Detalle en `06_IMPLEMENTATION_NOTES.md`, decisión 20.
+> **Actualización (versión SERRANEXO ligera):** la empresa ficticia es ahora SERRANEXO Software S.A.S., con 4 departamentos (Tecnología y TI, Seguridad de la Información, Operaciones y Gerencia General) y 20 controles. Donde este documento dice SoftCorp, 3 departamentos o 27 controles, vale lo nuevo; las reglas de juego (cooperativo, sala del facilitador, parámetros configurables, tareas libres y repetibles) son las originales. Detalle en `06_IMPLEMENTATION_NOTES.md`, decisión 19.
 
 Todos los valores numéricos de este documento viven en `shared/src/constants.ts` y se pueden ajustar sin tocar la lógica.
 

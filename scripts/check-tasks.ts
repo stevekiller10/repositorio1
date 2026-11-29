@@ -53,6 +53,10 @@ for (const file of files) {
       if (!task.evidences.some((e) => e.difficulty === level))
         errors.push(`${where}: falta una evidencia de dificultad ${level}`);
     }
+    if (!task.isIncident && !task.isPractice && task.order === undefined)
+      errors.push(`${where}: falta "order"`);
+    if ((task.isIncident || task.isPractice) && task.order !== undefined)
+      errors.push(`${where}: el incidente y la práctica no llevan "order"`);
     if (task.isIncident && task.department !== INCIDENT_DEPARTMENT)
       errors.push(`${where}: el incidente va en "${INCIDENT_DEPARTMENT}"`);
     checkEvidences(task, where, errors);

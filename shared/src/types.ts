@@ -2,8 +2,9 @@ import type { ANSWERS, DEPARTMENT_IDS, FACILITATOR_ACTIONS, TEMPLATES } from './
 import type {
   ControlDef,
   DepartmentDef,
-  InspectPayload,
   NpcDef,
+  SpotDef,
+  TableData,
   TaskSubmitPayload,
 } from './schemas';
 
@@ -22,13 +23,10 @@ export type TaskKind = 'task' | 'incident' | 'practice';
 export type SessionState =
   'LOBBY' | 'TUTORIAL' | 'PRACTICE' | 'READY' | 'PLAYING' | 'PAUSED' | 'ENDED';
 
-/** No conformidad de una tarea: ninguna, menor o mayor. */
-export type NcLevel = 'none' | 'minor' | 'major';
-export type AuditOpinion = 'conforme' | 'observaciones' | 'no_conforme';
-
 export type PlayerStage = 'lobby' | 'tutorial' | 'practice' | 'ready' | 'playing';
 export type EndReason = 'complete' | 'time' | 'facilitator';
 export type Medal = 'oro' | 'plata' | 'bronce';
+export type AwardId = 'eagle_eye' | 'lightning' | 'all_terrain' | 'sniper' | 'team_spirit';
 
 export type ErrorCode =
   | 'INVALID_PAYLOAD'
@@ -49,8 +47,7 @@ export type ErrorCode =
   | 'INCIDENT_ALREADY_JOINED'
   | 'INSTANCE_NOT_FOUND'
   | 'INSTANCE_NOT_YOURS'
-  | 'ALREADY_SUBMITTED'
-  | 'TASK_DONE';
+  | 'ALREADY_SUBMITTED';
 
 export type AckResponse<T> =
   { ok: true; data: T } | { ok: false; error: { code: ErrorCode; message: string } };
@@ -131,8 +128,6 @@ export interface SelfState {
   accuracy: number | null;
   incidentsJoined: number;
   joinedIncidentIds: number[];
-  ncMajor: number;
-  ncMinor: number;
 }
 
 export interface TaskCard {
@@ -140,33 +135,24 @@ export interface TaskCard {
   template: Template;
   controlIds: string[];
   title: string;
+  timesDone: number;
   isIncident: boolean;
-  /** Para este jugador: ya hecha (no se puede repetir) o disponible. */
-  status: 'done' | 'available';
-  /** No conformidad registrada si ya la hizo. */
-  nc: NcLevel | null;
 }
 
 // ---------- Tareas ----------
 
-/** Registro que el jugador puede solicitar: solo se conoce el nombre hasta pedirlo. */
-export interface PublicRecord {
-  id: string;
-  name: string;
-}
-
-/** Opción de hallazgo tal como la ve el jugador (el orden cambia en cada presentación). */
-export interface PublicOption {
-  id: string;
-  text: string;
-}
-
-/** Caso tal como lo ve el jugador: sin respuesta ni motivo; no se sabe cuál opción es la correcta. */
+/** Evidencia tal como la ve el jugador: sin respuesta ni motivo. */
 export interface PublicEvidence {
   id: string;
   text: string;
-  records: PublicRecord[];
-  options: PublicOption[];
+  options?: string[];
+  /** Control al que pertenece la evidencia, cuando la tarea cubre varios. */
+  controlId?: string;
+  rows?: { id: string; label: string }[];
+  table?: TableData;
+  spots?: SpotDef[];
+  /** Pasos de `sequence` ya mezclados. */
+  steps?: { id: string; label: string }[];
 }
 
 export interface TaskInstancePublic {
@@ -181,42 +167,20 @@ export interface TaskInstancePublic {
   level: Level;
   durationMs: number;
   remainingMs: number;
-  /** Registros que se pueden solicitar por caso. */
-  queryLimit: number;
+  categories?: Answer[];
   evidences: PublicEvidence[];
-}
-
-/** Contenido de un registro solicitado, con las consultas que quedan para ese caso. */
-export interface RecordOpened {
-  id: string;
-  name: string;
-  detail: string;
-  queriesLeft: number;
-}
-
-export interface ResultRecord {
-  id: string;
-  name: string;
-  detail: string;
-  key: boolean;
-  /** El jugador lo solicitó. */
-  consulted: boolean;
 }
 
 export interface ResultItem {
   evidenceId: string;
   text: string;
-  given: Answer | null;
-  answer: Answer;
-  /** Decisión correcta. */
+  given: string | null;
+  answer: string;
+  /** Texto legible de las respuestas de las plantillas con varias partes. */
+  givenLabel?: string;
+  answerLabel?: string;
   correct: boolean;
   why: string;
-  /** Hallazgo que eligió el jugador (texto) y el correcto. */
-  choice: string | null;
-  finding: string;
-  /** Eligió el hallazgo correcto (solo cuenta si la decisión también fue correcta). */
-  findingOk: boolean;
-  records: ResultRecord[];
 }
 
 export interface TaskResult {
@@ -239,34 +203,31 @@ export interface TaskResult {
   levelAfter: Level;
   totalPoints: number;
   tasksCompleted: number;
-  /** No conformidad de esta tarea (solo en tareas normales). */
-  nc?: NcLevel;
-  /** Puntos descontados por la no conformidad. */
-  ncPenalty?: number;
-  /** Puntos de razonamiento ganados por elegir bien el hallazgo y el máximo posible (0 en la práctica). */
-  reasoningPoints: number;
-  reasoningMax: number;
   incident?: { joined: boolean; participants: number; needed: number };
 }
 
 // ---------- Informe final ----------
 
-export interface PlayerSummary {
+export interface RankingEntry {
+  rank: number;
   playerId: string;
   name: string;
   palette: number;
   points: number;
-  /** Decisiones correctas / casos. */
   accuracy: number | null;
-  /** Hallazgos bien elegidos / casos con decisión correcta. */
-  reasoning: number | null;
   tasks: number;
   incidentTasks: number;
   avgTaskMs: number | null;
   totalTimeMs: number;
   tasksByDept: Record<DepartmentId, number>;
-  ncMajor: number;
-  ncMinor: number;
+  awards: AwardId[];
+}
+
+export interface AwardResult {
+  id: AwardId;
+  playerId: string | null;
+  name: string | null;
+  value: number | null;
 }
 
 export interface ControlStat {
@@ -276,16 +237,6 @@ export interface ControlStat {
   attempts: number;
   correct: number;
   accuracy: number | null;
-}
-
-export interface NcStat {
-  controlId: string;
-  title: string;
-  department: DepartmentId;
-  major: number;
-  minor: number;
-  /** Tareas de este control que se completaron. */
-  tasks: number;
 }
 
 export interface IncidentSummary {
@@ -301,18 +252,16 @@ export interface Report {
   status: 'complete' | 'partial';
   endReason: EndReason;
   medal: Medal;
-  accuracy: number | null;
-  reasoning: number | null;
+  teamAccuracy: number | null;
   coverage: CoverageInfo;
-  summary: PlayerSummary;
+  ranking: RankingEntry[];
+  podium: RankingEntry[];
+  awards: AwardResult[];
   deptAccuracy: Record<DepartmentId, number | null>;
   controlStats: ControlStat[];
   worstControls: ControlStat[];
-  /** No conformidades y dictamen de la auditoría. */
-  ncMajor: number;
-  ncMinor: number;
-  ncByControl: NcStat[];
-  opinion: AuditOpinion;
+  playersAtStart: number;
+  playersAtEnd: number;
   disconnections: number;
   incidents: IncidentSummary[];
   startedAt: number | null;
@@ -320,71 +269,38 @@ export interface Report {
   totalTasks: number;
 }
 
-// ---------- Docente ----------
+// ---------- Facilitador ----------
 
 export interface FacilitatorPlayer {
   id: string;
   name: string;
   connected: boolean;
-  /** Estado de su auditoría. */
-  audit: SessionState;
   stage: PlayerStage;
   department: DepartmentId | null;
   tasks: number;
   points: number;
   accuracy: number | null;
-  ncMajor: number;
-  ncMinor: number;
-  remainingMs: number;
-  /** Avance de cobertura de su auditoría (0 a 1). */
-  coverage: number;
 }
 
-/** Reglas de la auditoría ajustables por el docente (valores por defecto en constants.ts). */
+/** Reglas de la partida ajustables por el facilitador (valores por defecto en constants.ts). */
 export interface GameSettings {
   matchSeconds: number;
-  /** Auditorías simultáneas que admite el servidor. */
   maxPlayers: number;
+  /** Meta de cobertura: tareas por jugador (T = jugadores × este valor). */
+  tasksPerPlayer: number;
   levels: Record<Level, { n: number; seconds: number }>;
   levelThresholds: { advanced: number; critical: number };
-  incidents: { startsSec: number[]; windowSec: number; points: number };
-}
-
-/** Fase de la partida común: sala de espera, en juego, en pausa o terminada. */
-export type MatchPhase = 'LOBBY' | 'PLAYING' | 'PAUSED' | 'ENDED';
-
-/** Persona en la sala de espera y el marcador. */
-export interface LobbyPlayer {
-  id: string;
-  name: string;
-  palette: number;
-  connected: boolean;
-  /** Terminó el tutorial y la práctica. */
-  ready: boolean;
-  tasks: number;
-  points: number;
-  /** Ya entregó su informe. */
-  finished: boolean;
-}
-
-export interface MatchInfo {
-  phase: MatchPhase;
-  matchMs: number;
-  remainingMs: number;
-  players: LobbyPlayer[];
+  incidents: { startsSec: number[]; windowSec: number; playersNeeded: number; points: number };
 }
 
 export interface FacilitatorState {
-  phase: MatchPhase;
-  matchMs: number;
-  remainingMs: number;
   players: FacilitatorPlayer[];
   settings: GameSettings;
   stats: {
     total: number;
     connected: number;
+    ready: number;
     playing: number;
-    finished: number;
     tasksCompleted: number;
   };
 }
@@ -414,10 +330,6 @@ export interface ServerToClientEvents {
   'incident:end': (payload: { id: number; success: boolean }) => void;
   'game:end': (report: Report) => void;
   'facilitator:state': (state: FacilitatorState) => void;
-  /** El docente borró los resultados: la auditoría de esta persona ya no existe. */
-  'audit:cleared': () => void;
-  /** Sala de espera y marcador de la partida común. */
-  'match:update': (match: MatchInfo) => void;
 }
 
 export interface ClientToServerEvents {
@@ -427,12 +339,10 @@ export interface ClientToServerEvents {
   'facilitator:auth': (payload: { pin: string }, ack: Ack<{ catalog: Catalog }>) => void;
   'facilitator:action': (payload: { action: FacilitatorAction }, ack: Ack<null>) => void;
   'facilitator:settings': (payload: GameSettings, ack: Ack<null>) => void;
-  'audit:end': (payload: Record<string, never>, ack: Ack<null>) => void;
   'practice:request': (payload: Record<string, never>, ack: Ack<TaskInstancePublic>) => void;
   'practice:submit': (payload: TaskSubmitPayload, ack: Ack<TaskResult>) => void;
   'dept:enter': (payload: { department: DepartmentId }, ack: Ack<TaskCard[]>) => void;
   'task:request': (payload: { taskId: string }, ack: Ack<TaskInstancePublic>) => void;
-  'evidence:inspect': (payload: InspectPayload, ack: Ack<RecordOpened>) => void;
   'task:submit': (payload: TaskSubmitPayload, ack: Ack<TaskResult>) => void;
 }
 

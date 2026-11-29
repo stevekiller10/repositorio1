@@ -6,13 +6,11 @@ import type {
   DepartmentId,
   EndReason,
   IncidentSummary,
-  NcStat,
   Report,
 } from '@auditas/shared';
 import type { IncidentRecord } from './incidents';
 import type { Player } from '../room/types';
-import { accuracyOf, aggregatePlayer, buildSummary, medalFor, reasoningOf } from './summary';
-import { auditOpinion } from './nonconformity';
+import { aggregatePlayer, buildRanking, computeAwards, medalFor, teamAccuracy } from './awards';
 
 export interface ReportInput {
   sessionId: string;
@@ -66,50 +64,6 @@ export function computeControlStats(
   );
 }
 
-/** No conformidades por control: se atribuyen al control principal de la tarea (el primero de su lista). */
-export function computeNc(
-  players: readonly Player[],
-  controls: readonly ControlDef[],
-): { major: number; minor: number; tasks: number; byControl: NcStat[] } {
-  const defs = new Map(controls.map((c) => [c.id, c]));
-  const stats = new Map<string, NcStat>();
-  let major = 0;
-  let minor = 0;
-  let tasks = 0;
-  for (const p of players) {
-    for (const rec of p.answers) {
-      if (rec.kind !== 'task') continue;
-      tasks++;
-      const controlId = rec.controlIds[0] ?? '';
-      let s = stats.get(controlId);
-      if (!s) {
-        const def = defs.get(controlId);
-        s = {
-          controlId,
-          title: def?.title ?? controlId,
-          department: def?.department ?? rec.department,
-          major: 0,
-          minor: 0,
-          tasks: 0,
-        };
-        stats.set(controlId, s);
-      }
-      s.tasks++;
-      if (rec.nc === 'major') {
-        s.major++;
-        major++;
-      } else if (rec.nc === 'minor') {
-        s.minor++;
-        minor++;
-      }
-    }
-  }
-  const byControl = [...stats.values()].sort(
-    (a, b) => b.major - a.major || b.minor - a.minor || a.controlId.localeCompare(b.controlId),
-  );
-  return { major, minor, tasks, byControl };
-}
-
 export function computeDeptAccuracy(
   players: readonly Player[],
 ): Record<DepartmentId, number | null> {
@@ -131,33 +85,11 @@ export function computeDeptAccuracy(
 }
 
 export function buildReport(input: ReportInput): Report {
-  const player = input.players[0];
-  const agg = player ? aggregatePlayer(player) : null;
-  const summary = buildSummary(
-    agg ?? {
-      id: '',
-      name: '',
-      palette: 0,
-      points: 0,
-      correct: 0,
-      total: 0,
-      tasks: 0,
-      incidentTasks: 0,
-      totalTimeMs: 0,
-      taskTimeMs: 0,
-      tasksByDept: Object.fromEntries(DEPARTMENT_IDS.map((d) => [d, 0])) as Record<
-        DepartmentId,
-        number
-      >,
-      ncMajor: 0,
-      ncMinor: 0,
-      findingsOk: 0,
-      findingsTotal: 0,
-    },
-  );
-  const accuracy = agg ? accuracyOf(agg) : null;
+  const aggs = input.players.map(aggregatePlayer);
+  const awards = computeAwards(aggs);
+  const ranking = buildRanking(aggs, awards);
+  const accuracy = teamAccuracy(aggs);
   const controlStats = computeControlStats(input.players, input.controls);
-  const nc = computeNc(input.players, input.controls);
   const incidents: IncidentSummary[] = input.incidents.map((i) => ({
     id: i.id,
     startsAtSec: i.startsAtSec,
@@ -170,18 +102,17 @@ export function buildReport(input: ReportInput): Report {
     sessionId: input.sessionId,
     status: input.coverage.total >= 1 ? 'complete' : 'partial',
     endReason: input.endReason,
-    medal: medalFor(accuracy, nc.tasks > 0 ? nc.major / nc.tasks : 0),
-    accuracy,
-    reasoning: agg ? reasoningOf(agg) : null,
+    medal: medalFor(accuracy),
+    teamAccuracy: accuracy,
     coverage: input.coverage,
-    summary,
+    ranking,
+    podium: ranking.slice(0, 3),
+    awards,
     deptAccuracy: computeDeptAccuracy(input.players),
     controlStats,
     worstControls: controlStats.filter((c) => c.attempts > 0).slice(0, 3),
-    ncMajor: nc.major,
-    ncMinor: nc.minor,
-    ncByControl: nc.byControl,
-    opinion: auditOpinion(nc.major, nc.minor, nc.tasks),
+    playersAtStart: input.playersAtStart,
+    playersAtEnd: input.players.filter((p) => p.connected).length,
     disconnections: input.players.reduce((n, p) => n + p.disconnections, 0),
     incidents,
     startedAt: input.startedAt,

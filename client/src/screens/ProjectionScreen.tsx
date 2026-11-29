@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
-import { MiniBar, Panel } from '../components/ui';
-import { es, formatClock, truncateName } from '../i18n/es';
+import { MapBoard } from '../components/MapBoard';
+import { CoveragePanel, IncidentPanel, MatchClock } from '../components/Panels';
+import { Avatar } from '../components/Avatar';
+import { Panel } from '../components/ui';
+import { es, truncateName } from '../i18n/es';
 import { useGame } from '../store/game';
+import { ReportView } from './ReportView';
 
 interface Info {
   gameName: string;
   joinUrls: string[];
 }
 
-/** S12: proyección en clase: el QR para entrar y el avance de cada estudiante. */
-export function ProjectionScreen() {
-  const fac = useGame((s) => s.facilitator);
-  const catalog = useGame((s) => s.catalog);
+function JoinPanel() {
+  const state = useGame((s) => s.state);
   const [info, setInfo] = useState<Info | null>(null);
   useEffect(() => {
     fetch('/api/info')
@@ -19,11 +21,8 @@ export function ProjectionScreen() {
       .then(setInfo)
       .catch(() => setInfo(null));
   }, []);
-  if (!fac || !catalog) return null;
-
+  const players = state?.players ?? [];
   const url = info?.joinUrls[0];
-  const total = catalog.tasks.filter((t) => !t.isIncident && !t.isPractice).length;
-  const players = [...fac.players].sort((a, b) => b.points - a.points);
   return (
     <div className="screen center-screen">
       <div className="proj-join">
@@ -37,25 +36,58 @@ export function ProjectionScreen() {
         </Panel>
         <Panel className="proj-players">
           <p className="kicker">
-            {es.facilitator.phases[fac.phase]} · {formatClock(fac.remainingMs)}
+            {state?.state === 'TUTORIAL' ? es.projection.tutorial : es.projection.waiting}
           </p>
-          <p className="kicker">
-            {players.length === 0
-              ? es.projection.waiting
-              : es.projection.summary(fac.stats.playing, fac.stats.finished)}
+          <p className="big-count">
+            {es.projection.players(players.filter((p) => p.connected).length)}
           </p>
-          <ul className="proj-progress">
-            {players.map((pl) => (
-              <li key={pl.id} className={pl.connected || pl.audit === 'ENDED' ? '' : 'away'}>
-                <span className="proj-name">{truncateName(pl.name)}</span>
-                <MiniBar value={pl.coverage} color="var(--color-ok)" />
-                <span className="pct">
-                  {pl.tasks}/{total} · {pl.points}
-                </span>
+          <ul className="lobby-grid compact">
+            {players.map((p) => (
+              <li key={p.id} className={`lobby-player${p.connected ? '' : ' away'}`}>
+                <Avatar palette={p.palette} size={2} />
+                <span>{truncateName(p.name)}</span>
               </li>
             ))}
           </ul>
         </Panel>
+      </div>
+    </div>
+  );
+}
+
+/** S12: proyección en solo lectura (mapa y barras de cobertura, sin respuestas). */
+export function ProjectionScreen() {
+  const state = useGame((s) => s.state);
+  const catalog = useGame((s) => s.catalog);
+  const report = useGame((s) => s.report);
+  if (!state || !catalog) return null;
+
+  if (state.state === 'ENDED' && report) return <ReportView report={report} showEndReason />;
+  if (
+    state.state === 'LOBBY' ||
+    state.state === 'TUTORIAL' ||
+    state.state === 'PRACTICE' ||
+    state.state === 'READY'
+  ) {
+    return <JoinPanel />;
+  }
+
+  return (
+    <div className="screen map-screen">
+      <header className="panel topbar">
+        <div className="brand">
+          <h1 className="logo small">{es.gameName}</h1>
+          <p className="tagline">{es.tagline}</p>
+        </div>
+        <MatchClock />
+        <div className="me-box">
+          <span className="points-pill">{es.states[state.state]}</span>
+        </div>
+      </header>
+      <MapBoard state={state} catalog={catalog} selfId={null} currentDept={null} />
+      <div className="bottom-row">
+        <CoveragePanel state={state} />
+        <IncidentPanel state={state} />
       </div>
     </div>
   );

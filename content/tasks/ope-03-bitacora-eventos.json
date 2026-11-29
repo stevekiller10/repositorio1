@@ -4,198 +4,86 @@
   "controlIds": [
     "A.8.15"
   ],
-  "template": "case",
+  "template": "classify",
   "title": "Bitácora de eventos",
+  "order": 3,
   "npcLine": "Tomás: «Si no quedó escrito, para el auditor no pasó. Revisemos nuestra bitácora.»",
+  "categories": [
+    "conformidad",
+    "no_conformidad",
+    "no_aplica"
+  ],
   "evidences": [
     {
       "id": "OPE3-01",
-      "text": "Intenta reconstruir quién publicó la última versión y cuál era usando solo el registro de despliegues.",
-      "answer": "no_conformidad",
+      "text": "Cada entrada del registro de despliegue anota quién publicó, qué acción hizo, la versión y si terminó con éxito o con error.",
+      "answer": "conformidad",
       "difficulty": 1,
-      "why": "Un registro de eventos debe permitir saber quién hizo qué, sobre qué versión y cuándo; sin actor ni versión no se puede atribuir ni reconstruir la publicación (R-04).",
-      "finding": "El registro de despliegues solo guarda una hora y «actualizado», sin usuario ni versión, y tres cuentas pudieron publicar. Registrar usuario, acción, versión y resultado.",
-      "distractors": [
-        "El registro de despliegues guarda la hora y «actualizado», lo cual basta para identificar la publicación. Cumple; mantener el formato actual.",
-        "El registro de despliegues no indica el resultado de la publicación, aunque sí quién y qué versión. No cumple; añadir el campo de resultado.",
-        "El registro solo guarda una hora y «actualizado», sin usuario ni versión. No cumple; retirar el permiso de publicar a admin-01 y dar por resuelto el caso sin cambiar el formato del registro."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Extracto del registro de despliegues",
-          "detail": "Hace 3 días, 14:02 · «actualizado». Sin usuario, sin versión, sin resultado.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Cuentas con permiso de publicar",
-          "detail": "pub-01, pub-02 y admin-01: cualquiera pudo hacer esa publicación.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Configuración del registro",
-          "detail": "Guarda fecha y un texto libre."
-        },
-        {
-          "id": "r4",
-          "name": "Reclamo de Atención al Cliente",
-          "detail": "Un cliente pregunta qué cambió esa tarde."
-        }
-      ],
+      "why": "Un registro útil responde quién, qué, sobre qué versión y con qué resultado; con eso se puede reconstruir la publicación.",
       "validated": true
     },
     {
       "id": "OPE3-02",
-      "text": "Revisa si la bitácora del CI/CD permite reconstruir una publicación concreta y su resultado.",
-      "answer": "conformidad",
+      "text": "El registro de publicaciones solo dice «actualizado» y una fecha: no indica quién lo hizo ni qué versión se liberó.",
+      "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "El registro responde quién, qué, sobre qué versión, cuándo y con qué resultado, y deja ver incluso los reintentos; con eso se reconstruye la secuencia.",
-      "finding": "Cada entrada trae usuario, acción, versión, resultado y hora UTC-5, y v3.4.0 aparece fallida con su reintento exitoso. Cumple; mantener el formato y revisarlo.",
-      "distractors": [
-        "La bitácora no registra la zona horaria, por lo que no se puede ordenar la secuencia de v3.4.0. No cumple; añadir la zona horaria a cada entrada de la bitácora y reordenarla.",
-        "La bitácora cumple porque pub-01 anota a mano cada entrada de v3.4.0 y v3.4.1. Mantener la anotación manual de cada despliegue.",
-        "Cada entrada trae usuario, acción, versión, resultado y hora UTC-5. Cumple; borrar las entradas fallidas para que la bitácora quede limpia."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Entrada de despliegue reciente",
-          "detail": "Hace 2 días 10:14 UTC-5 · pub-02 · liberar · v3.4.1 · éxito.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Entrada de un despliegue fallido",
-          "detail": "Hace 9 días 16:40 UTC-5 · pub-01 · liberar · v3.4.0 · error. Reintento 16:52 · pub-01 · v3.4.0 · éxito.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Permisos de la bitácora",
-          "detail": "Escritura solo del sistema de CI/CD; desarrollo y publicadores, solo lectura."
-        },
-        {
-          "id": "r4",
-          "name": "Retención de registros",
-          "detail": "12 meses."
-        }
-      ],
+      "why": "Sin actor ni versión no se puede atribuir ni reconstruir el evento (R-04).",
       "validated": true
     },
     {
       "id": "OPE3-03",
-      "text": "Evalúa cómo se protege la bitácora de despliegues frente a cambios o borrados no autorizados.",
-      "answer": "no_conformidad",
-      "difficulty": 2,
-      "why": "Los registros deben protegerse contra alteración y borrado; si quienes actúan pueden reescribirlos, pierden valor como evidencia (R-04).",
-      "finding": "Desarrollo y publicadores pueden editar y borrar entradas, y dev-04 modificó la de v3.3.2 sin motivo ni aprobación. Dejar la bitácora en solo anexar, con escritura del sistema.",
-      "distractors": [
-        "Solo el sistema de CI/CD puede escribir en la bitácora y la entrada de v3.3.2 está íntegra. Cumple; mantener la retención de 12 meses.",
-        "Auditoría puede editar y borrar entradas de la bitácora, y dev-04 modificó la de v3.3.2 sin aprobación. No cumple; quitar la escritura a Auditoría.",
-        "Desarrollo y publicadores pueden editar y borrar entradas, y dev-04 modificó la de v3.3.2 sin motivo. No cumple; sancionar a dev-04 y mantener los permisos de edición para los demás grupos."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Permisos de la bitácora de despliegues",
-          "detail": "Desarrollo: lectura y escritura (editar y borrar). Publicadores: lectura y escritura. Auditoría: lectura.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Historial de modificaciones de la bitácora",
-          "detail": "Entrada de v3.3.2 editada hace 3 semanas por dev-04; sin motivo ni aprobación registrados.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Retención de registros",
-          "detail": "12 meses."
-        },
-        {
-          "id": "r4",
-          "name": "Formato de las entradas",
-          "detail": "Usuario, acción, versión, resultado y hora UTC-5."
-        }
-      ],
+      "text": "Los eventos de revisión y de despliegue se registran con fecha, hora y zona horaria UTC-5 en todos los sistemas.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "Usar una zona horaria común permite ordenar sin dudas los eventos de distintas herramientas.",
       "validated": true
     },
     {
       "id": "OPE3-04",
-      "text": "Elige una publicación reciente y comprueba si su registro permite llegar a la autorización previa.",
-      "answer": "conformidad",
+      "text": "Cualquier persona con cuenta de desarrollo puede editar o borrar entradas de la bitácora de despliegues.",
+      "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "El enlace entre el evento de publicación y su aprobación previa permite comprobar que la versión estaba autorizada y reconstruir la secuencia del cambio.",
-      "finding": "La entrada de v3.4.1 cita CHG-127 y REV-052; rev-01 aprobó esa versión a las 09:30, antes de publicar a las 10:14. Cumple; mantener el enlace obligatorio.",
-      "distractors": [
-        "La entrada de v3.4.1 cita CHG-127 y REV-052, pero rev-01 aprobó después de publicar, a las 10:14. No cumple; exigir la aprobación de rev-01 antes de publicar siempre.",
-        "La entrada de v3.4.1 no enlaza ninguna aprobación, solo el ticket CHG-127. No cumple; añadir el campo de aprobación a la plantilla de despliegue.",
-        "La entrada de v3.4.1 cita CHG-127 y REV-052, aprobados antes de publicar. Cumple; eliminar el campo de aprobación porque el ticket ya la contiene."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Entrada de despliegue de v3.4.1",
-          "detail": "pub-02 · liberar · v3.4.1 · éxito · cita ticket CHG-127 y aprobación REV-052.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Registro de aprobación REV-052",
-          "detail": "rev-01 aprobó v3.4.1 el martes a las 09:30 UTC-5; la publicación fue a las 10:14 del mismo día.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Ticket CHG-127",
-          "detail": "Ajuste en el cálculo de inventario; cerrado."
-        },
-        {
-          "id": "r4",
-          "name": "Plantilla de entrada de despliegue",
-          "detail": "Campos de ticket y aprobación obligatorios."
-        }
-      ],
+      "why": "Los registros deben protegerse contra cambios y borrados no autorizados; si quien actúa puede reescribirlos, pierden valor como evidencia.",
       "validated": true
     },
     {
       "id": "OPE3-05",
-      "text": "Evalúa si un módulo que se publica a mano, sin CI/CD, deja evidencia suficiente de sus publicaciones.",
+      "text": "Cada entrada de despliegue cita el ticket y el registro de aprobación de la misma versión, así que se va de la publicación a su autorización.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "El enlace entre el evento de publicación y su aprobación previa es lo que permite comprobar que la versión estaba autorizada.",
+      "validated": true
+    },
+    {
+      "id": "OPE3-06",
+      "text": "Las copias de seguridad de la base de datos se prueban cada trimestre restaurando una muestra en el ambiente de pruebas.",
+      "answer": "no_aplica",
+      "difficulty": 2,
+      "why": "Verificar las copias de seguridad corresponde a otro control (A.8.13), no al registro de eventos de revisión y despliegue.",
+      "validated": true
+    },
+    {
+      "id": "OPE3-07",
+      "text": "El historial muestra la versión 3.4.1 publicada el martes a las 10:00; el registro de aprobación de esa versión es del martes a las 15:00, ambos en UTC-5.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "La aprobación quedó registrada después de la publicación: el evento no se puede enlazar con una aprobación previa (R-02, R-04).",
+      "validated": true
+    },
+    {
+      "id": "OPE3-08",
+      "text": "Sin CI/CD, el publicador llena la bitácora manual al final del mes, de memoria y sin citar los tickets.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "Cuando la publicación es manual, la bitácora sustituye al registro automático; debe ser contemporánea y vinculada al ticket para servir de evidencia.",
+      "validated": true
+    },
+    {
+      "id": "OPE3-09",
+      "text": "Sin CI/CD, Operaciones anota cada publicación el mismo día en la bitácora manual, con ticket, versión y responsable, y deja constancia de una reversión.",
       "answer": "conformidad",
       "difficulty": 3,
-      "why": "Cuando no hay registro automático, una bitácora manual completa y protegida cumple el mismo propósito: atribuir, reconstruir y enlazar cada publicación con su aprobación.",
-      "finding": "El módulo de reportes usa una bitácora manual completa (usuario, versión, ticket, aprobación), de solo anexar y con revisión mensual. Cumple; mantenerla y valorar automatizar.",
-      "distractors": [
-        "El módulo de reportes se publica a mano y, sin CI/CD, no puede haber evidencia confiable. No cumple; automatizarlo con CI/CD antes de la próxima publicación y suspender las manuales.",
-        "La bitácora manual del módulo tiene entradas incompletas, sin ticket ni aprobación. No cumple; completar los campos de las 3 entradas del mes.",
-        "La bitácora manual del módulo está completa y protegida. Cumple; permitir que los publicadores editen entradas para corregir errores de captura."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Procedimiento de publicación manual",
-          "detail": "Sin CI/CD: el publicador llena la bitácora al momento con usuario, acción, versión, resultado, hora UTC-5, ticket y aprobación.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Bitácora manual del mes",
-          "detail": "3 entradas, todas completas. Hoja de solo anexar, historial activo, copia mensual a una ubicación de solo lectura y revisión del Jefe de Operaciones.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Inventario de herramientas",
-          "detail": "Módulo de reportes: despliegue manual; resto de la aplicación: CI/CD."
-        },
-        {
-          "id": "r4",
-          "name": "Lista de publicadores autorizados",
-          "detail": "pub-01 y pub-02."
-        }
-      ],
+      "why": "La bitácora manual contemporánea, vinculada al ticket y completa (incluida la reversión) cumple la función del registro automático.",
       "validated": true
     }
   ]

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Answer, Evidence } from '@auditas/shared';
+import type { Evidence } from '@auditas/shared';
 import { levelFor } from '../src/game/levels';
 import { drawEvidences } from '../src/game/draw';
 import { computePoints, evaluateTiming, gradeAnswers } from '../src/game/scoring';
@@ -17,7 +17,7 @@ import {
   registerParticipation,
   startIncident,
 } from '../src/game/incidents';
-import { aggregatePlayer, buildSummary, medalFor } from '../src/game/summary';
+import { aggregatePlayer, computeAwards, medalFor, rankPlayers } from '../src/game/awards';
 import type { Player } from '../src/room/types';
 
 // Generador pseudoaleatorio determinista para pruebas
@@ -29,19 +29,12 @@ function seeded(seed: number) {
   };
 }
 
-const ev = (id: string, difficulty: 1 | 2 | 3, answer: Answer): Evidence => ({
+const ev = (id: string, difficulty: 1 | 2 | 3, answer: string): Evidence => ({
   id,
-  text: `Caso ${id}`,
+  text: `Evidencia ${id}`,
   answer,
   difficulty,
   why: 'motivo',
-  finding: 'hallazgo correcto',
-  distractors: ['falso uno', 'falso dos', 'falso tres'],
-  records: [
-    { id: 'r1', name: 'Registro 1', detail: 'detalle 1', key: true },
-    { id: 'r2', name: 'Registro 2', detail: 'detalle 2' },
-    { id: 'r3', name: 'Registro 3', detail: 'detalle 3' },
-  ],
   validated: false,
 });
 
@@ -147,42 +140,20 @@ describe('scoring', () => {
 
   it('las no respondidas o fuera de las evidencias cuentan como incorrectas', () => {
     const evs = BANK.slice(0, 3);
-    const graded = gradeAnswers(
-      evs,
-      [
-        { evidenceId: 'a1', given: 'conformidad' },
-        { evidenceId: 'a2', given: 'conformidad' },
-        { evidenceId: 'zzz', given: 'conformidad' },
-      ],
-      new Map(),
-    );
+    const graded = gradeAnswers(evs, [
+      { evidenceId: 'a1', given: 'conformidad' },
+      { evidenceId: 'a2', given: 'conformidad' },
+      { evidenceId: 'zzz', given: 'conformidad' },
+    ]);
     expect(graded.map((g) => g.correct)).toEqual([true, false, false]);
     expect(graded[2]!.given).toBeNull();
-  });
-
-  it('el hallazgo solo cuenta si se eligió la opción correcta y la decisión también lo fue', () => {
-    const graded = gradeAnswers(
-      BANK.slice(0, 3),
-      [
-        { evidenceId: 'a1', given: 'conformidad', choice: 'b' },
-        { evidenceId: 'a2', given: 'conformidad', choice: 'c' },
-        { evidenceId: 'a3', given: 'conformidad', choice: 'a' },
-      ],
-      new Map([
-        ['a1', 'b'],
-        ['a2', 'c'],
-        ['a3', 'd'],
-      ]),
-    );
-    // a1: decisión y hallazgo bien; a2: hallazgo bien pero decisión mal; a3: decisión bien, hallazgo mal.
-    expect(graded.map((g) => g.findingOk)).toEqual([true, false, false]);
   });
 
   it('con respuestas anuladas todo es incorrecto', () => {
     const graded = gradeAnswers(
       BANK.slice(0, 2),
-      [{ evidenceId: 'a1', given: 'conformidad', choice: 'a' }],
-      new Map([['a1', 'a']]),
+      [{ evidenceId: 'a1', given: 'conformidad' }],
+      'classify',
       true,
     );
     expect(graded.every((g) => !g.correct)).toBe(true);
@@ -198,7 +169,7 @@ describe('scoring', () => {
 });
 
 describe('coverage', () => {
-  const T = targetTotalFor(25, 10);
+  const T = targetTotalFor(25);
   const targets = departmentTargets(T);
 
   it('reparte la meta por igual entre los 4 departamentos y suma T', () => {
@@ -258,10 +229,10 @@ describe('incidents', () => {
   it('se resuelve con 3 jugadores distintos y no duplica participantes', () => {
     const [inc] = createIncidents([360]);
     startIncident(inc!, 0, 90_000);
-    expect(registerParticipation(inc!, 'a', 1000, 3).outcome).toBe('joined');
-    expect(registerParticipation(inc!, 'a', 2000, 3).outcome).toBe('duplicate');
-    expect(registerParticipation(inc!, 'b', 3000, 3).resolved).toBe(false);
-    const last = registerParticipation(inc!, 'c', 4000, 3);
+    expect(registerParticipation(inc!, 'a', 1000).outcome).toBe('joined');
+    expect(registerParticipation(inc!, 'a', 2000).outcome).toBe('duplicate');
+    expect(registerParticipation(inc!, 'b', 3000).resolved).toBe(false);
+    const last = registerParticipation(inc!, 'c', 4000);
     expect(last.resolved).toBe(true);
     expect(inc!.success).toBe(true);
     expect(registerParticipation(inc!, 'd', 5000).outcome).toBe('closed');
@@ -271,86 +242,109 @@ describe('incidents', () => {
     const [inc] = createIncidents([360]);
     startIncident(inc!, 0, 90_000);
     expect(hasExpired(inc!, 91_000)).toBe(true);
-    expect(registerParticipation(inc!, 'a', 91_000, 3).outcome).toBe('closed');
+    expect(registerParticipation(inc!, 'a', 91_000).outcome).toBe('closed');
   });
 });
 
-describe('resumen de la auditoría', () => {
-  const player = (
-    items: { correct: boolean; ok?: boolean }[],
-    nc: 'none' | 'minor' | 'major' = 'none',
+describe('awards', () => {
+  const mkPlayer = (
+    id: string,
+    points: number,
+    answers: {
+      correct: number;
+      total: number;
+      ms: number;
+      dept?: 'tecnologia' | 'seguridad' | 'operaciones' | 'gerencia';
+      nc?: 'none' | 'minor' | 'major';
+    }[],
+    incidentsJoined = 0,
   ): Player => ({
-    id: 'p',
-    token: 't',
-    name: 'Ana',
+    id,
+    token: id,
+    name: id,
     palette: 0,
     connected: true,
     stage: 'playing',
     department: null,
-    tasksCompleted: 1,
+    tasksCompleted: answers.length,
     level: 1,
-    points: 120,
+    points,
     seenEvidenceIds: new Set(),
-    incidentsJoined: 0,
+    incidentsJoined,
     joinedIncidentIds: [],
     practiceDone: true,
     disconnections: 0,
     open: null,
-    answers: [
-      {
-        taskId: 't1',
-        controlIds: ['A.5.2'],
-        department: 'seguridad',
-        template: 'case',
-        level: 1,
-        kind: 'task',
-        startedAt: 0,
-        submittedAt: 10_000,
-        timeUsedMs: 10_000,
-        timedOut: false,
-        pointsAwarded: 120,
-        nc,
-        items: items.map((it, k) => ({
-          evidenceId: `e${k}`,
-          controlId: 'A.5.2',
-          text: 'caso',
-          given: it.correct ? 'conformidad' : 'no_aplica',
-          answer: 'conformidad',
-          correct: it.correct,
-          choice: null,
-          findingOk: it.ok === true,
-        })),
-      },
-    ],
+    answers: answers.map((a, i) => ({
+      taskId: `t${i}`,
+      controlIds: ['A.8.2'],
+      department: a.dept ?? 'tecnologia',
+      template: 'classify',
+      level: 1,
+      kind: 'task',
+      startedAt: 0,
+      submittedAt: a.ms,
+      timeUsedMs: a.ms,
+      timedOut: false,
+      pointsAwarded: 0,
+      nc: a.nc ?? 'none',
+      items: Array.from({ length: a.total }, (_, k) => ({
+        evidenceId: `e${i}-${k}`,
+        controlId: 'A.8.2',
+        text: 't',
+        given: k < a.correct ? 'no_conformidad' : null,
+        answer: 'no_conformidad',
+        correct: k < a.correct,
+      })),
+    })),
   });
 
-  it('cuenta decisiones correctas y razonamiento solo de los casos con decisión acertada', () => {
-    const s = buildSummary(
-      aggregatePlayer(
-        player([
-          { correct: true, ok: true },
-          { correct: true, ok: false },
-          { correct: false, ok: true },
-        ]),
-      ),
+  it('desempata por precisión y luego por menor tiempo', () => {
+    const a = aggregatePlayer(mkPlayer('a', 500, [{ correct: 3, total: 4, ms: 20_000 }]));
+    const b = aggregatePlayer(mkPlayer('b', 500, [{ correct: 4, total: 4, ms: 40_000 }]));
+    const c = aggregatePlayer(mkPlayer('c', 500, [{ correct: 4, total: 4, ms: 30_000 }]));
+    expect(rankPlayers([a, b, c]).map((x) => x.id)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('los premios sin candidato quedan sin ganador', () => {
+    const none = aggregatePlayer(mkPlayer('solo', 100, [{ correct: 1, total: 3, ms: 10_000 }]));
+    const awards = computeAwards([none]);
+    const byId = Object.fromEntries(awards.map((a) => [a.id, a.playerId]));
+    expect(byId.eagle_eye).toBe('solo'); // acertó 1 "no cumple"
+    expect(byId.lightning).toBeNull(); // pocas tareas y precisión baja
+    expect(byId.all_terrain).toBeNull(); // no hizo los 4 departamentos
+    expect(byId.sniper).toBeNull();
+    expect(byId.team_spirit).toBeNull();
+  });
+
+  it('asigna Todoterreno, Francotirador y Espíritu de equipo', () => {
+    const dept = ['tecnologia', 'seguridad', 'operaciones', 'gerencia'] as const;
+    const star = mkPlayer(
+      'star',
+      900,
+      Array.from({ length: 8 }, (_, i) => ({
+        correct: 4,
+        total: 4,
+        ms: 20_000,
+        dept: dept[i % 4],
+      })),
+      2,
     );
-    expect(s.accuracy).toBeCloseTo(2 / 3);
-    expect(s.reasoning).toBeCloseTo(1 / 2);
-    expect(s.tasks).toBe(1);
-    expect(s.tasksByDept.seguridad).toBe(1);
+    const other = mkPlayer(
+      'other',
+      700,
+      Array.from({ length: 9 }, () => ({ correct: 2, total: 4, ms: 25_000 })),
+      1,
+    );
+    const awards = computeAwards([aggregatePlayer(star), aggregatePlayer(other)]);
+    const byId = Object.fromEntries(awards.map((a) => [a.id, a.playerId]));
+    expect(byId.all_terrain).toBe('star');
+    expect(byId.sniper).toBe('star');
+    expect(byId.team_spirit).toBe('star');
+    expect(byId.lightning).toBe('star');
   });
 
-  it('sin decisiones acertadas el razonamiento queda sin dato', () => {
-    const s = buildSummary(aggregatePlayer(player([{ correct: false }])));
-    expect(s.reasoning).toBeNull();
-  });
-
-  it('cuenta las no conformidades por tarea', () => {
-    expect(buildSummary(aggregatePlayer(player([{ correct: false }], 'major'))).ncMajor).toBe(1);
-    expect(buildSummary(aggregatePlayer(player([{ correct: false }], 'minor'))).ncMinor).toBe(1);
-  });
-
-  it('la medalla depende de la precisión y de las no conformidades mayores', () => {
+  it('la medalla depende de la precisión del equipo', () => {
     expect(medalFor(0.85)).toBe('oro');
     expect(medalFor(0.84)).toBe('plata');
     expect(medalFor(0.7)).toBe('plata');

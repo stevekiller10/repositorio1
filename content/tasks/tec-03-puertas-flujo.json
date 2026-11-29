@@ -4,198 +4,297 @@
   "controlIds": [
     "A.8.25"
   ],
-  "template": "case",
+  "template": "sequence",
   "title": "Puertas del flujo",
-  "npcLine": "Ivana: «Sigue un cambio desde la solicitud hasta la aceptación y comprueba que cada etapa dejó una decisión antes de pasar a la siguiente.»",
+  "order": 3,
+  "npcLine": "Ivana: «Cada puerta del flujo debe dejar una decisión antes de abrir la siguiente. Ponlas en orden.»",
   "evidences": [
     {
       "id": "TEC3-01",
-      "text": "Sigue un cambio normal desde su solicitud hasta su aceptación y comprueba las decisiones de cada etapa.",
-      "answer": "conformidad",
-      "difficulty": 1,
-      "why": "Cada etapa del cambio tiene una decisión registrada, con responsable y fecha, antes de iniciar la siguiente; eso es lo que pide un ciclo de desarrollo seguro.",
-      "finding": "CHG-160 deja una decisión con responsable y fecha en cada etapa, previa a la siguiente. Mantener el flujo y repetir la muestra con otros cambios.",
-      "distractors": [
-        "CHG-160 registra decisiones en cada etapa, pero con fecha posterior al inicio de la siguiente. Exigir que cada decisión se firme antes de avanzar.",
-        "En CHG-160 las pruebas empezaron antes de que rev-01 aprobara la revisión. Bloquear el inicio de las pruebas mientras la revisión no esté aprobada.",
-        "CHG-160 deja una decisión por etapa antes de la siguiente. Añadir una aprobación extra de Gerencia a todo cambio normal para reforzar el flujo."
-      ],
-      "records": [
+      "text": "Ordena las puertas de un cambio normal: cada paso deja una decisión identificable antes del siguiente.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
         {
-          "id": "r1",
-          "name": "Expediente de cambio CHG-160",
-          "detail": "Solicitud aprobada (día 1) · Desarrollo (días 2-4) · Revisión aprobada por rev-01 (día 5) · Pruebas aprobadas (día 6) · Aceptación (día 7).",
-          "key": true
+          "id": "p1",
+          "label": "Se registra el ticket de cambio con su impacto en seguridad"
         },
         {
-          "id": "r2",
-          "name": "Bitácora de etapas del gestor de tickets",
-          "detail": "Cada paso de estado quedó con responsable, fecha y hora; ninguno se saltó ni se repitió fuera de orden.",
-          "key": true
+          "id": "p2",
+          "label": "El responsable acepta la solicitud y fija el criterio de aceptación"
         },
         {
-          "id": "r3",
-          "name": "Descripción del flujo de cambios",
-          "detail": "Etapas: solicitud, desarrollo, revisión, prueba, aceptación, liberación. Cada una exige una decisión registrada."
+          "id": "p3",
+          "label": "El desarrollador implementa el cambio y lo sube al repositorio"
         },
         {
-          "id": "r4",
-          "name": "Lista de proyectos activos",
-          "detail": "Tres cambios en curso y dos cerrados esta semana."
+          "id": "p4",
+          "label": "Un revisor distinto aprueba o devuelve el código"
+        },
+        {
+          "id": "p5",
+          "label": "Se prueba la versión candidata en el ambiente de pruebas (ACT-05)"
+        },
+        {
+          "id": "p6",
+          "label": "El aceptante registra su decisión sobre el resultado de la prueba"
+        },
+        {
+          "id": "p7",
+          "label": "Se libera la versión aceptada a producción (ACT-06)"
         }
       ],
+      "difficulty": 1,
+      "why": "La aceptación y el criterio se deciden antes de escribir código; la revisión precede a la prueba y la decisión de aceptación a la liberación.",
       "validated": true
     },
     {
       "id": "TEC3-02",
-      "text": "Revisa si se respetó el orden del flujo en un cambio que se empezó a programar al llegar la petición del cliente.",
-      "answer": "no_conformidad",
-      "difficulty": 1,
-      "why": "Una etapa no debe comenzar sin la decisión de la anterior; programar antes de aprobar la solicitud rompe el orden del flujo y deja el trabajo sin autorización identificable.",
-      "finding": "El primer commit de CHG-171 es de hace 9 días y la solicitud se aprobó hace 3. Bloquear el inicio del desarrollo sin solicitud aprobada.",
-      "distractors": [
-        "CHG-171 tiene la solicitud aprobada por enlace-01 y el desarrollo avanzó con normalidad. Se cumple el flujo; archivar el ticket de solicitud.",
-        "dev-02 empezó CHG-171 sin que existiera el ticket de solicitud. Exigir que exista un ticket creado antes de aceptar cualquier commit.",
-        "Se programó CHG-171 con 11 commits antes de aprobar la solicitud. Sancionar a dev-02 y dejar el flujo sin controles técnicos adicionales."
-      ],
-      "records": [
+      "text": "Una observación de seguridad devuelve el cambio en revisión. Ordena cómo se resuelve antes de seguir.",
+      "answer": "p1>p2>p3>p4>p5",
+      "steps": [
         {
-          "id": "r1",
-          "name": "Ticket de solicitud CHG-171",
-          "detail": "Creado hace 10 días · Aprobado por enlace-01 hace 3 días · Prioridad media.",
-          "key": true
+          "id": "p1",
+          "label": "El revisor devuelve el cambio con una observación de seguridad"
         },
         {
-          "id": "r2",
-          "name": "Historial de commits de CHG-171",
-          "detail": "Primer commit de dev-02 hace 9 días; 11 commits previos a la fecha de aprobación de la solicitud.",
-          "key": true
+          "id": "p2",
+          "label": "El desarrollador corrige y sube un commit enlazado a la observación"
         },
         {
-          "id": "r3",
-          "name": "Descripción del flujo de cambios",
-          "detail": "El desarrollo comienza una vez aprobada la solicitud."
+          "id": "p3",
+          "label": "El revisor verifica el commit y cierra la observación"
         },
         {
-          "id": "r4",
-          "name": "Resumen de la reunión semanal de tecnología",
-          "detail": "Se priorizó la mejora del módulo de inventario para el siguiente mes."
+          "id": "p4",
+          "label": "Se prueba la versión candidata corregida"
+        },
+        {
+          "id": "p5",
+          "label": "El aceptante autoriza continuar hacia la liberación"
         }
       ],
+      "difficulty": 1,
+      "why": "La observación se cierra con un commit verificado antes de probar, y la prueba de la versión corregida precede a la autorización.",
       "validated": true
     },
     {
       "id": "TEC3-03",
-      "text": "Revisa las decisiones que dejó el flujo en un cambio urgente que acortó etapas para publicarse rápido.",
-      "answer": "no_conformidad",
-      "difficulty": 2,
-      "why": "Aun en urgencias se pueden acortar etapas, pero debe quedar registrada la decisión de aceptación antes de publicar; sin ella no se puede identificar quién autorizó la liberación.",
-      "finding": "CHG-180, urgente, se publicó sin aceptación registrada, que el procedimiento exige antes de publicar. Registrarla y pedirla en el flujo.",
-      "distractors": [
-        "CHG-180 es urgente y el procedimiento permite omitir la aceptación para acortar etapas. Se cumple; dejar nota del motivo en el expediente.",
-        "CHG-180 se publicó sin revisión ni pruebas por ser urgente. Exigir revisión y pruebas completas en toda urgencia antes de aceptar la publicación.",
-        "CHG-180 se publicó sin aceptación registrada. Revertir el despliegue de v3.3.1 y prohibir en adelante todos los cambios urgentes de la empresa."
-      ],
-      "records": [
+      "text": "Un cambio añade una regla de validación de pedidos. Ordena sus puertas, desde el requisito hasta la prueba.",
+      "answer": "p1>p2>p3>p4>p5",
+      "steps": [
         {
-          "id": "r1",
-          "name": "Expediente de cambio urgente CHG-180",
-          "detail": "Revisión: rev-02, aprobada · Pruebas: aprobadas · Aceptación: sin registro · Estado: publicado hace 2 días.",
-          "key": true
+          "id": "p1",
+          "label": "El ticket declara el requisito de validación de pedidos"
         },
         {
-          "id": "r2",
-          "name": "Procedimiento de cambios urgentes",
-          "detail": "Se pueden acortar las pruebas, pero el enlace del cliente o Gerencia debe dejar registrada la aceptación antes de publicar.",
-          "key": true
+          "id": "p2",
+          "label": "Se define el criterio de aceptación de ese requisito"
         },
         {
-          "id": "r3",
-          "name": "Registro de despliegues",
-          "detail": "v3.3.1 desplegada a producción por pub-01 hace 2 días en la ventana de la tarde."
+          "id": "p3",
+          "label": "El desarrollador implementa la validación"
         },
         {
-          "id": "r4",
-          "name": "Ficha de la versión v3.3.1",
-          "detail": "Corrige un error al calcular el total de pedidos con descuento."
+          "id": "p4",
+          "label": "El revisor contrasta el código con el requisito"
+        },
+        {
+          "id": "p5",
+          "label": "Se prueba con pedidos válidos e inválidos en el ambiente de pruebas"
         }
       ],
+      "difficulty": 1,
+      "why": "El requisito y su criterio van antes de codificar; la revisión contrasta con el requisito y la prueba verifica el criterio.",
       "validated": true
     },
     {
       "id": "TEC3-04",
-      "text": "Revisa las etapas y su orden en un cambio que modifica los permisos de la aplicación de pedidos.",
-      "answer": "conformidad",
-      "difficulty": 3,
-      "why": "Los cambios con impacto en permisos exigen una decisión adicional; aquí se registró antes de la prueba y todas las etapas siguieron su orden, aunque a primera vista los plazos parezcan muy juntos.",
-      "finding": "CHG-190, con impacto en permisos, tuvo la aprobación de ti-01 antes de las pruebas y las demás etapas siguieron su orden. Conservar los registros.",
-      "distractors": [
-        "CHG-190 incumple porque la aprobación de TI llegó el martes por la tarde, horas antes de las pruebas. Exigir al menos una semana de margen entre ambas.",
-        "CHG-190 no pasó por la aprobación adicional de TI, pese a su impacto en permisos. Exigir la aprobación de ti-01 antes de liberarlo a producción.",
-        "CHG-190 cumplió el flujo, incluida la aprobación de TI. Aplicar esa misma aprobación a todos los cambios, incluso a los que no tocan permisos."
-      ],
-      "records": [
+      "text": "Un cambio modifica permisos de la aplicación. Ordena el flujo, que debe fijar el requisito antes de desarrollar.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
         {
-          "id": "r1",
-          "name": "Expediente de cambio CHG-190",
-          "detail": "Marca: impacto en permisos. Solicitud aprobada (lunes) · Revisión rev-02 (martes 11:00) · Aprobación de TI por ti-01 (martes 16:10) · Pruebas (miércoles 09:00) · Aceptación (jueves).",
-          "key": true
+          "id": "p1",
+          "label": "El ticket declara que el cambio afecta permisos"
         },
         {
-          "id": "r2",
-          "name": "Procedimiento de cambios con impacto en permisos",
-          "detail": "Además de las etapas normales, requieren aprobación del administrador de TI antes de iniciar las pruebas.",
-          "key": true
+          "id": "p2",
+          "label": "Seguridad fija el requisito y el criterio, y se designa a quien aceptará"
         },
         {
-          "id": "r3",
-          "name": "Notas de la versión v3.4.0",
-          "detail": "Agrega un rol de consulta para el enlace del cliente en el módulo de inventario."
+          "id": "p3",
+          "label": "El desarrollador implementa el cambio"
         },
         {
-          "id": "r4",
-          "name": "Calendario de liberaciones",
-          "detail": "Liberación prevista para el viernes de esa semana, fuera de horario pico."
+          "id": "p4",
+          "label": "Un revisor distinto contrasta el código con el requisito"
+        },
+        {
+          "id": "p5",
+          "label": "Se ejecuta la prueba de autorización sobre la versión candidata"
+        },
+        {
+          "id": "p6",
+          "label": "El aceptante registra su decisión"
+        },
+        {
+          "id": "p7",
+          "label": "Se libera la versión aceptada"
         }
       ],
+      "difficulty": 2,
+      "why": "Un cambio de permisos exige requisito, criterio y aceptante antes de desarrollar; la prueba de autorización va sobre la candidata y antes de liberar.",
       "validated": true
     },
     {
       "id": "TEC3-05",
-      "text": "Revisa si el cambio de una plantilla de Atención al Cliente debía recorrer el flujo de desarrollo seguro.",
-      "answer": "no_aplica",
-      "difficulty": 2,
-      "why": "El flujo de desarrollo seguro cubre el código y las versiones de la aplicación de pedidos e inventario; una plantilla de texto de Atención al Cliente queda fuera de ese alcance.",
-      "finding": "La plantilla de Atención al Cliente es texto sin código ni cambios en la aplicación, fuera del alcance del flujo. Controlarla con la gestión documental.",
-      "distractors": [
-        "La plantilla de respuestas forma parte de la aplicación de pedidos, así que debió recorrer el flujo. Exigir revisión, pruebas y aceptación a cada plantilla.",
-        "La plantilla queda fuera del flujo porque la edita Atención al Cliente, no por su contenido. Aplicar el flujo solo a cambios hechos por Tecnología.",
-        "La plantilla queda fuera del alcance del flujo de desarrollo. Dejarla sin ningún control, ya que ningún otro control de la norma la cubre."
-      ],
-      "records": [
+      "text": "Una falla grave exige una corrección urgente con excepción documentada. Ordena las puertas de esa ruta.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
         {
-          "id": "r1",
-          "name": "Alcance del flujo de cambios",
-          "detail": "Aplica a cambios del código de la aplicación web de pedidos e inventario y a su infraestructura (ACT-01 a ACT-06).",
-          "key": true
+          "id": "p1",
+          "label": "Se abre un ticket urgente con la falla y su causa probable"
         },
         {
-          "id": "r2",
-          "name": "Descripción de la actualización de la plantilla",
-          "detail": "Texto de respuestas a clientes editado por Atención al Cliente; sin cambios en la aplicación ni en producción.",
-          "key": true
+          "id": "p2",
+          "label": "El responsable autoriza por escrito la excepción al flujo normal"
         },
         {
-          "id": "r3",
-          "name": "Lista de plantillas de la mesa de ayuda",
-          "detail": "12 plantillas; propietaria: coordinadora de Atención al Cliente."
+          "id": "p3",
+          "label": "El desarrollador prepara una corrección mínima"
         },
         {
-          "id": "r4",
-          "name": "Encuesta de satisfacción del trimestre",
-          "detail": "Satisfacción promedio de 4,3 sobre 5."
+          "id": "p4",
+          "label": "Un revisor distinto aprueba la corrección en una revisión abreviada"
+        },
+        {
+          "id": "p5",
+          "label": "Se prueba la corrección con los casos críticos en el ambiente de pruebas"
+        },
+        {
+          "id": "p6",
+          "label": "Se libera la versión aprobada y se anota la hora en el ticket"
+        },
+        {
+          "id": "p7",
+          "label": "Se cierra el ticket y se agenda la revisión completa pendiente"
         }
       ],
+      "difficulty": 2,
+      "why": "La excepción debe estar autorizada antes de tocar el código; aun abreviadas, revisión y prueba preceden a liberar, y lo omitido se completa después.",
+      "validated": true
+    },
+    {
+      "id": "TEC3-06",
+      "text": "La prueba de seguridad de la versión candidata falla. Ordena cómo se vuelve a una versión aceptable.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "La prueba de autorización falla sobre la versión candidata en ACT-05"
+        },
+        {
+          "id": "p2",
+          "label": "Se registra el resultado obtenido y se rechaza esa versión"
+        },
+        {
+          "id": "p3",
+          "label": "El desarrollador corrige y genera una nueva versión candidata"
+        },
+        {
+          "id": "p4",
+          "label": "Un revisor distinto aprueba la corrección"
+        },
+        {
+          "id": "p5",
+          "label": "Se repite la prueba sobre la nueva versión y se registra el resultado"
+        },
+        {
+          "id": "p6",
+          "label": "El aceptante decide aceptar la versión corregida"
+        },
+        {
+          "id": "p7",
+          "label": "Se libera exactamente la versión aceptada"
+        }
+      ],
+      "difficulty": 2,
+      "why": "Se rechaza lo que falla antes de corregir; la nueva versión se revisa y se prueba de nuevo, y solo la versión aceptada se libera.",
+      "validated": true
+    },
+    {
+      "id": "TEC3-07",
+      "text": "Hay que actualizar una librería de la aplicación. Ordena el flujo, que debe analizar su impacto antes de aprobar.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "Se registra un ticket para actualizar una librería"
+        },
+        {
+          "id": "p2",
+          "label": "Se analiza el impacto de seguridad de la nueva versión de la librería"
+        },
+        {
+          "id": "p3",
+          "label": "El responsable decide aprobar el cambio con el análisis a la vista"
+        },
+        {
+          "id": "p4",
+          "label": "El desarrollador actualiza la librería en una rama del repositorio"
+        },
+        {
+          "id": "p5",
+          "label": "Un revisor distinto aprueba el cambio de dependencia"
+        },
+        {
+          "id": "p6",
+          "label": "Se prueba la versión candidata con casos de regresión y de seguridad"
+        },
+        {
+          "id": "p7",
+          "label": "El aceptante registra la decisión final antes de liberar"
+        }
+      ],
+      "difficulty": 3,
+      "why": "La decisión de aprobar se apoya en el análisis de impacto, que por eso va antes. Después siguen desarrollo, revisión, prueba y aceptación.",
+      "validated": true
+    },
+    {
+      "id": "TEC3-08",
+      "text": "El enlace del cliente pide un cambio mediante Atención al Cliente. Ordena el recorrido hasta el cierre.",
+      "answer": "p1>p2>p3>p4>p5>p6>p7",
+      "steps": [
+        {
+          "id": "p1",
+          "label": "El enlace del cliente pide el cambio y Atención al Cliente abre el ticket"
+        },
+        {
+          "id": "p2",
+          "label": "TI analiza el alcance y el impacto en seguridad del cambio pedido"
+        },
+        {
+          "id": "p3",
+          "label": "El responsable acepta o rechaza la solicitud y deja constancia"
+        },
+        {
+          "id": "p4",
+          "label": "Se desarrolla el cambio y un revisor distinto lo aprueba"
+        },
+        {
+          "id": "p5",
+          "label": "Se prueba la versión candidata en el ambiente de pruebas"
+        },
+        {
+          "id": "p6",
+          "label": "El enlace del cliente confirma la aceptación del resultado"
+        },
+        {
+          "id": "p7",
+          "label": "Se libera y el ticket se cierra con las referencias de la versión"
+        }
+      ],
+      "difficulty": 3,
+      "why": "La solicitud se analiza y se decide antes de desarrollar; la aceptación del cliente sigue a la prueba y precede a la liberación y al cierre.",
       "validated": true
     }
   ]

@@ -1,201 +1,83 @@
 {
   "id": "ger-01-tablon-politicas",
   "department": "gerencia",
-  "controlIds": [
-    "A.5.1"
-  ],
-  "template": "case",
+  "controlIds": ["A.5.1"],
+  "template": "classify",
   "title": "Tablón de políticas",
-  "npcLine": "Marta: «Aquí cuelgo las políticas de SERRANEXO. Revisa lo que hay en el tablón y dime qué encuentras.»",
+  "order": 1,
+  "npcLine": "Marta: «Aquí cuelgo las políticas de SERRANEXO. Dime qué está en regla y qué no.»",
+  "categories": ["conformidad", "no_conformidad", "no_aplica"],
   "evidences": [
     {
       "id": "GER1-01",
-      "text": "Revisa si la regla que usan los operadores para atender cambios urgentes cuenta con el respaldo formal de la Gerencia.",
-      "answer": "no_conformidad",
+      "text": "La política de seguridad de SERRANEXO lleva la aprobación de la Gerencia General y la fecha en que se aprobó.",
+      "answer": "conformidad",
       "difficulty": 1,
-      "why": "Una directriz específica debe estar aprobada por la dirección antes de aplicarse. Si es solo un borrador sin aprobar, no cumple A.5.1 y la regla de excepción queda sin respaldo (R-02).",
-      "finding": "La directriz de excepciones urgentes sigue en borrador y las actas de la Gerencia no la mencionan, aunque ya se aplica. La Gerencia debe aprobarla.",
-      "distractors": [
-        "La directriz de excepciones urgentes está aprobada por la Gerencia y vigente, así que se cumple. Mantener la nota «en uso» junto a la hoja del tablón.",
-        "La directriz de excepciones urgentes es un borrador porque Operaciones tardó en redactarla. Exigir a Operaciones que termine el texto y lo publique en el tablón.",
-        "La directriz de excepciones urgentes es un borrador sin aprobar. Prohibir su uso y sancionar a Operaciones, sin pasarla por la aprobación de la Gerencia."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Directriz de excepciones urgentes (DIR-EXC)",
-          "detail": "v0.4 · Estado: borrador · Elaborada por Operaciones · Campo «Aprobada por»: vacío · Sin fecha de aprobación.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Actas del comité de Gerencia (último año)",
-          "detail": "Se aprobaron la política general v2.0 y la directriz de acceso al código v3. La directriz de excepciones urgentes no figura en ningún punto de las actas.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Tablón de políticas (copia impresa)",
-          "detail": "Exhibe la política general v2.0 y la directriz de acceso v3. Junto a la hoja de excepciones hay una nota a mano: «en uso por Operaciones»."
-        },
-        {
-          "id": "r4",
-          "name": "Calendario de comités de la Gerencia",
-          "detail": "Comité de seguridad el primer lunes de cada mes."
-        }
-      ],
+      "why": "A.5.1 pide que la política esté aprobada por la dirección; la aprobación fechada es la constancia.",
       "validated": true
     },
     {
       "id": "GER1-02",
-      "text": "Revisa si en el tablón se distingue con claridad cuál versión de la directriz de acceso al código está vigente y respaldada.",
-      "answer": "conformidad",
+      "text": "La directriz de publicación que aplica el publicador es un borrador que la Gerencia nunca aprobó.",
+      "answer": "no_conformidad",
       "difficulty": 1,
-      "why": "A.5.1 pide directrices aprobadas por la dirección y vigentes. Aquí la versión actual está aprobada y la anterior queda identificada como reemplazada, así nadie aplica una regla superada.",
-      "finding": "La directriz vigente está aprobada por la Gerente General y la anterior figura retirada con sello de reemplazo. Mantener ese control de versiones.",
-      "distractors": [
-        "Dos versiones de la directriz de acceso conviven en el tablón sin distinción y no se sabe cuál rige. Retirar ambas y publicar una sola con la fecha de hoy.",
-        "La directriz de acceso vigente no tiene aprobación de la Gerencia: solo la firma de Operaciones. Pedir a la Gerente General que la apruebe mediante un acta.",
-        "La versión vigente está aprobada y la anterior figura reemplazada. Se cumple; destruir las hojas anteriores y borrar su historial de cambios del repositorio."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Tablón: directriz de acceso al código",
-          "detail": "Hoja v3 · Aprobada por la Gerente General · vigente desde hace 5 meses. Hoja v2 con sello «REEMPLAZADA por v3» y su fecha.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Acta GG-21 de la Gerencia",
-          "detail": "La Gerencia aprueba la v3 de la directriz de acceso al código y ordena retirar la v2 del uso. Firma de la Gerente General.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Historial de cambios de la directriz v3",
-          "detail": "Añade la revisión trimestral de colaboradores del repositorio (ACT-01)."
-        },
-        {
-          "id": "r4",
-          "name": "Calendario de capacitaciones",
-          "detail": "Taller de Git el próximo trimestre."
-        }
-      ],
+      "why": "Una directriz específica sin aprobación de la dirección no cumple A.5.1 y deja sin respaldo la regla de liberación (R-02).",
       "validated": true
     },
     {
       "id": "GER1-03",
-      "text": "Revisa si la política general de seguridad se ha revisado con la periodicidad que la propia Gerencia estableció.",
-      "answer": "no_conformidad",
-      "difficulty": 2,
-      "why": "A.5.1 exige revisar la política a intervalos planificados. El intervalo existe en el plan, pero lleva tres años sin cumplirse y no hay constancia de ninguna revisión.",
-      "finding": "La política debía revisarse cada año, pero sigue en su primera versión de hace tres años sin actas de revisión. Revisarla ya y programar la siguiente.",
-      "distractors": [
-        "La política general se revisa cada año y consta en el historial de versiones. Se cumple; basta con mantener la firma de la Gerente General en el tablón.",
-        "La política general lleva tres años sin revisarse porque el plan no fija intervalo. Definir una periodicidad en el plan anual y esperar a la próxima fecha.",
-        "La política general lleva tres años sin revisarse pese al plan. Sancionar al responsable del plan y dejar la política tal cual hasta el siguiente ciclo."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Plan anual de la Gerencia",
-          "detail": "Política general de seguridad: revisión cada 12 meses · Responsable: Gerente General.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Historial de versiones de la política",
-          "detail": "v1.0 aprobada hace 3 años. Sin versiones ni actas de revisión posteriores.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Tablón de políticas",
-          "detail": "La política v1.0 sigue expuesta, con la firma de la Gerente General."
-        },
-        {
-          "id": "r4",
-          "name": "Registro de capacitaciones",
-          "detail": "Charla de bienvenida de seguridad: 17 de 17 personas."
-        }
-      ],
+      "text": "Cada revisor, publicador, desarrollador y operador recibió por correo la directriz de su rol, y se guardó el registro de envío.",
+      "answer": "conformidad",
+      "difficulty": 1,
+      "why": "La política debe comunicarse a quienes les aplica y debe quedar constancia de esa comunicación.",
       "validated": true
     },
     {
       "id": "GER1-04",
-      "text": "Revisa si un permiso de escritura inesperado sobre la rama de liberación indica una falla en las políticas de seguridad de la Gerencia.",
-      "answer": "no_aplica",
+      "text": "El plan de la Gerencia fija la revisión anual de la política, pero lleva tres años sin revisarse.",
+      "answer": "no_conformidad",
       "difficulty": 2,
-      "why": "La directriz existe, está aprobada, vigente y comunicada, así que A.5.1 se cumple. Un permiso de escritura que no corresponde al perfil es un asunto de acceso al código fuente (A.8.4) y de derechos de acceso (A.5.18).",
-      "finding": "La directriz de acceso está aprobada y comunicada, así que A.5.1 se cumple. El permiso de escritura sobrante es un tema de acceso al código (A.8.4); retirarlo.",
-      "distractors": [
-        "La directriz de acceso no cubre la rama de liberación, lo que incumple A.5.1. Pedir a la Gerencia que reescriba la directriz y la apruebe de nuevo.",
-        "El desarrollador escribe en la rama por una excepción autorizada, por lo que no hay fallo en ningún control. Archivar la excepción y cerrar el caso.",
-        "La directriz está aprobada, así que A.5.1 se cumple; el permiso sobrante es un tema de acceso (A.8.4). Mantener el permiso y repetir la comunicación de la directriz."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Lista de colaboradores del repositorio",
-          "detail": "dev-09 · Escritura sobre la rama de liberación · perfil: Desarrollador · alta hace 6 meses · sin excepción autorizada registrada.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Directriz de acceso al código v3",
-          "detail": "Aprobada por la Gerente General hace 5 meses. Escritura en la rama de liberación solo para el publicador. Comunicada a los desarrolladores con acuse, incluido dev-09 (hace 4 meses).",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Calendario de revisión de permisos",
-          "detail": "Próxima revisión de permisos del repositorio en 3 semanas."
-        },
-        {
-          "id": "r4",
-          "name": "Directorio de roles",
-          "detail": "Desarrolladores: 8 · Revisores: 3 · Publicadores: 2 · Operadores: 4."
-        }
-      ],
+      "why": "A.5.1 exige revisar la política a intervalos planificados; aquí el intervalo existe en el plan y no se cumple.",
       "validated": true
     },
     {
       "id": "GER1-05",
-      "text": "Revisa si la Gerencia reaccionó ante un cambio reciente en la forma de integrar y publicar el software de SERRANEXO.",
+      "text": "Un cliente nuevo exigió condiciones de conservación de registros; la Gerencia revisó la directriz de registros y aprobó la versión 2.1.",
+      "answer": "conformidad",
+      "difficulty": 2,
+      "why": "La política también se revisa ante cambios significativos, y la versión nueva quedó aprobada por la dirección.",
+      "validated": true
+    },
+    {
+      "id": "GER1-06",
+      "text": "El revisor rev-01 aprobó en el repositorio un cambio que él mismo escribió.",
+      "answer": "no_aplica",
+      "difficulty": 2,
+      "why": "Es un problema de segregación de funciones (A.5.3), no de existencia, aprobación o comunicación de la política.",
+      "validated": true
+    },
+    {
+      "id": "GER1-07",
+      "text": "Los operadores aseguran tener la directriz de excepciones urgentes, pero la Gerencia no guardó registro de envío ni acuse de lectura.",
+      "answer": "no_conformidad",
+      "difficulty": 3,
+      "why": "Aunque la directriz exista y se conozca de palabra, sin constancia no se puede demostrar que se comunicó a ese rol.",
+      "validated": true
+    },
+    {
+      "id": "GER1-08",
+      "text": "La directriz de acceso al código está en su versión 3, aprobada por la Gerencia; la versión 2 figura en el tablón marcada como reemplazada.",
       "answer": "conformidad",
       "difficulty": 3,
-      "why": "A.5.1 pide revisar las políticas también ante cambios significativos. Aunque la política general no cambió y su revisión anual no vence, la directriz afectada se revisó y aprobó tras el cambio.",
-      "finding": "Tras activar la integración continua, la Gerencia revisó y aprobó una nueva versión de la directriz de publicación. Mantener ese vínculo.",
-      "distractors": [
-        "Se activó la integración continua, pero la directriz de publicación quedó sin cambios y no hay revisión posterior. Revisarla y aprobarla de nuevo cuanto antes.",
-        "La Gerencia no reaccionó: la política general sigue igual que antes del cambio. Exigir que la política general se reescriba cada vez que cambie una herramienta.",
-        "La Gerencia revisó la directriz de publicación tras el cambio. Se cumple; retirar la nueva directriz hasta que pase la revisión anual de la política general."
-      ],
-      "records": [
-        {
-          "id": "r1",
-          "name": "Ticket CHG-131 (alta del pipeline CI/CD)",
-          "detail": "Hace 5 semanas se activa la integración continua (ACT-04). Impacto: la publicación pasa a ser parcialmente automática.",
-          "key": true
-        },
-        {
-          "id": "r2",
-          "name": "Historial de la directriz de publicación",
-          "detail": "v1.3 pasa a v2.0 hace 3 semanas, a raíz de CHG-131: añade la ejecución automática y la revisión previa obligatoria. Aprobada por la Gerente General. Acuses de publicadores y operadores.",
-          "key": true
-        },
-        {
-          "id": "r3",
-          "name": "Plan anual de la Gerencia",
-          "detail": "Revisión de la política general: anual · última hace 5 meses · próxima dentro de 7 meses."
-        },
-        {
-          "id": "r4",
-          "name": "Política general de seguridad",
-          "detail": "v2.0 sin cambios. Su alcance ya cubre la gestión de cambios y los activos ACT-01 a ACT-07."
-        }
-      ],
+      "why": "Hay versión vigente aprobada y la anterior queda identificada como obsoleta, así nadie aplica una regla superada.",
+      "validated": true
+    },
+    {
+      "id": "GER1-09",
+      "text": "Un desarrollador conserva permiso de escritura en la rama de liberación del repositorio, fuera de su perfil.",
+      "answer": "no_aplica",
+      "difficulty": 3,
+      "why": "Se trata del acceso al código fuente (A.8.4) y de los permisos efectivos, no de la gestión de la política.",
       "validated": true
     }
   ]

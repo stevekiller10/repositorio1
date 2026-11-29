@@ -5,15 +5,16 @@ import { randomInt } from 'node:crypto';
 import express from 'express';
 import QRCode from 'qrcode';
 import { Server } from 'socket.io';
-import { DEFAULT_PORT, GAME_NAME, defaultGameSettings } from '@auditas/shared';
+import { DEFAULT_PORT, GAME_NAME, MATCH_SECONDS, MAX_PLAYERS } from '@auditas/shared';
 import type { ClientToServerEvents, ServerToClientEvents } from '@auditas/shared';
 import { buildCatalog, loadContent } from './content/loader';
 import type { Content } from './content/loader';
 import { exportFileName, workbookBuffer } from './export/excel';
 import { lanAddresses } from './net';
 import { AuthGuard, clientIp, strongPin } from './security';
-import { findRestorableAll, restoreBackup } from './export/session';
-import { Hub } from './room/Hub';
+import type { ExportScope } from './export/excel';
+import { findRestorable, restoreBackup } from './export/session';
+import { Room, defaultRoomConfig } from './room/Room';
 import { attachSockets, pinMatches } from './sockets/handlers';
 
 export interface ServerOptions {
@@ -38,7 +39,7 @@ export interface ServerOptions {
 export interface RunningServer {
   port: number;
   pin: string;
-  hub: Hub;
+  room: Room;
   content: Content;
   joinUrls: string[];
   close(): Promise<void>;
@@ -65,19 +66,22 @@ export async function startServer(opts: ServerOptions): Promise<RunningServer> {
   const guard = new AuthGuard();
   const trustProxy = opts.trustProxy === true;
 
-  const settings = defaultGameSettings(opts.matchSeconds);
-  if (opts.maxPlayers) settings.maxPlayers = opts.maxPlayers;
-  const hub = new Hub(content, { settings });
+  const room = new Room(
+    content,
+    defaultRoomConfig({
+      matchSeconds: opts.matchSeconds ?? MATCH_SECONDS,
+      maxPlayers: opts.maxPlayers ?? MAX_PLAYERS,
+    }),
+  );
 
   if (opts.restore !== false) {
-    // Las auditorías en curso quedan en pausa hasta que su dueño vuelva; las terminadas conservan su informe.
-    const backups = findRestorableAll(opts.dataDir, 12 * 60 * 60 * 1000, Date.now());
-    for (const backup of backups) {
-      const room = hub.createEmptyRoom();
+    const backup = findRestorable(opts.dataDir, 2 * 60 * 60 * 1000, Date.now());
+    if (backup) {
       restoreBackup(room, backup);
-      hub.adopt(room);
+      log(
+        `Sesión ${backup.session.id} restaurada desde el respaldo (en pausa si estaba en curso).`,
+      );
     }
-    if (backups.length > 0) log(`Se restauraron ${backups.length} auditorías desde el respaldo.`);
   }
 
   const app = express();
@@ -98,13 +102,11 @@ export async function startServer(opts: ServerOptions): Promise<RunningServer> {
     publicUrl ? [publicUrl] : lanAddresses().map((ip) => `http://${ip}:${p}`);
 
   app.get('/api/health', (_req, res) => {
-    const panel = hub.facilitatorState().stats;
     res.json({
       ok: true,
-      audits: panel.total,
-      connected: panel.connected,
-      playing: panel.playing,
-      finished: panel.finished,
+      state: room.session.state,
+      players: room.session.players.size,
+      connected: room.connectedCount(),
       uptimeSec: Math.round(process.uptime()),
     });
   });
@@ -142,22 +144,24 @@ export async function startServer(opts: ServerOptions): Promise<RunningServer> {
       return;
     }
     guard.success(ip);
-    const started = hub.rooms().filter((r) => r.session.startedAt !== null);
-    if (started.length === 0) {
-      res.status(409).json({ error: 'Todavía no hay resultados: nadie ha iniciado su auditoría.' });
+    const scope: ExportScope = req.query.scope === 'podium' ? 'podium' : 'all';
+    const s = room.session;
+    if (s.startedAt === null) {
+      res.status(409).json({ error: 'Todavía no hay resultados: la auditoría no ha empezado.' });
       return;
     }
     try {
-      const at = Date.now();
-      const entries = started.map((r) => ({
-        report: hub.reportOf(r),
-        player: [...r.session.players.values()][0]!,
-        state: r.session.state,
-      }));
-      const buf = await workbookBuffer({ entries, content: content!, at });
+      const report = room.report ?? room.buildReport();
+      const buf = await workbookBuffer(
+        { report, players: [...s.players.values()], content: content! },
+        scope,
+      );
       res
         .type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-        .setHeader('Content-Disposition', `attachment; filename="${exportFileName(at)}"`)
+        .setHeader(
+          'Content-Disposition',
+          `attachment; filename="${exportFileName(report.endedAt)}"`,
+        )
         .send(buf);
     } catch (err) {
       log(`Error al exportar: ${String(err)}`);
@@ -192,7 +196,8 @@ export async function startServer(opts: ServerOptions): Promise<RunningServer> {
 
   const layer = attachSockets({
     io,
-    hub,
+    room,
+    content,
     catalog,
     pin,
     dataDir: opts.dataDir,
@@ -213,7 +218,7 @@ export async function startServer(opts: ServerOptions): Promise<RunningServer> {
   return {
     port: actualPort(),
     pin,
-    hub,
+    room,
     content,
     joinUrls: joinUrlsFor(actualPort()),
     async close() {

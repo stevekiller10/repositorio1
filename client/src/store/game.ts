@@ -1,14 +1,11 @@
 import { create } from 'zustand';
 import type {
-  Answer,
   Catalog,
   DepartmentId,
   FacilitatorAction,
   FacilitatorState,
   GameSettings,
-  MatchInfo,
   PublicState,
-  RecordOpened,
   Report,
   SelfState,
   TaskCard,
@@ -58,13 +55,6 @@ const storage = {
   },
 };
 
-/** Lo que el jugador entrega de cada caso: su decisión y la opción de hallazgo que eligió. */
-export interface SubmittedCase {
-  evidenceId: string;
-  given: Answer | null;
-  choice: string | null;
-}
-
 interface GameStore {
   role: Role | null;
   conn: 'connecting' | 'online' | 'offline';
@@ -76,10 +66,6 @@ interface GameStore {
   instance: TaskInstancePublic | null;
   instanceAt: number;
   result: TaskResult | null;
-  /** Registros ya abiertos de la tarea actual, por caso. */
-  opened: Record<string, RecordOpened[]>;
-  /** Sala de espera y marcador de la partida común. */
-  match: MatchInfo | null;
   view: View;
   listDept: DepartmentId | null;
   cards: TaskCard[];
@@ -98,15 +84,10 @@ interface GameStore {
   setTutorialStep: (n: number) => void;
   startPractice: () => Promise<void>;
   /** true si ya no hay nada que reintentar; false si conviene volver a enviar. */
-  submitPractice: (answers: SubmittedCase[]) => Promise<boolean>;
+  submitPractice: (answers: { evidenceId: string; given: string | null }[]) => Promise<boolean>;
   enterDepartment: (dept: DepartmentId) => Promise<void>;
   requestTask: (taskId: string) => Promise<void>;
-  submitTask: (answers: SubmittedCase[]) => Promise<boolean>;
-  /** Solicita un registro del caso (hay un máximo de consultas por caso). */
-  inspectRecord: (evidenceId: string, recordId: string) => Promise<void>;
-  endAudit: () => Promise<void>;
-  /** Olvida la auditoría terminada y vuelve a la pantalla de entrada. */
-  newAudit: () => void;
+  submitTask: (answers: { evidenceId: string; given: string | null }[]) => Promise<boolean>;
   closeResult: () => void;
   backToMap: () => void;
   facilitatorLogin: (pin: string) => Promise<void>;
@@ -230,25 +211,6 @@ export const useGame = create<GameStore>((set, get) => {
       sfx('podium');
     });
     s.on('facilitator:state', (facilitator) => set({ facilitator }));
-    s.on('match:update', (match) => set({ match }));
-    s.on('audit:cleared', () => {
-      // El docente borró los resultados: esta auditoría ya no existe.
-      storage.del(TOKEN_KEY);
-      pausedSince = null;
-      set({
-        self: null,
-        state: null,
-        instance: null,
-        result: null,
-        report: null,
-        opened: {},
-        match: null,
-        cards: [],
-        listDept: null,
-        view: 'map',
-        tutorialStep: 0,
-      });
-    });
   };
 
   return {
@@ -262,8 +224,6 @@ export const useGame = create<GameStore>((set, get) => {
     instance: null,
     instanceAt: 0,
     result: null,
-    opened: {},
-    match: null,
     view: 'map',
     listDept: null,
     cards: [],
@@ -310,7 +270,7 @@ export const useGame = create<GameStore>((set, get) => {
       const res = await request<TaskInstancePublic>('practice:request', {});
       set({ busy: false });
       if (!res.ok) return get().pushToast(errorText(res.error.code, res.error.message), 'bad');
-      set({ instance: res.data, instanceAt: Date.now(), result: null, opened: {} });
+      set({ instance: res.data, instanceAt: Date.now(), result: null });
     },
 
     async submitPractice(answers) {
@@ -361,13 +321,7 @@ export const useGame = create<GameStore>((set, get) => {
         return;
       }
       sfx('click');
-      set({
-        instance: res.data,
-        instanceAt: Date.now(),
-        view: 'task',
-        result: null,
-        opened: {},
-      });
+      set({ instance: res.data, instanceAt: Date.now(), view: 'task', result: null });
     },
 
     async submitTask(answers) {
@@ -397,53 +351,6 @@ export const useGame = create<GameStore>((set, get) => {
         setTimeout(() => sfx('levelup'), 500);
       }
       return true;
-    },
-
-    async inspectRecord(evidenceId, recordId) {
-      const { instance, opened } = get();
-      if (!instance) return;
-      const res = await request<RecordOpened>('evidence:inspect', {
-        instanceId: instance.instanceId,
-        evidenceId,
-        recordId,
-      });
-      if (!res.ok) return get().pushToast(errorText(res.error.code, res.error.message), 'bad');
-      sfx('click');
-      const list = opened[evidenceId] ?? [];
-      const rest = list.filter((r) => r.id !== res.data.id);
-      // La cuenta de consultas que quedan es la del último registro abierto.
-      set({
-        opened: {
-          ...opened,
-          [evidenceId]: [...rest, res.data].map((r) => ({
-            ...r,
-            queriesLeft: res.data.queriesLeft,
-          })),
-        },
-      });
-    },
-
-    newAudit() {
-      storage.del(TOKEN_KEY);
-      pausedSince = null;
-      set({
-        self: null,
-        state: null,
-        instance: null,
-        result: null,
-        report: null,
-        opened: {},
-        match: null,
-        cards: [],
-        listDept: null,
-        view: 'map',
-        tutorialStep: 0,
-      });
-    },
-
-    async endAudit() {
-      const res = await request<null>('audit:end', {});
-      if (!res.ok) get().pushToast(errorText(res.error.code, res.error.message), 'bad');
     },
 
     closeResult() {

@@ -1,7 +1,10 @@
-import { DEPARTMENT_IDS, INCIDENT_BONUS_RATIO } from '@auditas/shared';
+import { DEPARTMENT_IDS, INCIDENT_BONUS_RATIO, TASKS_PER_PLAYER_TARGET } from '@auditas/shared';
 import type { CoverageInfo, DepartmentId } from '@auditas/shared';
 
-export function targetTotalFor(playersAtStart: number, tasksPerPlayer: number): number {
+export function targetTotalFor(
+  playersAtStart: number,
+  tasksPerPlayer: number = TASKS_PER_PLAYER_TARGET,
+): number {
   return Math.max(1, playersAtStart) * tasksPerPlayer;
 }
 
