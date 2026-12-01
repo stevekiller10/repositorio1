@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { monitorEventLoopDelay } from 'node:perf_hooks';
 import { randomInt } from 'node:crypto';
 import express from 'express';
 import QRCode from 'qrcode';
@@ -9,7 +10,8 @@ import { DEFAULT_PORT, GAME_NAME, MATCH_SECONDS, MAX_PLAYERS } from '@auditas/sh
 import type { ClientToServerEvents, ServerToClientEvents } from '@auditas/shared';
 import { buildCatalog, loadContent } from './content/loader';
 import type { Content } from './content/loader';
-import { exportFileName, workbookBuffer } from './export/excel';
+import { exportFileName } from './export/excel';
+import { warmExcelWorker, workbookBufferOffThread } from './export/excel-pool';
 import { lanAddresses } from './net';
 import { AuthGuard, clientIp, strongPin } from './security';
 import type { ExportScope } from './export/excel';
@@ -111,6 +113,48 @@ export async function startServer(opts: ServerOptions): Promise<RunningServer> {
     });
   });
 
+  // Métricas de rendimiento para el facilitador y las pruebas de carga (protegidas con el PIN).
+  const loopDelay = monitorEventLoopDelay({ resolution: 10 });
+  loopDelay.enable();
+  let lastCpu = process.cpuUsage();
+  let lastCpuAt = performance.now();
+  app.get('/api/metrics', (req, res) => {
+    const ip = clientIp(req.socket.remoteAddress, req.headers['x-forwarded-for'], trustProxy);
+    if (guard.lockedFor(ip) > 0) {
+      res.status(429).json({ error: 'Demasiados intentos. Espera unos minutos.' });
+      return;
+    }
+    if (!pinMatches(String(req.header('x-facilitator-pin') ?? ''), pin)) {
+      guard.failure(ip);
+      res.status(401).json({ error: 'PIN incorrecto.' });
+      return;
+    }
+    const mem = process.memoryUsage();
+    const cpu = process.cpuUsage(lastCpu);
+    const now = performance.now();
+    const cpuPct = ((cpu.user + cpu.system) / 1000 / Math.max(1, now - lastCpuAt)) * 100;
+    lastCpu = process.cpuUsage();
+    lastCpuAt = now;
+    const ms = (ns: number) => Math.round((ns / 1e6) * 10) / 10;
+    const body = {
+      rssMb: Math.round(mem.rss / 1048576),
+      heapUsedMb: Math.round(mem.heapUsed / 1048576),
+      cpuPct: Math.round(cpuPct * 10) / 10,
+      eventLoopMs: {
+        p50: ms(loopDelay.percentile(50)),
+        p99: ms(loopDelay.percentile(99)),
+        max: ms(loopDelay.max),
+      },
+      sockets: io.engine.clientsCount,
+      stateBytes: Buffer.byteLength(JSON.stringify(room.publicState())),
+      state: room.session.state,
+      players: room.session.players.size,
+      connected: room.connectedCount(),
+    };
+    loopDelay.reset();
+    res.json(body);
+  });
+
   app.get('/api/info', (_req, res) => {
     const urls = joinUrlsFor(actualPort());
     res.json({
@@ -152,7 +196,7 @@ export async function startServer(opts: ServerOptions): Promise<RunningServer> {
     }
     try {
       const report = room.report ?? room.buildReport();
-      const buf = await workbookBuffer(
+      const buf = await workbookBufferOffThread(
         { report, players: [...s.players.values()], content: content! },
         scope,
       );
@@ -210,6 +254,7 @@ export async function startServer(opts: ServerOptions): Promise<RunningServer> {
     httpServer.once('error', reject);
     httpServer.listen(port, '0.0.0.0', () => resolve());
   });
+  warmExcelWorker();
   const actualPort = (): number => {
     const addr = httpServer.address();
     return typeof addr === 'object' && addr ? addr.port : port;

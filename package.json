@@ -24,6 +24,7 @@
     "check-tasks": "tsx scripts/check-tasks.ts",
     "content:export-review": "tsx scripts/export-review.ts",
     "bots": "tsx scripts/bots.ts",
+    "load-test": "tsx scripts/load-test.ts",
     "clean:sessions": "tsx scripts/clean-sessions.ts"
   },
   "devDependencies": {

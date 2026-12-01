@@ -59,6 +59,7 @@ Variables de entorno opcionales: `PORT` (3000), `FACILITATOR_PIN`, `MAX_PLAYERS`
 | `npm run validate:content` | Valida los JSON de `content/` (`-- --strict` exige `validated: true`) |
 | `npm run content:export-review` | Genera `docs/content-review.xlsx` para revisar el contenido |
 | `npm run bots -- --n 25 --fast` | Prueba de carga con bots: partida corta y rápida |
+| `npm run build && npm run load-test` | Prueba de carga y concurrencia: 25 jugadores contra el servidor compilado en otro proceso, con cortes de red, envíos dobles, segunda pestaña, salidas, pausa e incidentes; verifica puntos, tareas, cobertura y Excel, y mide latencia, CPU, memoria y bucle de eventos (`-- --url https://… --pin …` para un servidor publicado) |
 | `npm run bots -- --n 25 --think 7000-15000 --rest 60000-90000` | Bots con ritmo de personas: dura casi los 20 min y cubre varios incidentes. Dejar el equipo despierto mientras corre |
 | `npm run clean:sessions` | Borra los datos de sesiones anteriores (contienen nombres reales) |
 

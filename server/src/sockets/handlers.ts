@@ -25,8 +25,8 @@ import type {
   Welcome,
 } from '@auditas/shared';
 import { fail, ok } from '../errors';
-import { workbookBuffer } from '../export/excel';
-import { writeBackup } from '../export/session';
+import { workbookBufferOffThread } from '../export/excel-pool';
+import { writeBackupAsync } from '../export/session';
 import type { Room } from '../room/Room';
 import type { Player } from '../room/types';
 import type { Content } from '../content/loader';
@@ -80,21 +80,37 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
   };
 
   // ---------- Difusión ----------
+  // Con 25 jugadores cada acción cambia el estado: se agrupan los cambios y se difunde como mucho cada
+  // MIN_BROADCAST_MS (cada envío son 25 escrituras de red). El informe no viaja en la difusión periódica:
+  // llega una vez con game:end y a quien entra o reconecta.
+  const MIN_BROADCAST_MS = 400;
   let flushTimer: NodeJS.Timeout | null = null;
+  let lastFlushAt = 0;
+  let coverageDirty = false;
   const flush = () => {
     if (flushTimer) {
       clearTimeout(flushTimer);
       flushTimer = null;
     }
-    io.emit('state:update', room.publicState());
+    lastFlushAt = Date.now();
+    if (coverageDirty) {
+      coverageDirty = false;
+      io.emit('coverage:update', { ...room.coverage(), at: Date.now() });
+    }
+    io.emit('state:update', { ...room.publicState(), report: null });
     io.to(ROOM_FACILITATORS).emit('facilitator:state', room.facilitatorState());
   };
   const scheduleFlush = () => {
-    if (!flushTimer) flushTimer = setTimeout(flush, 120);
+    if (flushTimer) return;
+    const wait = Math.max(120, MIN_BROADCAST_MS - (Date.now() - lastFlushAt));
+    flushTimer = setTimeout(flush, wait);
   };
 
   room.on('dirty', scheduleFlush);
-  room.on('coverage', (cov) => io.emit('coverage:update', { ...cov, at: Date.now() }));
+  room.on('coverage', () => {
+    coverageDirty = true;
+    scheduleFlush();
+  });
   room.on('self', (playerId) => {
     const self = room.selfState(playerId);
     if (self) socketOf(playerId)?.emit('player:self', self);
@@ -106,12 +122,16 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
   room.on('incident:progress', (p) => io.emit('incident:progress', p));
   room.on('incident:end', (p) => io.emit('incident:end', p));
 
+  // Los respaldos se escriben en orden y sin bloquear el bucle de eventos.
+  let backupChain: Promise<unknown> = Promise.resolve();
   const persist = (final: boolean) => {
     try {
-      writeBackup(dataDir, room);
+      backupChain = backupChain
+        .then(() => writeBackupAsync(dataDir, room))
+        .catch((err: unknown) => log(`No se pudo guardar el respaldo: ${String(err)}`));
       if (final && room.report) {
         const target = path.join(dataDir, `${room.session.id}.xlsx`);
-        void workbookBuffer(
+        void workbookBufferOffThread(
           { report: room.report, players: [...room.session.players.values()], content },
           'all',
         )
@@ -129,9 +149,21 @@ export function attachSockets(opts: SocketLayerOptions): SocketLayer {
   });
   room.on('reset', flush);
 
+  // Un error en una vuelta del reloj no debe tumbar el proceso (se perdería la partida de todos):
+  // se registra y la siguiente vuelta lo vuelve a intentar.
   const clock = setInterval(() => {
-    room.tick();
-    flush();
+    try {
+      room.tick();
+    } catch (err) {
+      log(
+        `Error en el reloj de la partida: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`,
+      );
+    }
+    // Con la partida en marcha se difunde el reloj si no hubo otra difusión en el último segundo; fuera de
+    // juego (sala, pausa, fin) el estado no cambia solo y basta con difundir los cambios.
+    if (room.session.state === 'PLAYING' && Date.now() - lastFlushAt >= STATE_BROADCAST_MS - 100) {
+      flush();
+    }
   }, STATE_BROADCAST_MS);
   const backups = setInterval(() => {
     const st = room.session.state;

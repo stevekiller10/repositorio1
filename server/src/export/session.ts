@@ -82,6 +82,20 @@ export function backupPath(dataDir: string, sessionId: string): string {
   return path.join(dataDir, `${sessionId}.json`);
 }
 
+/**
+ * Igual que writeBackup, pero sin bloquear el servidor mientras escribe el archivo: la foto de la sesión
+ * se toma al llamarla y la escritura sigue en segundo plano.
+ */
+export async function writeBackupAsync(dataDir: string, room: Room): Promise<string> {
+  const json = JSON.stringify(toBackup(room));
+  const file = backupPath(dataDir, room.session.id);
+  const tmp = `${file}.tmp`;
+  await fs.promises.mkdir(dataDir, { recursive: true });
+  await fs.promises.writeFile(tmp, json, 'utf8');
+  await fs.promises.rename(tmp, file);
+  return file;
+}
+
 export function writeBackup(dataDir: string, room: Room): string {
   fs.mkdirSync(dataDir, { recursive: true });
   const file = backupPath(dataDir, room.session.id);
